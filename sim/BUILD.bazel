@@ -1,0 +1,19 @@
+load("@rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "sim",
+    srcs = [
+        "flash.go",
+        "reload.go",
+        "sim.go",
+        "ssh.go",
+    ],
+    importpath = "github.com/uubk/catalyst-gnmi/sim",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//ios",
+        "@gnxi_kit//cli/conf",
+        "@gnxi_kit//cli/fake",
+        "@org_golang_x_crypto//ssh",
+    ],
+)

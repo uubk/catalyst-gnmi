@@ -1,0 +1,14 @@
+The maximum archive configurations allowed is 10.
+There are currently 9 archive configurations saved.
+The next archive file will be named flash:infra--<timestamp>-9
+ Archive #  Name
+   1        flash:infra--Dec-23-16-19-33.869-0 
+   2        flash:infra--Dec-23-16-19-34.484-1 
+   3        flash:infra--Dec-23-16-22-14.146-2 
+   4        flash:infra--Dec-23-16-22-14.954-3 
+   5        flash:infra--Dec-23-16-22-42.622-4 
+   6        flash:infra--Dec-23-16-30-32.209-5 
+   7        flash:infra--Dec-23-16-34-27.255-6 
+   8        flash:infra--Dec-23-16-35-21.882-7 
+   9        flash:infra--Dec-23-16-37-01.647-8 <- Most Recent
+   10        

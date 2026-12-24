@@ -1,0 +1,1465 @@
+
+##### session 2026-12-23T15:12:30
+
+sw-exampleCo-access#
+### login ok after 1.12s
+terminal length 0
+sw-exampleCo-access#
+### [ok 0.01s] terminal length 0
+terminal width 0
+sw-exampleCo-access#
+### [ok 0.02s] terminal width 0
+show version
+Cisco IOS Software, C3560CX Software (C3560CX-UNIVERSALK9-M), Version 15.2(7)E9, RELEASE SOFTWARE (fc1)
+Technical Support: http://www.cisco.com/techsupport
+Copyright (c) 1986-2023 by Cisco Systems, Inc.
+Compiled Thu 05-Oct-23 04:59 by mcpre
+
+ROM: Bootstrap program is C3560CX boot loader
+BOOTLDR: C3560CX Boot Loader (C3560CX-HBOOT-M) Version 15.2(6r)E, RELEASE SOFTWARE (fc1)
+
+sw-exampleCo-access uptime is 4 minutes
+System returned to ROM by power-on
+System restarted at 16:12:48 UTC Wed Dec 23 2026
+System image file is "flash:/c3560cx-universalk9-mz.152-7.E9.bin"
+Last reload reason: power-on
+
+
+
+This product contains cryptographic features and is subject to United
+States and local country laws governing import, export, transfer and
+use. Delivery of Cisco cryptographic products does not imply
+third-party authority to import, export, distribute or use encryption.
+Importers, exporters, distributors and users are responsible for
+compliance with U.S. and local country laws. By using this product you
+agree to comply with applicable laws and regulations. If you are unable
+to comply with U.S. and local laws, return this product immediately.
+
+A summary of U.S. laws governing Cisco cryptographic products may be found at:
+http://www.cisco.com/wwl/export/crypto/tool/stqrg.html
+
+If you require further assistance please contact us by sending email to
+export@cisco.com.
+
+License Level: ipservices
+License Type: Permanent Right-To-Use
+Next reload license Level: ipservices
+
+cisco WS-C3560CX-8PC-S (APM86XXX) processor (revision Q0) with 524288K bytes of memory.
+Processor board ID ABC1234D567
+Last reset from power-on
+1 Virtual Ethernet interface
+12 Gigabit Ethernet interfaces
+The password-recovery mechanism is enabled.
+
+512K bytes of flash-simulated non-volatile configuration memory.
+Base ethernet MAC Address       : 00:00:5E:00:53:0F
+Motherboard assembly number     : 73-100859-04
+Power supply part number        : 341-0675-02
+Motherboard serial number       : ABC12345DE6
+Power supply serial number      : FGH12345I6J
+Model revision number           : Q0
+Motherboard revision number     : D0
+Model number                    : WS-C3560CX-8PC-S
+System serial number            : ABC1234D567
+Top Assembly Part Number        : 68-100567-01
+Top Assembly Revision Number    : H0
+Version ID                      : V03
+CLEI Code Number                : CMM1S10DRB
+Hardware Board Revision Number  : 0x09
+
+
+Switch Ports Model                     SW Version            SW Image                 
+------ ----- -----                     ----------            ----------               
+*    1 12    WS-C3560CX-8PC-S          15.2(7)E9             C3560CX-UNIVERSALK9-M    
+
+
+Configuration register is 0xF
+
+sw-exampleCo-access#
+### [ok 0.04s] show version
+show inventory
+NAME: "1", DESCR: "WS-C3560CX-8PC-S"
+PID: WS-C3560CX-8PC-S  , VID: V03  , SN: ABC1234D567
+
+
+sw-exampleCo-access#
+### [ok 0.03s] show inventory
+show vtp status
+VTP Version capable             : 1 to 3
+VTP version running             : 1
+VTP Domain Name                 : 
+VTP Pruning Mode                : Disabled
+VTP Traps Generation            : Disabled
+Device ID                       : 0000.5e00.530f
+Configuration last modified by 0.0.0.0 at 0-0-00 00:00:00
+
+Feature VLAN:
+--------------
+VTP Operating Mode                : Transparent
+Maximum VLANs supported locally   : 1005
+Number of existing VLANs          : 5
+Configuration Revision            : 0
+MD5 digest                        : 0x57 0xCD 0x40 0x65 0x63 0x59 0x47 0xBD 
+                                    0x56 0x9D 0x4A 0x3E 0xA5 0x69 0x35 0xBC 
+sw-exampleCo-access#
+### [ok 0.02s] show vtp status
+show archive
+The maximum archive configurations allowed is 10.
+There are currently no configuration saved.
+The next archive file will be named flash:infra--<timestamp>-0
+ Archive #  Name
+   1         
+   2         
+   3         
+   4         
+   5         
+   6         
+   7         
+   8         
+   9         
+   10        
+sw-exampleCo-access#
+### [ok 0.02s] show archive
+show ip ssh
+SSH Enabled - version 2.0
+Authentication methods:publickey,keyboard-interactive,password
+Authentication Publickey Algorithms:x509v3-ssh-rsa,ssh-rsa
+Hostkey Algorithms:x509v3-ssh-rsa,ssh-rsa
+Encryption Algorithms:aes128-ctr,aes192-ctr,aes256-ctr
+MAC Algorithms:hmac-sha2-256,hmac-sha2-512,hmac-sha1,hmac-sha1-96
+KEX Algorithms:diffie-hellman-group-exchange-sha1,diffie-hellman-group14-sha1
+Authentication timeout: 120 secs; Authentication retries: 3
+Minimum expected Diffie Hellman key size : 2048 bits
+IOS Keys in SECSH format(ssh-rsa, base64 encoded): TP-self-signed-123456789
+Modulus Size : 1024 bits
+ssh-rsa AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==                            
+AA-exampleCo-access#
+### [ok 0.04s] show ip ssh
+
+##### session 2026-12-23T15:12:37
+sw-exampleCo-access#
+### login ok after 0.90s
+terminal length 0
+sw-exampleCo-access#
+### [ok 0.02s] terminal length 0
+show crypto key mypubkey rsa | include Key name|Usage|Storage
+Key name: CISCO_IDEVID_SUDI
+ Usage: General Purpose Key
+Key name: TP-self-signed-123456789
+ Storage Device: private-config
+ Usage: General Purpose Key
+Key name: TP-self-signed-123456789.server
+ Usage: Encryption Key
+Key name: sw-exampleCo-access.lab.test
+ Storage Device: not specified
+ Usage: General Purpose Key
+sw-exampleCo-access#
+### [ok 0.06s] show crypto key mypubkey rsa | include Key name|Usage|Storage
+show ip ssh | include Keys|Modulus
+IOS Keys in SECSH format(ssh-rsa, base64 encoded): TP-self-signed-123456789
+Modulus Size : 1024 bits
+sw-exampleCo-access#
+### [ok 0.04s] show ip ssh | include Keys|Modulus
+
+##### session 2026-12-23T15:12:44
+sw-exampleCo-access#
+### login ok after 0.91s
+terminal length 0
+sw-exampleCo-access#
+### [ok 0.02s] terminal length 0
+configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+sw-exampleCo-access(config)#
+### [ok 0.04s] configure terminal
+ip ssh rsa keypair-name sw-exampleCo-access.lab.test
+sw-exampleCo-access(config)#
+### [ok 0.06s] ip ssh rsa keypair-name sw-exampleCo-access.lab.test
+end
+sw-exampleCo-access#
+### [ok 0.02s] end
+
+##### session 2026-12-23T15:12:48
+Warning: Permanently added '192.0.2.2' (RSA) to the list of known hosts.
+sw-exampleCo-access#
+### login ok after 1.15s
+terminal length 0
+sw-exampleCo-access#
+### [ok 0.01s] terminal length 0
+show ip ssh | include Keys|Modulus
+IOS Keys in SECSH format(ssh-rsa, base64 encoded): sw-exampleCo-access.lab.test
+Modulus Size : 2048 bits
+sw-exampleCo-access#
+### [ok 0.04s] show ip ssh | include Keys|Modulus
+
+##### session 2026-12-23T15:12:57
+sw-exampleCo-access#
+### login ok after 1.10s
+terminal length 0
+sw-exampleCo-access#
+### [ok 0.02s] terminal length 0
+terminal width 0
+sw-exampleCo-access#
+### [ok 0.04s] terminal width 0
+show running-config
+Building configuration...
+
+Current configuration : 3077 bytes
+!
+! Last configuration change at 16:17:21 UTC Wed Dec 23 2026 by infra
+! NVRAM config last updated at 16:14:13 UTC Wed Dec 23 2026
+!
+version 15.2
+no service pad
+service timestamps debug datetime msec
+service timestamps log datetime msec
+no service password-encryption
+!
+hostname sw-exampleCo-access
+!
+boot-start-marker
+boot-end-marker
+!
+!
+enable secret 9 $9$AAAAAAAAAAAAAA$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+!
+username infra privilege 15 secret 9 $9$AAAAAAAAAAAAAA$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+no aaa new-model
+system mtu routing 1500
+!
+!
+!
+!
+!
+!
+!
+ip domain-name lab.test
+vtp mode transparent
+!
+!
+!
+!
+!
+!
+!
+crypto pki trustpoint TP-self-signed-123456789
+ enrollment selfsigned
+ subject-name cn=IOS-Self-Signed-Certificate-123456789
+ revocation-check none
+ rsakeypair TP-self-signed-123456789
+!
+!
+crypto pki certificate chain TP-self-signed-123456789
+ certificate self-signed 01
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00
+  	quit
+archive
+ path flash:infra-
+!
+spanning-tree mode rapid-pvst
+spanning-tree extend system-id
+!
+!
+!
+!
+vlan internal allocation policy ascending
+!
+!
+! 
+!
+!
+!
+!
+!
+!
+!
+!
+!
+interface GigabitEthernet0/1
+!
+interface GigabitEthernet0/2
+!
+interface GigabitEthernet0/3
+!
+interface GigabitEthernet0/4
+!
+interface GigabitEthernet0/5
+!
+interface GigabitEthernet0/6
+!
+interface GigabitEthernet0/7
+!
+interface GigabitEthernet0/8
+!
+interface GigabitEthernet0/9
+!
+interface GigabitEthernet0/10
+ switchport mode access
+!
+interface GigabitEthernet0/11
+!
+interface GigabitEthernet0/12
+!
+interface Vlan1
+ ip address 192.0.2.2 255.255.255.0
+!
+ip forward-protocol nd
+!
+!
+ip http server
+ip http secure-server
+ip ssh rsa keypair-name sw-exampleCo-access.lab.test
+ip ssh version 2
+!
+!
+!
+!
+!
+!
+line con 0
+line vty 0 4
+ login local
+ transport input ssh
+line vty 5 15
+ login local
+ transport input ssh
+!
+!
+end
+
+sw-exampleCo-access#
+### [ok 0.30s] show running-config
+show version
+Cisco IOS Software, C3560CX Software (C3560CX-UNIVERSALK9-M), Version 15.2(7)E9, RELEASE SOFTWARE (fc1)
+Technical Support: http://www.cisco.com/techsupport
+Copyright (c) 1986-2023 by Cisco Systems, Inc.
+Compiled Thu 05-Oct-23 04:59 by mcpre
+
+ROM: Bootstrap program is C3560CX boot loader
+BOOTLDR: C3560CX Boot Loader (C3560CX-HBOOT-M) Version 15.2(6r)E, RELEASE SOFTWARE (fc1)
+
+sw-exampleCo-access uptime is 4 minutes
+System returned to ROM by power-on
+System restarted at 16:12:48 UTC Wed Dec 23 2026
+System image file is "flash:/c3560cx-universalk9-mz.152-7.E9.bin"
+Last reload reason: power-on
+
+
+
+This product contains cryptographic features and is subject to United
+States and local country laws governing import, export, transfer and
+use. Delivery of Cisco cryptographic products does not imply
+third-party authority to import, export, distribute or use encryption.
+Importers, exporters, distributors and users are responsible for
+compliance with U.S. and local country laws. By using this product you
+agree to comply with applicable laws and regulations. If you are unable
+to comply with U.S. and local laws, return this product immediately.
+
+A summary of U.S. laws governing Cisco cryptographic products may be found at:
+http://www.cisco.com/wwl/export/crypto/tool/stqrg.html
+
+If you require further assistance please contact us by sending email to
+export@cisco.com.
+
+License Level: ipservices
+License Type: Permanent Right-To-Use
+Next reload license Level: ipservices
+
+cisco WS-C3560CX-8PC-S (APM86XXX) processor (revision Q0) with 524288K bytes of memory.
+Processor board ID ABC1234D567
+Last reset from power-on
+1 Virtual Ethernet interface
+12 Gigabit Ethernet interfaces
+The password-recovery mechanism is enabled.
+
+512K bytes of flash-simulated non-volatile configuration memory.
+Base ethernet MAC Address       : 00:00:5E:00:53:0F
+Motherboard assembly number     : 73-100859-04
+Power supply part number        : 341-0675-02
+Motherboard serial number       : ABC12345DE6
+Power supply serial number      : FGH12345I6J
+Model revision number           : Q0
+Motherboard revision number     : D0
+Model number                    : WS-C3560CX-8PC-S
+System serial number            : ABC1234D567
+Top Assembly Part Number        : 68-100567-01
+Top Assembly Revision Number    : H0
+Version ID                      : V03
+CLEI Code Number                : CMM1S10DRB
+Hardware Board Revision Number  : 0x09
+
+
+Switch Ports Model                     SW Version            SW Image                 
+------ ----- -----                     ----------            ----------               
+*    1 12    WS-C3560CX-8PC-S          15.2(7)E9             C3560CX-UNIVERSALK9-M    
+
+
+Configuration register is 0xF
+
+sw-exampleCo-access#
+### [ok 0.04s] show version
+show inventory
+NAME: "1", DESCR: "WS-C3560CX-8PC-S"
+PID: WS-C3560CX-8PC-S  , VID: V03  , SN: ABC1234D567
+
+
+sw-exampleCo-access#
+### [ok 0.04s] show inventory
+show vtp status
+VTP Version capable             : 1 to 3
+VTP version running             : 1
+VTP Domain Name                 : 
+VTP Pruning Mode                : Disabled
+VTP Traps Generation            : Disabled
+Device ID                       : 0000.5e00.530f
+Configuration last modified by 0.0.0.0 at 0-0-00 00:00:00
+
+Feature VLAN:
+--------------
+VTP Operating Mode                : Transparent
+Maximum VLANs supported locally   : 1005
+Number of existing VLANs          : 5
+Configuration Revision            : 0
+MD5 digest                        : 0x57 0xCD 0x40 0x65 0x63 0x59 0x47 0xBD 
+                                    0x56 0x9D 0x4A 0x3E 0xA5 0x69 0x35 0xBC 
+sw-exampleCo-access#
+### [ok 0.02s] show vtp status
+show archive
+The maximum archive configurations allowed is 10.
+There are currently no configuration saved.
+The next archive file will be named flash:infra--<timestamp>-0
+ Archive #  Name
+   1         
+   2         
+   3         
+   4         
+   5         
+   6         
+   7         
+   8         
+   9         
+   10        
+sw-exampleCo-access#
+### [ok 0.02s] show archive
+show ip ssh
+SSH Enabled - version 2.0
+Authentication methods:publickey,keyboard-interactive,password
+Authentication Publickey Algorithms:x509v3-ssh-rsa,ssh-rsa
+Hostkey Algorithms:x509v3-ssh-rsa,ssh-rsa
+Encryption Algorithms:aes128-ctr,aes192-ctr,aes256-ctr
+MAC Algorithms:hmac-sha2-256,hmac-sha2-512,hmac-sha1,hmac-sha1-96
+KEX Algorithms:diffie-hellman-group-exchange-sha1,diffie-hellman-group14-sha1
+Authentication timeout: 120 secs; Authentication retries: 3
+Minimum expected Diffie Hellman key size : 2048 bits
+IOS Keys in SECSH format(ssh-rsa, base64 encoded): sw-exampleCo-access.lab.test
+Modulus Size : 2048 bits
+ssh-rsa AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA                    
+AA-exampleCo-access#
+### [ok 0.02s] show ip ssh
+show interfaces
+Vlan1 is up, line protocol is up 
+  Hardware is EtherSVI, address is 0000.5e00.5301 (bia 0000.5e00.5301)
+  Internet address is 192.0.2.2/24
+  MTU 1500 bytes, BW 1000000 Kbit/sec, DLY 10 usec, 
+     reliability 255/255, txload 1/255, rxload 1/255
+  Encapsulation ARPA, loopback not set
+  Keepalive not supported 
+  ARP type: ARPA, ARP Timeout 04:00:00
+  Last input 00:00:00, output 00:00:00, output hang never
+  Last clearing of "show interface" counters never
+  Input queue: 2/75/0/0 (size/max/drops/flushes); Total output drops: 0
+  Queueing strategy: fifo
+  Output queue: 0/40 (size/max)
+  5 minute input rate 3000 bits/sec, 3 packets/sec
+  5 minute output rate 3000 bits/sec, 3 packets/sec
+     680 packets input, 60332 bytes, 0 no buffer
+     Received 0 broadcasts (0 IP multicasts)
+     0 runts, 0 giants, 0 throttles 
+     0 input errors, 0 CRC, 0 frame, 0 overrun, 0 ignored
+     699 packets output, 98547 bytes, 0 underruns
+     0 output errors, 2 interface resets
+     0 unknown protocol drops
+     0 output buffer failures, 0 output buffers swapped out
+GigabitEthernet0/1 is down, line protocol is down (notconnect) 
+  Hardware is Gigabit Ethernet, address is 0000.5e00.5302 (bia 0000.5e00.5302)
+  MTU 1500 bytes, BW 10000 Kbit/sec, DLY 1000 usec, 
+     reliability 255/255, txload 1/255, rxload 1/255
+  Encapsulation ARPA, loopback not set
+  Keepalive set (10 sec)
+  Auto-duplex, Auto-speed, media type is 10/100/1000BaseTX
+  input flow-control is off, output flow-control is unsupported 
+  ARP type: ARPA, ARP Timeout 04:00:00
+  Last input never, output never, output hang never
+  Last clearing of "show interface" counters never
+  Input queue: 0/75/0/0 (size/max/drops/flushes); Total output drops: 0
+  Queueing strategy: fifo
+  Output queue: 0/40 (size/max)
+  5 minute input rate 0 bits/sec, 0 packets/sec
+  5 minute output rate 0 bits/sec, 0 packets/sec
+     0 packets input, 0 bytes, 0 no buffer
+     Received 0 broadcasts (0 multicasts)
+     0 runts, 0 giants, 0 throttles 
+     0 input errors, 0 CRC, 0 frame, 0 overrun, 0 ignored
+     0 watchdog, 0 multicast, 0 pause input
+     0 input packets with dribble condition detected
+     0 packets output, 0 bytes, 0 underruns
+     0 output errors, 0 collisions, 1 interface resets
+     0 unknown protocol drops
+     0 babbles, 0 late collision, 0 deferred
+     0 lost carrier, 0 no carrier, 0 pause output
+     0 output buffer failures, 0 output buffers swapped out
+GigabitEthernet0/2 is down, line protocol is down (notconnect) 
+  Hardware is Gigabit Ethernet, address is 0000.5e00.5303 (bia 0000.5e00.5303)
+  MTU 1500 bytes, BW 10000 Kbit/sec, DLY 1000 usec, 
+     reliability 255/255, txload 1/255, rxload 1/255
+  Encapsulation ARPA, loopback not set
+  Keepalive set (10 sec)
+  Auto-duplex, Auto-speed, media type is 10/100/1000BaseTX
+  input flow-control is off, output flow-control is unsupported 
+  ARP type: ARPA, ARP Timeout 04:00:00
+  Last input never, output never, output hang never
+  Last clearing of "show interface" counters never
+  Input queue: 0/75/0/0 (size/max/drops/flushes); Total output drops: 0
+  Queueing strategy: fifo
+  Output queue: 0/40 (size/max)
+  5 minute input rate 0 bits/sec, 0 packets/sec
+  5 minute output rate 0 bits/sec, 0 packets/sec
+     0 packets input, 0 bytes, 0 no buffer
+     Received 0 broadcasts (0 multicasts)
+     0 runts, 0 giants, 0 throttles 
+     0 input errors, 0 CRC, 0 frame, 0 overrun, 0 ignored
+     0 watchdog, 0 multicast, 0 pause input
+     0 input packets with dribble condition detected
+     0 packets output, 0 bytes, 0 underruns
+     0 output errors, 0 collisions, 1 interface resets
+     0 unknown protocol drops
+     0 babbles, 0 late collision, 0 deferred
+     0 lost carrier, 0 no carrier, 0 pause output
+     0 output buffer failures, 0 output buffers swapped out
+GigabitEthernet0/3 is down, line protocol is down (notconnect) 
+  Hardware is Gigabit Ethernet, address is 0000.5e00.5304 (bia 0000.5e00.5304)
+  MTU 1500 bytes, BW 10000 Kbit/sec, DLY 1000 usec, 
+     reliability 255/255, txload 1/255, rxload 1/255
+  Encapsulation ARPA, loopback not set
+  Keepalive set (10 sec)
+  Auto-duplex, Auto-speed, media type is 10/100/1000BaseTX
+  input flow-control is off, output flow-control is unsupported 
+  ARP type: ARPA, ARP Timeout 04:00:00
+  Last input never, output never, output hang never
+  Last clearing of "show interface" counters never
+  Input queue: 0/75/0/0 (size/max/drops/flushes); Total output drops: 0
+  Queueing strategy: fifo
+  Output queue: 0/40 (size/max)
+  5 minute input rate 0 bits/sec, 0 packets/sec
+  5 minute output rate 0 bits/sec, 0 packets/sec
+     0 packets input, 0 bytes, 0 no buffer
+     Received 0 broadcasts (0 multicasts)
+     0 runts, 0 giants, 0 throttles 
+     0 input errors, 0 CRC, 0 frame, 0 overrun, 0 ignored
+     0 watchdog, 0 multicast, 0 pause input
+     0 input packets with dribble condition detected
+     0 packets output, 0 bytes, 0 underruns
+     0 output errors, 0 collisions, 1 interface resets
+     0 unknown protocol drops
+     0 babbles, 0 late collision, 0 deferred
+     0 lost carrier, 0 no carrier, 0 pause output
+     0 output buffer failures, 0 output buffers swapped out
+GigabitEthernet0/4 is down, line protocol is down (notconnect) 
+  Hardware is Gigabit Ethernet, address is 0000.5e00.5305 (bia 0000.5e00.5305)
+  MTU 1500 bytes, BW 10000 Kbit/sec, DLY 1000 usec, 
+     reliability 255/255, txload 1/255, rxload 1/255
+  Encapsulation ARPA, loopback not set
+  Keepalive set (10 sec)
+  Auto-duplex, Auto-speed, media type is 10/100/1000BaseTX
+  input flow-control is off, output flow-control is unsupported 
+  ARP type: ARPA, ARP Timeout 04:00:00
+  Last input never, output never, output hang never
+  Last clearing of "show interface" counters never
+  Input queue: 0/75/0/0 (size/max/drops/flushes); Total output drops: 0
+  Queueing strategy: fifo
+  Output queue: 0/40 (size/max)
+  5 minute input rate 0 bits/sec, 0 packets/sec
+  5 minute output rate 0 bits/sec, 0 packets/sec
+     0 packets input, 0 bytes, 0 no buffer
+     Received 0 broadcasts (0 multicasts)
+     0 runts, 0 giants, 0 throttles 
+     0 input errors, 0 CRC, 0 frame, 0 overrun, 0 ignored
+     0 watchdog, 0 multicast, 0 pause input
+     0 input packets with dribble condition detected
+     0 packets output, 0 bytes, 0 underruns
+     0 output errors, 0 collisions, 1 interface resets
+     0 unknown protocol drops
+     0 babbles, 0 late collision, 0 deferred
+     0 lost carrier, 0 no carrier, 0 pause output
+     0 output buffer failures, 0 output buffers swapped out
+GigabitEthernet0/5 is down, line protocol is down (notconnect) 
+  Hardware is Gigabit Ethernet, address is 0000.5e00.5306 (bia 0000.5e00.5306)
+  MTU 1500 bytes, BW 10000 Kbit/sec, DLY 1000 usec, 
+     reliability 255/255, txload 1/255, rxload 1/255
+  Encapsulation ARPA, loopback not set
+  Keepalive set (10 sec)
+  Auto-duplex, Auto-speed, media type is 10/100/1000BaseTX
+  input flow-control is off, output flow-control is unsupported 
+  ARP type: ARPA, ARP Timeout 04:00:00
+  Last input never, output never, output hang never
+  Last clearing of "show interface" counters never
+  Input queue: 0/75/0/0 (size/max/drops/flushes); Total output drops: 0
+  Queueing strategy: fifo
+  Output queue: 0/40 (size/max)
+  5 minute input rate 0 bits/sec, 0 packets/sec
+  5 minute output rate 0 bits/sec, 0 packets/sec
+     0 packets input, 0 bytes, 0 no buffer
+     Received 0 broadcasts (0 multicasts)
+     0 runts, 0 giants, 0 throttles 
+     0 input errors, 0 CRC, 0 frame, 0 overrun, 0 ignored
+     0 watchdog, 0 multicast, 0 pause input
+     0 input packets with dribble condition detected
+     0 packets output, 0 bytes, 0 underruns
+     0 output errors, 0 collisions, 1 interface resets
+     0 unknown protocol drops
+     0 babbles, 0 late collision, 0 deferred
+     0 lost carrier, 0 no carrier, 0 pause output
+     0 output buffer failures, 0 output buffers swapped out
+GigabitEthernet0/6 is down, line protocol is down (notconnect) 
+  Hardware is Gigabit Ethernet, address is 0000.5e00.5307 (bia 0000.5e00.5307)
+  MTU 1500 bytes, BW 10000 Kbit/sec, DLY 1000 usec, 
+     reliability 255/255, txload 1/255, rxload 1/255
+  Encapsulation ARPA, loopback not set
+  Keepalive set (10 sec)
+  Auto-duplex, Auto-speed, media type is 10/100/1000BaseTX
+  input flow-control is off, output flow-control is unsupported 
+  ARP type: ARPA, ARP Timeout 04:00:00
+  Last input never, output never, output hang never
+  Last clearing of "show interface" counters never
+  Input queue: 0/75/0/0 (size/max/drops/flushes); Total output drops: 0
+  Queueing strategy: fifo
+  Output queue: 0/40 (size/max)
+  5 minute input rate 0 bits/sec, 0 packets/sec
+  5 minute output rate 0 bits/sec, 0 packets/sec
+     0 packets input, 0 bytes, 0 no buffer
+     Received 0 broadcasts (0 multicasts)
+     0 runts, 0 giants, 0 throttles 
+     0 input errors, 0 CRC, 0 frame, 0 overrun, 0 ignored
+     0 watchdog, 0 multicast, 0 pause input
+     0 input packets with dribble condition detected
+     0 packets output, 0 bytes, 0 underruns
+     0 output errors, 0 collisions, 1 interface resets
+     0 unknown protocol drops
+     0 babbles, 0 late collision, 0 deferred
+     0 lost carrier, 0 no carrier, 0 pause output
+     0 output buffer failures, 0 output buffers swapped out
+GigabitEthernet0/7 is down, line protocol is down (notconnect) 
+  Hardware is Gigabit Ethernet, address is 0000.5e00.5308 (bia 0000.5e00.5308)
+  MTU 1500 bytes, BW 10000 Kbit/sec, DLY 1000 usec, 
+     reliability 255/255, txload 1/255, rxload 1/255
+  Encapsulation ARPA, loopback not set
+  Keepalive set (10 sec)
+  Auto-duplex, Auto-speed, media type is 10/100/1000BaseTX
+  input flow-control is off, output flow-control is unsupported 
+  ARP type: ARPA, ARP Timeout 04:00:00
+  Last input never, output never, output hang never
+  Last clearing of "show interface" counters never
+  Input queue: 0/75/0/0 (size/max/drops/flushes); Total output drops: 0
+  Queueing strategy: fifo
+  Output queue: 0/40 (size/max)
+  5 minute input rate 0 bits/sec, 0 packets/sec
+  5 minute output rate 0 bits/sec, 0 packets/sec
+     0 packets input, 0 bytes, 0 no buffer
+     Received 0 broadcasts (0 multicasts)
+     0 runts, 0 giants, 0 throttles 
+     0 input errors, 0 CRC, 0 frame, 0 overrun, 0 ignored
+     0 watchdog, 0 multicast, 0 pause input
+     0 input packets with dribble condition detected
+     0 packets output, 0 bytes, 0 underruns
+     0 output errors, 0 collisions, 1 interface resets
+     0 unknown protocol drops
+     0 babbles, 0 late collision, 0 deferred
+     0 lost carrier, 0 no carrier, 0 pause output
+     0 output buffer failures, 0 output buffers swapped out
+GigabitEthernet0/8 is down, line protocol is down (notconnect) 
+  Hardware is Gigabit Ethernet, address is 0000.5e00.5309 (bia 0000.5e00.5309)
+  MTU 1500 bytes, BW 10000 Kbit/sec, DLY 1000 usec, 
+     reliability 255/255, txload 1/255, rxload 1/255
+  Encapsulation ARPA, loopback not set
+  Keepalive set (10 sec)
+  Auto-duplex, Auto-speed, media type is 10/100/1000BaseTX
+  input flow-control is off, output flow-control is unsupported 
+  ARP type: ARPA, ARP Timeout 04:00:00
+  Last input never, output never, output hang never
+  Last clearing of "show interface" counters never
+  Input queue: 0/75/0/0 (size/max/drops/flushes); Total output drops: 0
+  Queueing strategy: fifo
+  Output queue: 0/40 (size/max)
+  5 minute input rate 0 bits/sec, 0 packets/sec
+  5 minute output rate 0 bits/sec, 0 packets/sec
+     0 packets input, 0 bytes, 0 no buffer
+     Received 0 broadcasts (0 multicasts)
+     0 runts, 0 giants, 0 throttles 
+     0 input errors, 0 CRC, 0 frame, 0 overrun, 0 ignored
+     0 watchdog, 0 multicast, 0 pause input
+     0 input packets with dribble condition detected
+     0 packets output, 0 bytes, 0 underruns
+     0 output errors, 0 collisions, 1 interface resets
+     0 unknown protocol drops
+     0 babbles, 0 late collision, 0 deferred
+     0 lost carrier, 0 no carrier, 0 pause output
+     0 output buffer failures, 0 output buffers swapped out
+GigabitEthernet0/9 is down, line protocol is down (notconnect) 
+  Hardware is Gigabit Ethernet, address is 0000.5e00.530a (bia 0000.5e00.530a)
+  MTU 1500 bytes, BW 10000 Kbit/sec, DLY 1000 usec, 
+     reliability 255/255, txload 1/255, rxload 1/255
+  Encapsulation ARPA, loopback not set
+  Keepalive not set
+  Auto-duplex, Auto-speed, media type is 10/100/1000BaseTX
+  input flow-control is off, output flow-control is unsupported 
+  ARP type: ARPA, ARP Timeout 04:00:00
+  Last input never, output never, output hang never
+  Last clearing of "show interface" counters never
+  Input queue: 0/75/0/0 (size/max/drops/flushes); Total output drops: 0
+  Queueing strategy: fifo
+  Output queue: 0/40 (size/max)
+  5 minute input rate 0 bits/sec, 0 packets/sec
+  5 minute output rate 0 bits/sec, 0 packets/sec
+     0 packets input, 0 bytes, 0 no buffer
+     Received 0 broadcasts (0 multicasts)
+     0 runts, 0 giants, 0 throttles 
+     0 input errors, 0 CRC, 0 frame, 0 overrun, 0 ignored
+     0 watchdog, 0 multicast, 0 pause input
+     0 input packets with dribble condition detected
+     0 packets output, 0 bytes, 0 underruns
+     0 output errors, 0 collisions, 1 interface resets
+     0 unknown protocol drops
+     0 babbles, 0 late collision, 0 deferred
+     0 lost carrier, 0 no carrier, 0 pause output
+     0 output buffer failures, 0 output buffers swapped out
+GigabitEthernet0/10 is up, line protocol is up (connected) 
+  Hardware is Gigabit Ethernet, address is 0000.5e00.530b (bia 0000.5e00.530b)
+  MTU 1500 bytes, BW 1000000 Kbit/sec, DLY 10 usec, 
+     reliability 255/255, txload 1/255, rxload 1/255
+  Encapsulation ARPA, loopback not set
+  Keepalive not set
+  Full-duplex, 1000Mb/s, media type is 10/100/1000BaseTX
+  input flow-control is off, output flow-control is unsupported 
+  ARP type: ARPA, ARP Timeout 04:00:00
+  Last input never, output 00:00:00, output hang never
+  Last clearing of "show interface" counters never
+  Input queue: 0/75/0/0 (size/max/drops/flushes); Total output drops: 0
+  Queueing strategy: fifo
+  Output queue: 0/40 (size/max)
+  5 minute input rate 5000 bits/sec, 5 packets/sec
+  5 minute output rate 5000 bits/sec, 5 packets/sec
+     595 packets input, 65623 bytes, 0 no buffer
+     Received 27 broadcasts (16 multicasts)
+     0 runts, 0 giants, 0 throttles 
+     0 input errors, 0 CRC, 0 frame, 0 overrun, 0 ignored
+     0 watchdog, 16 multicast, 0 pause input
+     0 input packets with dribble condition detected
+     723 packets output, 91480 bytes, 0 underruns
+     0 output errors, 0 collisions, 1 interface resets
+     0 unknown protocol drops
+     0 babbles, 0 late collision, 0 deferred
+     0 lost carrier, 0 no carrier, 0 pause output
+     0 output buffer failures, 0 output buffers swapped out
+GigabitEthernet0/11 is down, line protocol is down (notconnect) 
+  Hardware is Gigabit Ethernet, address is 0000.5e00.530c (bia 0000.5e00.530c)
+  MTU 1500 bytes, BW 10000 Kbit/sec, DLY 1000 usec, 
+     reliability 255/255, txload 1/255, rxload 1/255
+  Encapsulation ARPA, loopback not set
+  Keepalive not set
+  Auto-duplex, Auto-speed, link type is auto, media type is Not Present
+  input flow-control is off, output flow-control is unsupported 
+  ARP type: ARPA, ARP Timeout 04:00:00
+  Last input never, output never, output hang never
+  Last clearing of "show interface" counters never
+  Input queue: 0/75/0/0 (size/max/drops/flushes); Total output drops: 0
+  Queueing strategy: fifo
+  Output queue: 0/40 (size/max)
+  5 minute input rate 0 bits/sec, 0 packets/sec
+  5 minute output rate 0 bits/sec, 0 packets/sec
+     0 packets input, 0 bytes, 0 no buffer
+     Received 0 broadcasts (0 multicasts)
+     0 runts, 0 giants, 0 throttles 
+     0 input errors, 0 CRC, 0 frame, 0 overrun, 0 ignored
+     0 watchdog, 0 multicast, 0 pause input
+     0 input packets with dribble condition detected
+     0 packets output, 0 bytes, 0 underruns
+     0 output errors, 0 collisions, 1 interface resets
+     0 unknown protocol drops
+     0 babbles, 0 late collision, 0 deferred
+     0 lost carrier, 0 no carrier, 0 pause output
+     0 output buffer failures, 0 output buffers swapped out
+GigabitEthernet0/12 is down, line protocol is down (notconnect) 
+  Hardware is Gigabit Ethernet, address is 0000.5e00.530d (bia 0000.5e00.530d)
+  MTU 1500 bytes, BW 10000 Kbit/sec, DLY 1000 usec, 
+     reliability 255/255, txload 1/255, rxload 1/255
+  Encapsulation ARPA, loopback not set
+  Keepalive not set
+  Auto-duplex, Auto-speed, link type is auto, media type is Not Present
+  input flow-control is off, output flow-control is unsupported 
+  ARP type: ARPA, ARP Timeout 04:00:00
+  Last input never, output never, output hang never
+  Last clearing of "show interface" counters never
+  Input queue: 0/75/0/0 (size/max/drops/flushes); Total output drops: 0
+  Queueing strategy: fifo
+  Output queue: 0/40 (size/max)
+  5 minute input rate 0 bits/sec, 0 packets/sec
+  5 minute output rate 0 bits/sec, 0 packets/sec
+     0 packets input, 0 bytes, 0 no buffer
+     Received 0 broadcasts (0 multicasts)
+     0 runts, 0 giants, 0 throttles 
+     0 input errors, 0 CRC, 0 frame, 0 overrun, 0 ignored
+     0 watchdog, 0 multicast, 0 pause input
+     0 input packets with dribble condition detected
+     0 packets output, 0 bytes, 0 underruns
+     0 output errors, 0 collisions, 1 interface resets
+     0 unknown protocol drops
+     0 babbles, 0 late collision, 0 deferred
+     0 lost carrier, 0 no carrier, 0 pause output
+     0 output buffer failures, 0 output buffers swapped out
+sw-exampleCo-access#
+### [ok 0.08s] show interfaces
+show interfaces status
+
+Port      Name               Status       Vlan       Duplex  Speed Type 
+Gi0/1                        notconnect   1            auto   auto 10/100/1000BaseTX
+Gi0/2                        notconnect   1            auto   auto 10/100/1000BaseTX
+Gi0/3                        notconnect   1            auto   auto 10/100/1000BaseTX
+Gi0/4                        notconnect   1            auto   auto 10/100/1000BaseTX
+Gi0/5                        notconnect   1            auto   auto 10/100/1000BaseTX
+Gi0/6                        notconnect   1            auto   auto 10/100/1000BaseTX
+Gi0/7                        notconnect   1            auto   auto 10/100/1000BaseTX
+Gi0/8                        notconnect   1            auto   auto 10/100/1000BaseTX
+Gi0/9                        notconnect   1            auto   auto 10/100/1000BaseTX
+Gi0/10                       connected    1          a-full a-1000 10/100/1000BaseTX
+Gi0/11                       notconnect   1            auto   auto Not Present
+Gi0/12                       notconnect   1            auto   auto Not Present
+sw-exampleCo-access#
+### [ok 0.04s] show interfaces status
+show lldp neighbors detail
+% LLDP is not enabled
+sw-exampleCo-access#
+### [ok 0.04s] show lldp neighbors detail
+show cdp neighbors detail
+
+Total cdp entries displayed : 0
+sw-exampleCo-access#
+### [ok 0.04s] show cdp neighbors detail
+show power inline
+Available:240.0(w)  Used:0.0(w)  Remaining:240.0(w)
+
+Interface Admin  Oper       Power   Device              Class Max
+                            (Watts)                            
+--------- ------ ---------- ------- ------------------- ----- ----
+Gi0/1     auto   off        0.0     n/a                 n/a   30.0 
+Gi0/2     auto   off        0.0     n/a                 n/a   30.0 
+Gi0/3     auto   off        0.0     n/a                 n/a   30.0 
+Gi0/4     auto   off        0.0     n/a                 n/a   30.0 
+Gi0/5     auto   off        0.0     n/a                 n/a   30.0 
+Gi0/6     auto   off        0.0     n/a                 n/a   30.0 
+Gi0/7     auto   off        0.0     n/a                 n/a   30.0 
+Gi0/8     auto   off        0.0     n/a                 n/a   30.0 
+sw-exampleCo-access#
+### [ok 0.04s] show power inline
+show mac address-table
+          Mac Address Table
+-------------------------------------------
+
+Vlan    Mac Address       Type        Ports
+----    -----------       --------    -----
+ All    0100.0ccc.cccc    STATIC      CPU
+ All    0100.0ccc.cccd    STATIC      CPU
+ All    0100.0ccd.cddc    STATIC      CPU
+ All    0180.c200.0000    STATIC      CPU
+ All    0180.c200.0001    STATIC      CPU
+ All    0180.c200.0002    STATIC      CPU
+ All    0180.c200.0003    STATIC      CPU
+ All    0180.c200.0004    STATIC      CPU
+ All    0180.c200.0005    STATIC      CPU
+ All    0180.c200.0006    STATIC      CPU
+ All    0180.c200.0007    STATIC      CPU
+ All    0180.c200.0008    STATIC      CPU
+ All    0180.c200.0009    STATIC      CPU
+ All    0180.c200.000a    STATIC      CPU
+ All    0180.c200.000b    STATIC      CPU
+ All    0180.c200.000c    STATIC      CPU
+ All    0180.c200.000d    STATIC      CPU
+ All    0180.c200.000e    STATIC      CPU
+ All    0180.c200.000f    STATIC      CPU
+ All    0180.c200.0010    STATIC      CPU
+ All    ffff.ffff.ffff    STATIC      CPU
+   1    0000.5e00.530e    DYNAMIC     Gi0/10
+Total Mac Addresses for this criterion: 22
+sw-exampleCo-access#
+### [ok 0.05s] show mac address-table
+show spanning-tree
+
+VLAN0001
+  Spanning tree enabled protocol rstp
+  Root ID    Priority    32769
+             Address     0000.5e00.530f
+             This bridge is the root
+             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
+
+  Bridge ID  Priority    32769  (priority 32768 sys-id-ext 1)
+             Address     0000.5e00.530f
+             Hello Time   2 sec  Max Age 20 sec  Forward Delay 15 sec
+             Aging Time  300 sec
+
+Interface           Role Sts Cost      Prio.Nbr Type
+------------------- ---- --- --------- -------- --------------------------------
+Gi0/10              Desg FWD 4         128.10   P2p 
+
+
+sw-exampleCo-access#
+### [ok 0.04s] show spanning-tree
+show vlan brief
+
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    Gi0/1, Gi0/2, Gi0/3, Gi0/4, Gi0/5, Gi0/6, Gi0/7, Gi0/8, Gi0/9, Gi0/10, Gi0/11, Gi0/12
+1002 fddi-default                     act/unsup 
+1003 token-ring-default               act/unsup 
+1004 fddinet-default                  act/unsup 
+1005 trnet-default                    act/unsup 
+sw-exampleCo-access#
+### [ok 0.03s] show vlan brief
+show env all
+SYSTEM TEMPERATURE is OK
+System Temperature Value: 28 Degree Celsius
+System Temperature State: GREEN
+Yellow Threshold : 89 Degree Celsius
+Red Threshold    : 96 Degree Celsius
+SW  PID                 Serial#     Status           Sys Pwr  PoE Pwr  Watts
+--  ------------------  ----------  ---------------  -------  -------  -----
+ 1  Built-in                                         Good
+
+
+sw-exampleCo-access#
+### [ok 0.04s] show env all
+show ip interface brief
+Interface              IP-Address      OK? Method Status                Protocol
+Vlan1                  192.0.2.2   YES manual up                    up      
+GigabitEthernet0/1     unassigned      YES unset  down                  down    
+GigabitEthernet0/2     unassigned      YES unset  down                  down    
+GigabitEthernet0/3     unassigned      YES unset  down                  down    
+GigabitEthernet0/4     unassigned      YES unset  down                  down    
+GigabitEthernet0/5     unassigned      YES unset  down                  down    
+GigabitEthernet0/6     unassigned      YES unset  down                  down    
+GigabitEthernet0/7     unassigned      YES unset  down                  down    
+GigabitEthernet0/8     unassigned      YES unset  down                  down    
+GigabitEthernet0/9     unassigned      YES unset  down                  down    
+GigabitEthernet0/10    unassigned      YES unset  up                    up      
+GigabitEthernet0/11    unassigned      YES unset  down                  down    
+GigabitEthernet0/12    unassigned      YES unset  down                  down    
+sw-exampleCo-access#
+### [ok 0.03s] show ip interface brief
+show interfaces switchport
+Name: Gi0/1
+Switchport: Enabled
+Administrative Mode: dynamic auto
+Operational Mode: down
+Administrative Trunking Encapsulation: dot1q
+Negotiation of Trunking: On
+Access Mode VLAN: 1 (default)
+Trunking Native Mode VLAN: 1 (default)
+Administrative Native VLAN tagging: disabled
+Voice VLAN: none
+Administrative private-vlan host-association: none 
+Administrative private-vlan mapping: none 
+Administrative private-vlan trunk native VLAN: none
+Administrative private-vlan trunk Native VLAN tagging: enabled
+Administrative private-vlan trunk encapsulation: dot1q
+Administrative private-vlan trunk normal VLANs: none
+Administrative private-vlan trunk associations: none
+Administrative private-vlan trunk mappings: none
+Operational private-vlan: none
+Trunking VLANs Enabled: ALL
+Pruning VLANs Enabled: 2-1001
+Capture Mode Disabled
+Capture VLANs Allowed: ALL
+
+Protected: false
+Unknown unicast blocked: disabled
+Unknown multicast blocked: disabled
+Appliance trust: none
+
+Name: Gi0/2
+Switchport: Enabled
+Administrative Mode: dynamic auto
+Operational Mode: down
+Administrative Trunking Encapsulation: dot1q
+Negotiation of Trunking: On
+Access Mode VLAN: 1 (default)
+Trunking Native Mode VLAN: 1 (default)
+Administrative Native VLAN tagging: disabled
+Voice VLAN: none
+Administrative private-vlan host-association: none 
+Administrative private-vlan mapping: none 
+Administrative private-vlan trunk native VLAN: none
+Administrative private-vlan trunk Native VLAN tagging: enabled
+Administrative private-vlan trunk encapsulation: dot1q
+Administrative private-vlan trunk normal VLANs: none
+Administrative private-vlan trunk associations: none
+Administrative private-vlan trunk mappings: none
+Operational private-vlan: none
+Trunking VLANs Enabled: ALL
+Pruning VLANs Enabled: 2-1001
+Capture Mode Disabled
+Capture VLANs Allowed: ALL
+
+Protected: false
+Unknown unicast blocked: disabled
+Unknown multicast blocked: disabled
+Appliance trust: none
+
+Name: Gi0/3
+Switchport: Enabled
+Administrative Mode: dynamic auto
+Operational Mode: down
+Administrative Trunking Encapsulation: dot1q
+Negotiation of Trunking: On
+Access Mode VLAN: 1 (default)
+Trunking Native Mode VLAN: 1 (default)
+Administrative Native VLAN tagging: disabled
+Voice VLAN: none
+Administrative private-vlan host-association: none 
+Administrative private-vlan mapping: none 
+Administrative private-vlan trunk native VLAN: none
+Administrative private-vlan trunk Native VLAN tagging: enabled
+Administrative private-vlan trunk encapsulation: dot1q
+Administrative private-vlan trunk normal VLANs: none
+Administrative private-vlan trunk associations: none
+Administrative private-vlan trunk mappings: none
+Operational private-vlan: none
+Trunking VLANs Enabled: ALL
+Pruning VLANs Enabled: 2-1001
+Capture Mode Disabled
+Capture VLANs Allowed: ALL
+
+Protected: false
+Unknown unicast blocked: disabled
+Unknown multicast blocked: disabled
+Appliance trust: none
+
+Name: Gi0/4
+Switchport: Enabled
+Administrative Mode: dynamic auto
+Operational Mode: down
+Administrative Trunking Encapsulation: dot1q
+Negotiation of Trunking: On
+Access Mode VLAN: 1 (default)
+Trunking Native Mode VLAN: 1 (default)
+Administrative Native VLAN tagging: disabled
+Voice VLAN: none
+Administrative private-vlan host-association: none 
+Administrative private-vlan mapping: none 
+Administrative private-vlan trunk native VLAN: none
+Administrative private-vlan trunk Native VLAN tagging: enabled
+Administrative private-vlan trunk encapsulation: dot1q
+Administrative private-vlan trunk normal VLANs: none
+Administrative private-vlan trunk associations: none
+Administrative private-vlan trunk mappings: none
+Operational private-vlan: none
+Trunking VLANs Enabled: ALL
+Pruning VLANs Enabled: 2-1001
+Capture Mode Disabled
+Capture VLANs Allowed: ALL
+
+Protected: false
+Unknown unicast blocked: disabled
+Unknown multicast blocked: disabled
+Appliance trust: none
+
+Name: Gi0/5
+Switchport: Enabled
+Administrative Mode: dynamic auto
+Operational Mode: down
+Administrative Trunking Encapsulation: dot1q
+Negotiation of Trunking: On
+Access Mode VLAN: 1 (default)
+Trunking Native Mode VLAN: 1 (default)
+Administrative Native VLAN tagging: disabled
+Voice VLAN: none
+Administrative private-vlan host-association: none 
+Administrative private-vlan mapping: none 
+Administrative private-vlan trunk native VLAN: none
+Administrative private-vlan trunk Native VLAN tagging: enabled
+Administrative private-vlan trunk encapsulation: dot1q
+Administrative private-vlan trunk normal VLANs: none
+Administrative private-vlan trunk associations: none
+Administrative private-vlan trunk mappings: none
+Operational private-vlan: none
+Trunking VLANs Enabled: ALL
+Pruning VLANs Enabled: 2-1001
+Capture Mode Disabled
+Capture VLANs Allowed: ALL
+
+Protected: false
+Unknown unicast blocked: disabled
+Unknown multicast blocked: disabled
+Appliance trust: none
+
+Name: Gi0/6
+Switchport: Enabled
+Administrative Mode: dynamic auto
+Operational Mode: down
+Administrative Trunking Encapsulation: dot1q
+Negotiation of Trunking: On
+Access Mode VLAN: 1 (default)
+Trunking Native Mode VLAN: 1 (default)
+Administrative Native VLAN tagging: disabled
+Voice VLAN: none
+Administrative private-vlan host-association: none 
+Administrative private-vlan mapping: none 
+Administrative private-vlan trunk native VLAN: none
+Administrative private-vlan trunk Native VLAN tagging: enabled
+Administrative private-vlan trunk encapsulation: dot1q
+Administrative private-vlan trunk normal VLANs: none
+Administrative private-vlan trunk associations: none
+Administrative private-vlan trunk mappings: none
+Operational private-vlan: none
+Trunking VLANs Enabled: ALL
+Pruning VLANs Enabled: 2-1001
+Capture Mode Disabled
+Capture VLANs Allowed: ALL
+
+Protected: false
+Unknown unicast blocked: disabled
+Unknown multicast blocked: disabled
+Appliance trust: none
+
+Name: Gi0/7
+Switchport: Enabled
+Administrative Mode: dynamic auto
+Operational Mode: down
+Administrative Trunking Encapsulation: dot1q
+Negotiation of Trunking: On
+Access Mode VLAN: 1 (default)
+Trunking Native Mode VLAN: 1 (default)
+Administrative Native VLAN tagging: disabled
+Voice VLAN: none
+Administrative private-vlan host-association: none 
+Administrative private-vlan mapping: none 
+Administrative private-vlan trunk native VLAN: none
+Administrative private-vlan trunk Native VLAN tagging: enabled
+Administrative private-vlan trunk encapsulation: dot1q
+Administrative private-vlan trunk normal VLANs: none
+Administrative private-vlan trunk associations: none
+Administrative private-vlan trunk mappings: none
+Operational private-vlan: none
+Trunking VLANs Enabled: ALL
+Pruning VLANs Enabled: 2-1001
+Capture Mode Disabled
+Capture VLANs Allowed: ALL
+
+Protected: false
+Unknown unicast blocked: disabled
+Unknown multicast blocked: disabled
+Appliance trust: none
+
+Name: Gi0/8
+Switchport: Enabled
+Administrative Mode: dynamic auto
+Operational Mode: down
+Administrative Trunking Encapsulation: dot1q
+Negotiation of Trunking: On
+Access Mode VLAN: 1 (default)
+Trunking Native Mode VLAN: 1 (default)
+Administrative Native VLAN tagging: disabled
+Voice VLAN: none
+Administrative private-vlan host-association: none 
+Administrative private-vlan mapping: none 
+Administrative private-vlan trunk native VLAN: none
+Administrative private-vlan trunk Native VLAN tagging: enabled
+Administrative private-vlan trunk encapsulation: dot1q
+Administrative private-vlan trunk normal VLANs: none
+Administrative private-vlan trunk associations: none
+Administrative private-vlan trunk mappings: none
+Operational private-vlan: none
+Trunking VLANs Enabled: ALL
+Pruning VLANs Enabled: 2-1001
+Capture Mode Disabled
+Capture VLANs Allowed: ALL
+
+Protected: false
+Unknown unicast blocked: disabled
+Unknown multicast blocked: disabled
+Appliance trust: none
+
+Name: Gi0/9
+Switchport: Enabled
+Administrative Mode: dynamic auto
+Operational Mode: down
+Administrative Trunking Encapsulation: dot1q
+Negotiation of Trunking: On
+Access Mode VLAN: 1 (default)
+Trunking Native Mode VLAN: 1 (default)
+Administrative Native VLAN tagging: disabled
+Voice VLAN: none
+Administrative private-vlan host-association: none 
+Administrative private-vlan mapping: none 
+Administrative private-vlan trunk native VLAN: none
+Administrative private-vlan trunk Native VLAN tagging: enabled
+Administrative private-vlan trunk encapsulation: dot1q
+Administrative private-vlan trunk normal VLANs: none
+Administrative private-vlan trunk associations: none
+Administrative private-vlan trunk mappings: none
+Operational private-vlan: none
+Trunking VLANs Enabled: ALL
+Pruning VLANs Enabled: 2-1001
+Capture Mode Disabled
+Capture VLANs Allowed: ALL
+
+Protected: false
+Unknown unicast blocked: disabled
+Unknown multicast blocked: disabled
+Appliance trust: none
+
+Name: Gi0/10
+Switchport: Enabled
+Administrative Mode: static access
+Operational Mode: static access
+Administrative Trunking Encapsulation: dot1q
+Operational Trunking Encapsulation: native
+Negotiation of Trunking: Off
+Access Mode VLAN: 1 (default)
+Trunking Native Mode VLAN: 1 (default)
+Administrative Native VLAN tagging: disabled
+Voice VLAN: none
+Administrative private-vlan host-association: none 
+Administrative private-vlan mapping: none 
+Administrative private-vlan trunk native VLAN: none
+Administrative private-vlan trunk Native VLAN tagging: enabled
+Administrative private-vlan trunk encapsulation: dot1q
+Administrative private-vlan trunk normal VLANs: none
+Administrative private-vlan trunk associations: none
+Administrative private-vlan trunk mappings: none
+Operational private-vlan: none
+Trunking VLANs Enabled: ALL
+Pruning VLANs Enabled: 2-1001
+Capture Mode Disabled
+Capture VLANs Allowed: ALL
+
+Protected: false
+Unknown unicast blocked: disabled
+Unknown multicast blocked: disabled
+Appliance trust: none
+
+Name: Gi0/11
+Switchport: Enabled
+Administrative Mode: dynamic auto
+Operational Mode: down
+Administrative Trunking Encapsulation: dot1q
+Negotiation of Trunking: On
+Access Mode VLAN: 1 (default)
+Trunking Native Mode VLAN: 1 (default)
+Administrative Native VLAN tagging: disabled
+Voice VLAN: none
+Administrative private-vlan host-association: none 
+Administrative private-vlan mapping: none 
+Administrative private-vlan trunk native VLAN: none
+Administrative private-vlan trunk Native VLAN tagging: enabled
+Administrative private-vlan trunk encapsulation: dot1q
+Administrative private-vlan trunk normal VLANs: none
+Administrative private-vlan trunk associations: none
+Administrative private-vlan trunk mappings: none
+Operational private-vlan: none
+Trunking VLANs Enabled: ALL
+Pruning VLANs Enabled: 2-1001
+Capture Mode Disabled
+Capture VLANs Allowed: ALL
+
+Protected: false
+Unknown unicast blocked: disabled
+Unknown multicast blocked: disabled
+Appliance trust: none
+
+Name: Gi0/12
+Switchport: Enabled
+Administrative Mode: dynamic auto
+Operational Mode: down
+Administrative Trunking Encapsulation: dot1q
+Negotiation of Trunking: On
+Access Mode VLAN: 1 (default)
+Trunking Native Mode VLAN: 1 (default)
+Administrative Native VLAN tagging: disabled
+Voice VLAN: none
+Administrative private-vlan host-association: none 
+Administrative private-vlan mapping: none 
+Administrative private-vlan trunk native VLAN: none
+Administrative private-vlan trunk Native VLAN tagging: enabled
+Administrative private-vlan trunk encapsulation: dot1q
+Administrative private-vlan trunk normal VLANs: none
+Administrative private-vlan trunk associations: none
+Administrative private-vlan trunk mappings: none
+Operational private-vlan: none
+Trunking VLANs Enabled: ALL
+Pruning VLANs Enabled: 2-1001
+Capture Mode Disabled
+Capture VLANs Allowed: ALL
+
+Protected: false
+Unknown unicast blocked: disabled
+Unknown multicast blocked: disabled
+Appliance trust: none
+sw-exampleCo-access#
+### [ok 0.10s] show interfaces switchport
+show interfaces trunk
+sw-exampleCo-access#
+### [ok 0.05s] show interfaces trunk
+show etherchannel summary
+Flags:  D - down        P - bundled in port-channel
+        I - stand-alone s - suspended
+        H - Hot-standby (LACP only)
+        R - Layer3      S - Layer2
+        U - in use      N - not in use, no aggregation
+        f - failed to allocate aggregator
+
+        M - not in use, minimum links not met
+        m - not in use, port not aggregated due to minimum links not met
+        u - unsuitable for bundling
+        w - waiting to be aggregated
+        d - default port
+
+        A - formed by Auto LAG
+
+
+Number of channel-groups in use: 0
+Number of aggregators:           0
+
+Group  Port-channel  Protocol    Ports
+------+-------------+-----------+-----------------------------------------------
+
+sw-exampleCo-access#
+### [ok 0.04s] show etherchannel summary
+dir flash:
+Directory of flash:/
+
+   13  -rwx        1409  Dec 23 2026 16:14:13 +00:00  config.text
+    2  drwx         512  Dec 21 2026 19:53:11 +00:00  pnp-info
+    3  drwx         512  Dec 21 2026 19:53:43 +00:00  pnp-tech
+    6  -rwx    22962176  Jun 29 2022 13:46:47 +00:00  c3560cx-universalk9-mz.152-7.E5.bin
+    7  -rwx    22968320   Mar 5 2024 07:43:36 +00:00  c3560cx-universalk9-mz.152-7.E9.bin
+    8  drwx         512  Dec 19 2020 14:26:00 +00:00  dc_profile_dir
+   10  -rwx        1921  Dec 23 2026 16:14:13 +00:00  private-config.text
+   11  -rwx        3096  Dec 23 2026 16:14:13 +00:00  multiple-fs
+   12  -rwx         556  Dec 23 2026 16:15:29 +00:00  vlan.dat
+
+122185728 bytes total (75582464 bytes free)
+sw-exampleCo-access#
+### [ok 0.03s] dir flash:
+show boot
+BOOT path-list      : flash:/c3560cx-universalk9-mz.152-7.E9.bin
+Config file         : flash:/config.text
+Private Config file : flash:/private-config.text
+Enable Break        : yes
+Manual Boot         : no
+Allow Dev Key         : yes
+HELPER path-list    : 
+Auto upgrade        : yes
+Auto upgrade path   : 
+Boot optimization   : disabled
+NVRAM/Config file
+      buffer size:   524288
+Timeout for Config
+          Download:    0 seconds
+Config Download 
+       via DHCP:       disabled (next boot: disabled)
+sw-exampleCo-access#
+### [ok 0.04s] show boot
+show clock
+16:17:35.177 UTC Wed Dec 23 2026
+sw-exampleCo-access#
+### [ok 0.04s] show clock
+show users
+    Line       User       Host(s)              Idle       Location
+   0 con 0                idle                 00:01:19   
+*  1 vty 0     infra      idle                 00:00:00 192.0.2.1
+
+  Interface    User               Mode         Idle     Peer Address
+
+sw-exampleCo-access#
+### [ok 9.03s] show users
+show privilege
+Current privilege level is 15
+sw-exampleCo-access#
+### [ok 0.02s] show privilege
+show logging
+Syslog logging: enabled (0 messages dropped, 1 messages rate-limited, 0 flushes, 0 overruns, xml disabled, filtering disabled)
+
+No Active Message Discriminator.
+
+
+
+No Inactive Message Discriminator.
+
+
+    Console logging: level debugging, 22 messages logged, xml disabled,
+                     filtering disabled
+    Monitor logging: level debugging, 0 messages logged, xml disabled,
+                     filtering disabled
+    Buffer logging:  level debugging, 22 messages logged, xml disabled,
+                    filtering disabled
+    Exception Logging: size (4096 bytes)
+    Count and timestamp logging messages: disabled
+    File logging: disabled
+    Persistent logging: disabled
+
+No active filter modules.
+
+    Trap logging: level informational, 25 message lines logged
+        Logging Source-Interface:       VRF Name:
+
+Log Buffer (4096 bytes):
+
+*Mar  1 00:00:29.216: Read env variable - LICENSE_BOOT_LEVEL = ipservices
+*Jan  2 00:00:00.632: %IOS_LICENSE_IMAGE_APPLICATION-6-LICENSE_LEVEL: Module name = sw-exampleCo-access Next reboot level = ipservices and License = ipservices
+Dec 23 16:13:47.042: %LINEPROTO-5-UPDOWN: Line protocol on Interface Vlan1, changed state to down
+Dec 23 16:13:52.009: %SPANTREE-5-EXTENDED_SYSID: Extended SysId enabled for type vlan
+Dec 23 16:13:55.287: %PNP-6-PNP_DISCOVERY_STARTED: PnP Discovery started
+Dec 23 16:13:57.119: %SYS-5-CONFIG_I: Configured from memory by console
+Dec 23 16:13:57.640: %SYS-5-RESTART: System restarted --
+Cisco IOS Software, C3560CX Software (C3560CX-UNIVERSALK9-M), Version 15.2(7)E9, RELEASE SOFTWARE (fc1)
+Technical Support: http://www.cisco.com/techsupport
+Copyright (c) 1986-2023 by Cisco Systems, Inc.
+Compiled Thu 05-Oct-23 04:59 by mcpre
+Dec 23 16:14:00.247: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/10, changed state to up
+Dec 23 16:14:00.544: %USB_CONSOLE-6-MEDIA_RJ45: Console media-type is RJ45.
+Dec 23 16:14:02.089: %LINK-3-UPDOWN: Interface GigabitEthernet0/10, changed state to up
+Dec 23 16:14:02.729: %PNP-6-PNP_BEST_UDI_UPDATE: Best UDI [PID:WS-C3560CX-8PC-S,VID:V03,SN:ABC1234D567] identified via (master-registry)
+Dec 23 16:14:02.729: %PNP-6-PNP_CDP_UPDATE: Device UDI [PID:WS-C3560CX-8PC-S,VID:V03,SN:ABC1234D567] identified for CDP
+Dec 23 16:14:02.729: %PNP-6-PNP_DISCOVERY_STOPPED: PnP Discovery stopped (Startup Config Present)
+Dec 23 16:14:12.131: %CRYPTO-6-ISAKMP_ON_OFF: ISAKMP is OFF
+Dec 23 16:14:13.480: %SSH-5-ENABLED: SSH 1.99 has been enabled
+Dec 23 16:14:13.557: %PKI-6-AUTOSAVE: Running configuration saved to NVRAM
+Dec 23 16:14:30.096: %LINEPROTO-5-UPDOWN: Line protocol on Interface Vlan1, changed state to up
+Dec 23 16:16:15.311: %SYS-5-CONFIG_I: Configured from console by console
+Dec 23 16:16:32.046: %SSH-3-NO_MATCH: No matching kex algorithm found: client mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com,curve25519-sha256,curve25519-sha256@libssh.org,ecdh-sha2-nistp256,ecdh-sha2-nistp384,ecdh-sha2-nistp521,diffie-hellman-group-exchange-sha256,diffie-hellman-group16-sha512,diffie-hellman-group18-sha512,diffie-hellman-group14-sha256,ext-info-c,kex-strict-c-v00@openssh.com server diffie-hellman-group-exchange-sha1,diffie-hellman-group14-sha1
+Dec 23 16:17:21.647: %SSH-5-DISABLED: SSH 2.0 has been disabled
+Dec 23 16:17:21.647: %SSH-5-ENABLED: SSH 2.0 has been enabled
+Dec 23 16:17:21.671: %SYS-5-CONFIG_I: Configured from console by infra on vty0 (192.0.2.1)
+sw-exampleCo-access#
+### [ok 0.05s] show logging

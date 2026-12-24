@@ -1,0 +1,44 @@
+module catalyst-mac-oper {
+  yang-version 1.1;
+  namespace "urn:uubk:catalyst-mac-oper";
+  prefix mac-oper;
+
+  organization "uubk";
+  description "The MAC address table of a Catalyst switch running IOS, as it reports it.";
+
+  revision 2026-12-23;
+
+  typedef mac-address {
+    type string { pattern '[0-9a-f]{4}\.[0-9a-f]{4}\.[0-9a-f]{4}'; }
+  }
+
+  container mac-oper {
+    config false;
+    leaf total-entries {
+      description "The entries the switch counts, those of its own processor among them";
+      type uint32;
+    }
+    leaf truncated {
+      description "The table holds more entries than are served";
+      type boolean;
+    }
+    list entry {
+      key "vlan mac";
+      description "Addresses per VLAN; those the switch keeps for its own processor in every VLAN are left out";
+      leaf vlan {
+        type uint16 { range "1..4095"; }
+      }
+      leaf mac {
+        type mac-address;
+      }
+      leaf-list port {
+        description "The ports the address is on";
+        type string;
+      }
+      leaf type {
+        description "dynamic or static, as printed in lower case";
+        type string;
+      }
+    }
+  }
+}

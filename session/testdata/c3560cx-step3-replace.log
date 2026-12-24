@@ -1,0 +1,106 @@
+
+##### session 2026-12-23T15:23:09
+sw-exampleCo-access>
+### login ok after 1.09s
+enable
+Password: 
+sw-exampleCo-access#
+### enable ok
+terminal length 0
+sw-exampleCo-access#
+### [ok 0.03s] terminal length 0
+terminal width 0
+sw-exampleCo-access#
+### [ok 0.02s] terminal width 0
+show archive config differences flash:infra--Dec-23-16-22-42.622-4 system:running-config
+!Contextual Config Diffs:
++aaa new-model
++aaa session-id common
+-no aaa new-model
+line vty 0 4
+ -login local
+line vty 5 15
+ -login local
+
+sw-exampleCo-access#
+### [ok 0.63s] show archive config differences flash:infra--Dec-23-16-22-42.622-4 system:running-config
+configure replace flash:infra--Dec-23-16-22-42.622-4 force list
+configure replace flash:infra--Dec-23-16-22-42.622-4 force list
+                                                           ^
+% Invalid input detected at '^' marker.
+
+sw-exampleCo-access#
+### [ok 0.06s] configure replace flash:infra--Dec-23-16-22-42.622-4 force list
+
+##### session 2026-12-23T15:23:25
+sw-exampleCo-access>
+### login ok after 1.09s
+enable
+Password: 
+sw-exampleCo-access#
+### enable ok
+terminal length 0
+sw-exampleCo-access#
+### [ok 0.04s] terminal length 0
+terminal width 0
+sw-exampleCo-access#
+### [ok 0.02s] terminal width 0
+configure replace flash:x force ?
+  ignorecase  Ignore case
+  revert      Options for reverting back to the original config
+  time        Time for which to wait for confirmation
+  <cr>
+
+sw-exampleCo-access#configure replace flash:x force 
+### [ok 0.04s] configure replace flash:x force ?
+configure replace flash:x list ?
+  force       Forcibly replace without prompting for user input
+  ignorecase  Ignore case
+  revert      Options for reverting back to the original config
+  time        Time for which to wait for confirmation
+  <cr>
+
+sw-exampleCo-access#configure replace flash:x list 
+### [ok 0.05s] configure replace flash:x list ?
+configure replace flash:infra--Dec-23-16-22-42.622-4 list force
+Cannot negate a default configuration.
+Changing configuration back to no aaa new-model is not supported. 
+Continue?[confirm]
+### [ok 0.36s] configure replace flash:infra--Dec-23-16-22-42.622-4 list force
+
+##### session 2026-12-23T15:23:36
+sw-exampleCo-access#
+### login ok after 1.09s
+terminal length 0
+sw-exampleCo-access#
+### [ok 0.02s] terminal length 0
+terminal width 0
+sw-exampleCo-access#
+### [ok 0.02s] terminal width 0
+show archive config differences flash:infra--Dec-23-16-22-42.622-4 system:running-config
+!Contextual Config Diffs:
+!No changes were found
+
+sw-exampleCo-access#
+### [ok 0.63s] show archive config differences flash:infra--Dec-23-16-22-42.622-4 system:running-config
+configure replace flash:infra--Dec-23-16-22-42.622-4 list force
+Total number of passes: 0
+Rollback Done
+
+sw-exampleCo-access#
+### [ok 0.32s] configure replace flash:infra--Dec-23-16-22-42.622-4 list force
+y
+### [timeout 120.03s] y
+show archive config differences flash:infra--Dec-23-16-22-42.622-4 system:running-config
+yshow archive config differences flash:infra--Dec-23-16-22-42.622-4 system:running-config
+^
+% Invalid input detected at '^' marker.
+
+sw-exampleCo-access#
+### [ok 0.08s] show archive config differences flash:infra--Dec-23-16-22-42.622-4 system:running-config
+show running-config | include aaa|login
+no aaa new-model
+ login local
+ login local
+sw-exampleCo-access#
+### [ok 0.30s] show running-config | include aaa|login

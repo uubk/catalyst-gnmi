@@ -1,0 +1,156 @@
+module catalyst-interfaces-oper {
+  yang-version 1.1;
+  namespace "urn:uubk:catalyst-interfaces-oper";
+  prefix interfaces-oper;
+
+  import ietf-yang-types { prefix yang; }
+
+  organization "uubk";
+  description "Status and counters of the interfaces of a Catalyst switch running IOS, and its port channels, as it reports them.";
+
+  revision 2026-12-23;
+
+  typedef mac-address {
+    type string { pattern '[0-9a-f]{4}\.[0-9a-f]{4}\.[0-9a-f]{4}'; }
+  }
+
+  container interfaces-oper {
+    config false;
+    list interface {
+      key "name";
+      description "Ports (GigabitEthernet0/1), port channels (Port-channel1) and VLAN interfaces (Vlan10), named as the configuration names them";
+      leaf name {
+        type string;
+      }
+      leaf type {
+        type enumeration { enum ethernet; enum port-channel; enum vlan; enum other; }
+      }
+      leaf admin-state {
+        description "down for an interface that is shut down, else up";
+        type string;
+      }
+      leaf oper-state {
+        description "up or down: the line protocol";
+        type string;
+      }
+      leaf link-state {
+        description "What the switch prints beside the line protocol: connected, notconnect, disabled, err-disabled and the like";
+        type string;
+      }
+      leaf description {
+        type string;
+      }
+      leaf mac {
+        type mac-address;
+      }
+      leaf mtu {
+        type uint32;
+      }
+      leaf speed {
+        description "The speed of a link that is up, like 1G or 100M";
+        type string;
+      }
+      leaf duplex {
+        description "full or half, of a link that is up";
+        type string;
+      }
+      leaf media-type {
+        type string;
+      }
+      container counters {
+        leaf rx-bytes {
+          type yang:counter64;
+        }
+        leaf rx-packets {
+          type yang:counter64;
+        }
+        leaf rx-broadcast-packets {
+          type yang:counter64;
+        }
+        leaf rx-multicast-packets {
+          type yang:counter64;
+        }
+        leaf rx-errors {
+          type yang:counter64;
+        }
+        leaf rx-crc-errors {
+          type yang:counter64;
+        }
+        leaf rx-frame-errors {
+          type yang:counter64;
+        }
+        leaf rx-ignored {
+          type yang:counter64;
+        }
+        leaf rx-runts {
+          type yang:counter64;
+        }
+        leaf rx-giants {
+          type yang:counter64;
+        }
+        leaf rx-no-buffer {
+          type yang:counter64;
+        }
+        leaf tx-bytes {
+          type yang:counter64;
+        }
+        leaf tx-packets {
+          type yang:counter64;
+        }
+        leaf tx-errors {
+          type yang:counter64;
+        }
+        leaf tx-collisions {
+          type yang:counter64;
+        }
+        leaf tx-underruns {
+          type yang:counter64;
+        }
+      }
+      container rates {
+        description "Averages over the interval the switch prints them for, five minutes unless configured";
+        leaf rx-bits-per-second {
+          type uint64;
+        }
+        leaf rx-packets-per-second {
+          type uint64;
+        }
+        leaf tx-bits-per-second {
+          type uint64;
+        }
+        leaf tx-packets-per-second {
+          type uint64;
+        }
+      }
+    }
+    list lag {
+      key "name";
+      description "Port channels and their ports";
+      leaf name {
+        type string;
+      }
+      leaf protocol {
+        description "lacp, pagp, or none for a static one";
+        type string;
+      }
+      leaf in-use {
+        type boolean;
+      }
+      list port {
+        key "name";
+        description "The ports of the channel group";
+        leaf name {
+          type string;
+        }
+        leaf bundled {
+          description "The port is in the port channel";
+          type boolean;
+        }
+        leaf flags {
+          description "The flags as the switch prints them: P for bundled, D for down, s for suspended, I for stand-alone";
+          type string;
+        }
+      }
+    }
+  }
+}

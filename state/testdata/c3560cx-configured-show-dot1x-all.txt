@@ -1,0 +1,12 @@
+Sysauthcontrol              Enabled
+Dot1x Protocol Version            3
+
+Dot1x Info for GigabitEthernet0/2
+-----------------------------------
+PAE                       = AUTHENTICATOR
+QuietPeriod               = 60
+ServerTimeout             = 0
+SuppTimeout               = 30
+ReAuthMax                 = 2
+MaxReq                    = 2
+TxPeriod                  = 10

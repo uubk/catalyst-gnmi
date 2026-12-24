@@ -1,0 +1,13 @@
+Directory of flash:/
+
+   13  -rwx        1409  Dec 23 2026 16:14:13 +00:00  config.text
+    2  drwx         512  Dec 21 2026 19:53:11 +00:00  pnp-info
+    3  drwx         512  Dec 21 2026 19:53:43 +00:00  pnp-tech
+    6  -rwx    22962176  Jun 29 2022 13:46:47 +00:00  c3560cx-universalk9-mz.152-7.E5.bin
+    7  -rwx    22968320   Mar 5 2024 07:43:36 +00:00  c3560cx-universalk9-mz.152-7.E9.bin
+    8  drwx         512  Dec 19 2020 14:26:00 +00:00  dc_profile_dir
+   10  -rwx        1921  Dec 23 2026 16:14:13 +00:00  private-config.text
+   11  -rwx        3096  Dec 23 2026 16:14:13 +00:00  multiple-fs
+   12  -rwx         556  Dec 23 2026 16:15:29 +00:00  vlan.dat
+
+122185728 bytes total (75582464 bytes free)

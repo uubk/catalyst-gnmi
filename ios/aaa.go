@@ -1,0 +1,85 @@
+package ios
+
+import (
+	"errors"
+
+	. "github.com/uubk/gnxi-kit/v2/cli/conf" //nolint:staticcheck // the grammar reads as a table with the constructors unqualified
+)
+
+// errNewModel refuses a change of "aaa new-model". Its removal asks
+// "Changing configuration back to no aaa new-model is not supported.
+// Continue?[confirm]" in the middle of a rollback, which then waits for a
+// key nobody types, and with it go the lines that let the gateway log in.
+var errNewModel = errors.New(`"aaa new-model" is set and removed on the console, before the gateway manages the switch`)
+
+// username is the local accounts. The switch prints a password as its
+// scrypt digest, and no privilege 1, the default. A line typed again
+// without a privilege keeps the one the account has. The removal asks
+// "This operation will remove all username related configurations with
+// same name.Do you want to continue? [confirm]".
+func username() *Node {
+	return List("username", "username {name} [privilege {privilege}] secret {secret}", "name",
+		Overwrites(), Remove("no username {name}"), RemoveAsks(),
+		Leaf("name", "", String),
+		Leaf("privilege", "", Uint(0, 15), Unprinted("1"), Stays()),
+		Leaf("secret", "", secret, Secret(secretMask)),
+	)
+}
+
+// aaa is the method lists. The switch prints a blank after the methods of
+// "aaa authorization".
+func aaa() *Node {
+	list := func(name, line string, services *Type, extra ...any) *Node {
+		return List(name, line, "service list", append([]any{Overwrites(), Remove("no aaa " + name + " {service} {list}"),
+			Leaf("service", "", services),
+			// "default", or the name of a list a line or a port refers to.
+			Leaf("list", "", String),
+			LeafList("method", "", String),
+		}, extra...)...)
+	}
+	return Container("aaa", "",
+		Flag("new-model", "aaa new-model", Unset("no aaa new-model"),
+			Admits(func(*Node, Tree, Tree, any) error { return errNewModel }), AdmitsRemoval(always(errNewModel.Error()))),
+		list("authentication", "aaa authentication {service} {list} {method*}", Enum("login", "enable", "dot1x")),
+		list("authorization", "aaa authorization {service} {list} {method*}", Enum("exec", "network")),
+		list("accounting", "aaa accounting {service} {list} {record} {method*}", Enum("exec", "network", "dot1x", "system"),
+			Leaf("record", "", Enum("start-stop", "stop-only", "none")),
+		),
+		// Printed with "aaa new-model", whatever is typed.
+		Leaf("session-id", "aaa session-id {}", Enum("common", "unique"), ReadOnly()),
+	)
+}
+
+// radius is the RADIUS servers by name. A server typed without ports
+// prints the old ones, 1645 and 1646. The switch prints a key as it was
+// typed, or encrypted after the digit 7 with "service password-encryption";
+// it warns of a key typed in clear text, and of a server left without an
+// address.
+func radius() *Node {
+	return Container("radius", "",
+		List("server", "radius server {name}", "name", Prompt("config-radius-server"),
+			Leaf("name", "", String),
+			Container("address", "address ipv4 {host} [auth-port {auth-port}] [acct-port {acct-port}]", Overwrites(),
+				Remove("no address ipv4"), Fills(radiusPorts),
+				Leaf("host", "", IPv4),
+				Leaf("auth-port", "", uint16Type),
+				Leaf("acct-port", "", uint16Type),
+			),
+			Leaf("key", "key {}", key, Secret(keyMask), Overwrites(), Remove("no key")),
+		),
+	)
+}
+
+// The ports a RADIUS server has where its line names none.
+const (
+	radiusAuthPort = "1645"
+	radiusAcctPort = "1646"
+)
+
+func radiusPorts(_, address Tree) {
+	for name, port := range map[string]string{"auth-port": radiusAuthPort, "acct-port": radiusAcctPort} {
+		if _, ok := address[name]; !ok {
+			address[name] = port
+		}
+	}
+}

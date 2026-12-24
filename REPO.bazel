@@ -1,0 +1,7 @@
+ignore_directories([
+    ".amp",
+    ".claude",
+    ".idea",
+    ".superpowers",
+    "bin",
+])

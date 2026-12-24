@@ -1,0 +1,146 @@
+
+##### session 2026-12-23T15:21:29
+
+sw-exampleCo-access>
+### login ok after 1.09s
+terminal length 0
+sw-exampleCo-access>
+### [ok 0.02s] terminal length 0
+show clock
+16:26:06.720 UTC Wed Dec 23 2026
+sw-exampleCo-access>
+### [ok 0.02s] show clock
+show archive config rollback timer
+               ^
+% Invalid input detected at '^' marker.
+
+sw-exampleCo-access>
+### [ok 0.04s] show archive config rollback timer
+show processes cpu sorted | exclude 0.00%  0.00%  0.00%
+CPU utilization for five seconds: 22%/0%; one minute: 26%; five minutes: 25%
+ PID Runtime(ms)     Invoked      uSecs   5Sec   1Min   5Min TTY Process 
+ 188       61092       18059       3382  7.37%  7.34%  6.65%   0 Hulc LED Process 
+  13         340          14      24285  0.47%  0.05%  0.00%   0 Licensing Auto U 
+  97          96       33887          2  0.05%  0.00%  0.00%   0 RedEarth Tx Mana 
+ 204         504         165       3054  0.05%  0.05%  0.05%   0 HQM Stack Proces 
+   6        2020         170      11882  0.00%  0.24%  0.19%   0 Check heaps      
+  19         979          52      18826  0.00%  0.00%  0.09%   0 Policy Manager   
+  40        7950         607      13097  0.00%  0.00%  0.25%   0 crypto sw pk pro 
+  65         168          13      12923  0.00%  0.01%  0.00%   0 Per-minute Jobs  
+ 240        1311        3594        364  0.00%  0.04%  0.12%   0 IP Input         
+ 374        2839         237      11978  0.00%  0.01%  0.17%   0 LOCAL AAA        
+ 420         482          27      17851  0.00%  0.00%  0.01%   0 OBFL VOLT obfl0  
+
+sw-exampleCo-access>
+### [ok 0.09s] show processes cpu sorted | exclude 0.00%  0.00%  0.00%
+show vlan brief | count net
+Number of lines which match regexp = 2
+sw-exampleCo-access>
+### [ok 0.03s] show vlan brief | count net
+show users
+    Line       User       Host(s)              Idle       Location
+   0 con 0                idle                 00:09:51   
+*  2 vty 1     infra      idle                 00:00:00 192.0.2.1
+
+  Interface    User               Mode         Idle     Peer Address
+
+sw-exampleCo-access>
+### [ok 9.04s] show users
+
+##### session 2026-12-23T15:22:04
+sw-exampleCo-access>
+### login ok after 1.08s
+enable
+Password: 
+sw-exampleCo-access#
+### enable ok
+terminal length 0
+sw-exampleCo-access#
+### [ok 0.04s] terminal length 0
+terminal width 0
+sw-exampleCo-access#
+### [ok 0.02s] terminal width 0
+show archive config rollback timer
+%No Rollback Confirmed Change pending
+
+sw-exampleCo-access#
+### [ok 0.06s] show archive config rollback timer
+show running-config | include aaa|radius|dot1x|lldp|ntp|logging host
+aaa new-model
+aaa session-id common
+sw-exampleCo-access#
+### [ok 0.34s] show running-config | include aaa|radius|dot1x|lldp|ntp|logging host
+show vlan brief
+
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    Gi0/2, Gi0/3, Gi0/4, Gi0/5, Gi0/6, Gi0/7, Gi0/8, Gi0/9, Gi0/10, Gi0/11, Gi0/12
+10   users                            active    Gi0/1
+1002 fddi-default                     act/unsup 
+1003 token-ring-default               act/unsup 
+1004 fddinet-default                  act/unsup 
+1005 trnet-default                    act/unsup 
+sw-exampleCo-access#
+### [ok 0.03s] show vlan brief
+show logging | begin 16:22:4
+sw-exampleCo-access#
+### [ok 0.05s] show logging | begin 16:22:4
+
+##### session 2026-12-23T15:22:20
+sw-exampleCo-access>
+### login ok after 1.09s
+enable
+Password: 
+sw-exampleCo-access#
+### enable ok
+terminal length 0
+sw-exampleCo-access#
+### [ok 0.03s] terminal length 0
+terminal width 0
+sw-exampleCo-access#
+### [ok 0.03s] terminal width 0
+show logging | include 16:2[3-9]
+sw-exampleCo-access#
+### [ok 0.04s] show logging | include 16:2[3-9]
+show line | include VTY|Tty
+   Tty Typ     Tx/Rx    A Modem  Roty AccO AccI   Uses   Noise  Overruns   Int
+*    1 VTY              -    -      -    -    -     15       0     0/0       -
+     2 VTY              -    -      -    -    -      2       0     0/0       -
+     3 VTY              -    -      -    -    -      0       0     0/0       -
+     4 VTY              -    -      -    -    -      0       0     0/0       -
+     5 VTY              -    -      -    -    -      0       0     0/0       -
+     6 VTY              -    -      -    -    -      0       0     0/0       -
+     7 VTY              -    -      -    -    -      0       0     0/0       -
+     8 VTY              -    -      -    -    -      0       0     0/0       -
+     9 VTY              -    -      -    -    -      0       0     0/0       -
+    10 VTY              -    -      -    -    -      0       0     0/0       -
+    11 VTY              -    -      -    -    -      0       0     0/0       -
+    12 VTY              -    -      -    -    -      0       0     0/0       -
+    13 VTY              -    -      -    -    -      0       0     0/0       -
+    14 VTY              -    -      -    -    -      0       0     0/0       -
+    15 VTY              -    -      -    -    -      0       0     0/0       -
+    16 VTY              -    -      -    -    -      0       0     0/0       -
+sw-exampleCo-access#
+### [ok 0.04s] show line | include VTY|Tty
+show archive
+The maximum archive configurations allowed is 10.
+There are currently 5 archive configurations saved.
+The next archive file will be named flash:infra--<timestamp>-5
+ Archive #  Name
+   1        flash:infra--Dec-23-16-19-33.869-0 
+   2        flash:infra--Dec-23-16-19-34.484-1 
+   3        flash:infra--Dec-23-16-22-14.146-2 
+   4        flash:infra--Dec-23-16-22-14.954-3 
+   5        flash:infra--Dec-23-16-22-42.622-4 <- Most Recent
+   6         
+   7         
+   8         
+   9         
+   10        
+sw-exampleCo-access#
+### [ok 0.02s] show archive
+show tcp brief
+TCB       Local Address               Foreign Address             (state)
+0DDAC468  192.0.2.2.22           192.0.2.1.49436         ESTAB
+sw-exampleCo-access#
+### [ok 18.04s] show tcp brief

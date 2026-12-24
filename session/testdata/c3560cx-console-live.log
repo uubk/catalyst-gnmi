@@ -1,0 +1,464 @@
+
+##### logger start 2026-12-23T15:28:26
+
+### SEND '\r'
+
+sw-exampleCo-access#
+Dec 23 16:33:40.359: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_CONFIRM: User: infra: Confirm the configuration change
+Dec 23 16:33:47.237: %PARSER-6-CSLOCKCLEARED: Configuration session lock is cleared by process '118', user 'unknown' from terminal '1' -Process= "SSH Process", ipl= 0, pid= 118
+Dec 23 16:34:05.028: Rollback:Acquired Configuration lock.
+Dec 23 16:34:27.559: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_BACKUP: Backing up current running config to flash:infra--Dec-23-16-34-27.255-6
+Dec 23 16:34:27.559: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_START_ABSTIMER: User: infra(Priv: 15, View: 0): Scheduled to rollback to config flash:infra--Dec-23-16-34-27.255-6 in 5 minutes
+Dec 23 16:34:37.870: %LINK-5-CHANGED: Interface GigabitEthernet0/1, changed state to administratively down
+Dec 23 16:34:38.188: %LINK-5-CHANGED: Interface GigabitEthernet0/2, changed state to administratively down
+Dec 23 16:34:38.548: %LINK-5-CHANGED: Interface GigabitEthernet0/3, changed state to administratively down
+Dec 23 16:34:38.866: %LINK-5-CHANGED: Interface GigabitEthernet0/4, changed state to administratively down
+Dec 23 16:34:39.722: %SYS-6-LOGGINGHOST_STARTSTOP: Logging to host 192.0.2.1 port 0 CLI Request Triggered
+Dec 23 16:34:39.722: %SYS-6-LOGGINGHOST_STARTSTOP: Logging to host 192.0.2.1 port 514 started - CLI initiated
+Dec 23 16:34:39.757: %SYS-5-CONFIG_I: Configured from console by infra on vty0 (192.0.2.1)
+Dec 23 16:34:39.893: %LINK-5-CHANGED: Interface GigabitEthernet0/7, changed state to administratively down
+Dec 23 16:34:40.184: %LINK-5-CHANGED: Interface GigabitEthernet0/8, changed state to administratively down
+Dec 23 16:34:40.526: %LINK-5-CHANGED: Interface GigabitEthernet0/9, changed state to administratively down
+Dec 23 16:34:40.572: %LINK-3-UPDOWN: Interface Vlan100, changed state to up
+Dec 23 16:34:40.687: %LINK-3-UPDOWN: Interface Vlan101, changed state to up
+Dec 23 16:34:40.778: %LINK-3-UPDOWN: Interface Vlan102, changed state to up
+Dec 23 16:34:40.897: %LINK-3-UPDOWN: Interface Vlan103, changed state to up
+Dec 23 16:34:40.991: %LINK-3-UPDOWN: Interface Vlan104, changed state to up
+Dec 23 16:34:41.022: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_REVERTNOW: User: infra: Rollback immediately.
+Dec 23 16:34:41.022: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_ROLLBACK_START: Start rolling to: flash:infra--Dec-23-16-34-27.255-6
+Dec 23 16:34:41.022: Rollback:Acquired Configuration lock.
+Dec 23 16:34:41.099: %LINK-3-UPDOWN: Interface Vlan105, changed state to up
+Dec 23 16:34:41.215: %LINK-3-UPDOWN: Interface Vlan106, changed state to up
+Dec 23 16:34:41.285: %LINK-3-UPDOWN: Interface Vlan107, changed state to up
+Dec 23 16:34:41.414: %LINK-3-UPDOWN: Interface Vlan108, changed state to up
+Dec 23 16:34:41.526: %LINK-3-UPDOWN: Interface Vlan109, changed state to up
+Dec 23 16:34:42.421: %SYS-6-LOGGINGHOST_STARTSTOP: Logging to host 192.0.2.1 port 514 stopped - CLI initiated
+Dec 23 16:34:44.476: %LINK-5-CHANGED: Interface Vlan109, changed state to administratively down
+Dec 23 16:34:44.476: %LINK-5-CHANGED: Interface Vlan108, changed state to administratively down
+Dec 23 16:34:44.476: %LINK-5-CHANGED: Interface Vlan107, changed state to administratively down
+Dec 23 16:34:44.476: %LINK-5-CHANGED: Interface Vlan106, changed state to administratively down
+Dec 23 16:34:44.539: %LINK-5-CHANGED: Interface Vlan105, changed state to administratively down
+Dec 23 16:34:44.539: %LINK-5-CHANGED: Interface Vlan104, changed state to administratively down
+Dec 23 16:34:44.539: %LINK-5-CHANGED: Interface Vlan103, changed state to administratively down
+Dec 23 16:34:44.539: %LINK-5-CHANGED: Interface Vlan102, changed state to administratively down
+Dec 23 16:34:44.602: %LINK-5-CHANGED: Interface Vlan101, changed state to administratively down
+Dec 23 16:34:44.602: %LINK-5-CHANGED: Interface Vlan100, changed state to administratively down
+Dec 23 16:34:44.602: %LINK-3-UPDOWN: Interface GigabitEthernet0/9, changed state to down
+Dec 23 16:34:44.661: %LINK-3-UPDOWN: Interface GigabitEthernet0/8, changed state to down
+Dec 23 16:34:44.661: %LINK-3-UPDOWN: Interface GigabitEthernet0/7, changed state to down
+Dec 23 16:34:44.661: %LINK-3-UPDOWN: Interface GigabitEthernet0/6, changed state to down
+Dec 23 16:34:44.721: %LINK-3-UPDOWN: Interface GigabitEthernet0/5, changed state to down
+Dec 23 16:34:44.721: %LINK-3-UPDOWN: Interface GigabitEthernet0/4, changed state to down
+Dec 23 16:34:44.721: %LINK-3-UPDOWN: Interface GigabitEthernet0/3, changed state to down
+Dec 23 16:34:44.721: %LINK-3-UPDOWN: Interface GigabitEthernet0/2, changed state to down
+Dec 23 16:34:44.790: %LINK-3-UPDOWN: Interface GigabitEthernet0/1, changed state to down
+Dec 23 16:35:22.183: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_BACKUP: Backing up current running config to flash:infra--Dec-23-16-35-21.882-7
+Dec 23 16:35:22.183: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_START_ABSTIMER: User: infra(Priv: 15, View: 0): Scheduled to rollback to config flash:infra--Dec-23-16-35-21.882-7 in 3 minutes
+Dec 23 16:35:22.312: %SYS-5-CONFIG_I: Configured from console by infra on vty0 (192.0.2.1)
+Dec 23 16:35:31.504: %SYS-5-CONFIG_I: Configured from console by infra on vty0 (192.0.2.1)
+Dec 23 16:35:31.546: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_RESET_ABSTIMER: User: infra: Reset Rollback Confirmed Change timer(absolute) to 1 minute
+Dec 23 16:35:31.690: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_REVERTNOW: User: infra: Rollback immediately.
+Dec 23 16:35:31.690: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_ROLLBACK_START: Start rolling to: flash:infra--Dec-23-16-35-21.882-7
+Dec 23 16:35:31.693: Rollback:Acquired Configuration lock.
+
+
+?***
+*** --- SHUTDOWN ABORTED ---
+***
+
+Dec 23 16:36:12.563: %SYS-5-SCHEDULED_RELOAD: Reload requested for 16:46:11 UTC Wed Dec 23 2026 at 16:36:11 UTC Wed Dec 23 2026 by infra on vty0 (192.0.2.1). Reload Reason: Reload command.
+Dec 23 16:36:12.563: %SYS-5-SCHEDULED_RELOAD: Reload requested for 
+Dec 23 16:36:12.616: %SYS-5-SCHEDULED_RELOAD_CANCELLED:  Scheduled reload cancelled at 16:36:12 UTC Wed Dec 23 2026 
+Dec 23 16:36:33.101: %SYS-5-CONFIG_I: Configured from console by infra on vty0 (192.0.2.1)
+Dec 23 16:37:02.203: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_BACKUP: Backing up current running config to flash:infra--Dec-23-16-37-01.647-8
+Dec 23 16:37:02.206: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_START_ABSTIMER: User: infra(Priv: 15, View: 0): Scheduled to rollback to config flash:infra--Dec-23-16-37-01.647-8 in 10 minutes
+Dec 23 16:40:03.068: %SYS-6-LOGGINGHOST_STARTSTOP: Logging to host 192.0.2.1 port 0 CLI Request Triggered
+Dec 23 16:40:03.072: %SYS-6-LOGGINGHOST_STARTSTOP: Logging to host 192.0.2.1 port 514 started - CLI initiated
+Dec 23 16:40:03.110: %SYS-5-LOG_CONFIG_CHANGE: Buffer logging: level debugging, xml disabled, filtering disabled, size (16384)
+Dec 23 16:40:03.802: %LINEPROTO-5-UPDOWN: Line protocol on Interface Vlan30, changed state to down
+Dec 23 16:40:03.967: %LINEPROTO-5-UPDOWN: Line protocol on Interface Vlan40, changed state to down
+Dec 23 16:40:05.878: %SYS-5-CONFIG_I: Configured from console by infra on vty0 (192.0.2.1)
+Dec 23 16:40:06.067: %LINK-5-CHANGED: Interface Vlan40, changed state to administratively down
+Dec 23 16:40:07.231: %LINK-5-CHANGED: Interface GigabitEthernet0/4, changed state to administratively down
+Dec 23 16:41:04.217: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_REVERTNOW: User: infra: Rollback immediately.
+Dec 23 16:41:04.217: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_ROLLBACK_START: Start rolling to: flash:infra--Dec-23-16-37-01.647-8
+Dec 23 16:41:04.221: Rollback:Acquired Configuration lock.
+Dec 23 16:41:05.234: %SYS-6-LOGGINGHOST_STARTSTOP: Logging to host 192.0.2.1 port 514 stopped - CLI initiated
+Dec 23 16:41:05.815: %SYS-5-LOG_CONFIG_CHANGE: Buffer logging disabled
+Dec 23 16:41:06.353: %SYS-5-LOG_CONFIG_CHANGE: Buffer logging: level debugging, xml disabled, filtering disabled, size (4096)
+Dec 23 16:41:07.286: %LINK-5-CHANGED: Interface Vlan30, changed state to administratively down
+Dec 23 16:41:07.349: %LINK-3-UPDOWN: Interface GigabitEthernet0/4, changed state to down
+Dec 23 16:41:30.194: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_BACKUP: Backing up current running config to flash:infra--Dec-23-16-41-29.345-9
+Dec 23 16:41:30.194: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_START_ABSTIMER: User: infra(Priv: 15, View: 0): Scheduled to rollback to config flash:infra--Dec-23-16-41-29.345-9 in 2 minutes
+Dec 23 16:41:30.341: %SYS-5-CONFIG_I: Configured from console by infra on vty0 (192.0.2.1)
+Dec 23 16:41:30.498: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_CONFIRM: User: infra: Confirm the configuration change
+Dec 23 16:41:31.092: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_BACKUP: Backing up current running config to flash:infra--Dec-23-16-41-30.529-10
+Dec 23 16:41:31.096: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_START_ABSTIMER: User: infra(Priv: 15, View: 0): Scheduled to rollback to config flash:infra--Dec-23-16-41-30.529-10 in 2 minutes
+Dec 23 16:41:31.235: %SYS-5-CONFIG_I: Configured from console by infra on vty0 (192.0.2.1)
+Dec 23 16:41:31.260: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_CONFIRM: User: infra: Confirm the configuration change
+Dec 23 16:41:31.893: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_BACKUP: Backing up current running config to flash:infra--Dec-23-16-41-31.295-11
+Dec 23 16:41:31.893: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_START_ABSTIMER: User: infra(Priv: 15, View: 0): Scheduled to rollback to config flash:infra--Dec-23-16-41-31.295-11 in 2 minutes
+Dec 23 16:41:31.903: %SYS-5-CONFIG_I: Configured from console by infra on vty0 (192.0.2.1)
+Dec 23 16:41:31.935: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_CONFIRM: User: infra: Confirm the configuration change
+Dec 23 16:42:00.721: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_BACKUP: Backing up current running config to flash:infra--Dec-23-16-42-00.159-12
+Dec 23 16:42:00.725: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_START_ABSTIMER: User: infra(Priv: 15, View: 0): Scheduled to rollback to config flash:infra--Dec-23-16-42-00.159-12 in 2 minutes
+Dec 23 16:42:00.893: %SYS-5-CONFIG_I: Configured from console by infra on vty0 (192.0.2.1)
+Dec 23 16:42:00.924: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_CONFIRM: User: infra: Confirm the configuration change
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+sw-exampleCo-access con0 is now available
+
+
+
+
+
+Press RETURN to get started.
+
+
+
+
+
+
+
+
+
+
+
+?
+!Pass 3
+!List of Rollback Commands:
+interface GigabitEthernet0/3
+ no description unattended
+no aaa session-id common
+no aaa new-model
+line vty 0 4
+ login local
+line vty 5 15
+ login local
+end
+
+
+!Pass 4
+!List of Rollback Commands:
+vlan 10
+ name users
+interface GigabitEthernet0/1
+ description test port
+ switchport access vlan 10
+ switchport mode access
+end
+
+
+!Pass 5
+!List of Rollback Commands:
+vlan 10
+ name users
+interface GigabitEthernet0/1
+ description test port
+ switchport acess vlan 10
+ switchport mode access
+end
+
+
+The rollback configlet from the last pass is listed below:
+********
+!List of Rollback Commands:
+vlan 10
+ name users
+interface GigabitEthernet0/1
+ description test port
+ switchport access vlan 10
+ switchport mode access
+end
+********
+
+
+Rollback aborted after 5 passesRollback Confirmed Change: Rollback will begin in one minute.
+Enter "configure confirm" if you wish to keep what you've configured
+%Error: Could not open file  for rolling back
+Rollbck Confirmed Change: Rollback will begin in one minute.
+Enter "configure confirm" if you wish to keep what you've configured
+%Error: Could not open file  for rolling back
+Rollback Confirmed Change: Rollback will begin in one minute.
+Enter "configure confirm" if you wish to keep what you've configured
+%Error: Could not open file  for rolling back
+Rollback Confirmed Change: Rollback will begin in one minute.
+Enter "configure confirm" if you wish to keep what you've configured
+Rollback Confirmed Chang
+Dec 23 16:43:05.272: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_WARNING_ABSTIMER: System will rollback to config  in one minute. Enter "configure confirm" if you wish to keep what you've configured
+Dec 23 16:43:05.859: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_WARNING_ABSTIMER: S: Rollback will begin in one minute.
+Enter "configure confirm" if you wish to keep what you've configured
+Rollback Confirmed Change: Rollback will begin in one minute.
+Enter "configure confirm" if you wish to keep what you've configured
+Rollback Confirmed Change: Rollback will begin in one minute.
+Enter "configure confirm" if you wish to keep what you've configured
+ystem will rollback to config  in one minute. Enter "configure confirm" if you wish to keep what you've configured
+Dec 23 16:43:05.859: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_WARNING_ABSTIMER: System will rollback to config  in one minute. Enter "configure confirm" if you wish to keep what you've configured
+Dec 23 16:43:05.859: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_WARNING_ABSTIMER: System will rollback to config  in one minute. Enter "configure confirm" if you wish to keep what you've configured
+Dec 23 16:43:06.747: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_WARNING_ABSTIMER: System will rollback to config  in one minute. Enter "configure confirm" if you wish to keep what you've configured
+Dec 23 16:43:06.750: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_WARNING_ABSTIMER: System will rollback to config  in one minute. Enter "configure confirm" if you wish to keep what you've configured
+Dec 23 16:43:06.750: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_WARNING_ABSTIMER: System will rollback to config  in one minute. Enter "configure confirm" if you wish to keep what you've configured
+### SEND 'exit\r'
+
+##### logger start 2026-12-23T15:41:22
+
+Dec 23 16:46:18.741: %SYS-5-RELOAD: Reload requested by infra on vty0 (192.0.2.1). Reload Reason: Reload command.
+CPU rev: B
+Image passed digital signature verification
+Board rev: 9
+Testing DataBus...
+Testing AddressBus...
+Testing Memory from 0x00000000 to 0x1fffffff...  ??- ??\ ??| ??/ ??- ??\ ??| ??/ ??- ??\ ??| ??/ ??- ??\ ??| ??/ ??- ??\ ??| ??/ ??- ??\ ??| ??/ ??- ??\ ??| ??/ ??- ??\ ??| ??/ ??- ??\ ??| ??/ ??- ??\ ??| ??/ ??- ??\ ??| ??/ ??- ??\ ??| ??/ ??- ??\ ??| ??/ ??- ??\ ??| ??/ ??- ??\ ??| ??/ ??- ??\ ??| ??/ ??- ??\ ??| ??/ ??- ??\ ??| ??/ ??- ??\ ??| ??/ ??- ??\ ??| ??/ ??- ??\ ??| ??/ ??- ??\ ??| ??/ ??- ??\ ??| ??/ ??- ??\ ??| ??/ ??- ??\ ??| ??/ ??- ??\ ??| ??/ ??- ??\ ??| ??/ ??- ??\ ??| ??/ ??- ??\ ??| ??/ ??- ??\ ??| ??/ ??- ??\ ??| ??/ ??- ??\ ??| ??/ ??- ??\ ??| ??/ ??- ??\ ??| ??/ ??- ??\ ??| ??/ ??- ??\ ??| ??/ ??- ??\ ??| ??/ ??- ??\ ??| ??/ ??- ??\ ??| ??/ ??- ??\ ??| ??/ ??- ??\ ??| ??/ ??- ??\ ??| ??/ ??- ??\ ??| ??/ ??- ??\ ??| ??/ ??- ??\ ??| ??/ ??- ??\ ??| ??/ ??- ??\ ??| ??/ ??- ??\ ??| ??/ ??- ??\ ??| ??/ ??- ??\ ??| ??/ ??- ??\ ??| ??/ ??- ??\ ??| ??/ ??- ??\ ??| ??/ ??- ??\ ??| ??/ ??- ??\ ??| ??/ ??- ??\ ??| ??/ ??- ??\ ??| ??/ ??- ??\ ??| ??/ ??- ??\ ??| ??/ ??- ??\ ??| ??/ ??- ??\ ??| ??/ ??- ??\ ??| ??/ ??- ??\ ??| ??/ ??- ??\ ??| ??/ 
+Using driver version 4 for media type 1
+Xmodem file system is available.
+Base ethernet MAC Address: 00:00:5e:00:53:0f
+The password-recovery mechanism is enabled.
+APM USBUSB EHCI 1.00
+USB EHCI 1.00
+USB Console INIT
+Initializing Flash...
+mifs[5]: 12 files, 1 directories
+mifs[5]: Total bytes     :    1806336
+mifs[5]: Bytes used      :     826368
+mifs[5]: Bytes available :     979968
+mifs[5]: mifs fsck took 1 seconds.
+mifs[6]: 2 files, 1 directories
+mifs[6]: Total bytes     :    3870720
+mifs[6]: Bytes used      :    1516544
+mifs[6]: Bytes available :    2354176
+mifs[6]: mifs fsck took 1 seconds.
+mifs[7]: 5 files, 1 directories
+mifs[7]: Total bytes     :     258048
+mifs[7]: Bytes used      :       8192
+mifs[7]: Bytes available :     249856
+mifs[7]: mifs fsck took 0 seconds.
+mifs[8]: 5 files, 1 directories
+mifs[8]: Total bytes     :     258048
+mifs[8]: Bytes used      :       8192
+mifs[8]: Bytes available :     249856
+mifs[8]: mifs fsck took 0 seconds.
+mifs[9]: 19 files, 4 directories
+mifs[9]: Total bytes     :  122185728
+mifs[9]: Bytes used      :   46648832
+mifs[9]: Bytes available :   75536896
+mifs[9]: mifs fsck took 39 seconds.
+...done Initializing Flash.
+Loading "flash:/c3560cx-universalk9-mz.152-7.E9.bin"...Verifying image flash:/c3560cx-universalk9-mz.152-7.E9.bin...............................................................................................................................................................................................................................................................................................................................................................Image passed digital signature verification
+$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$$
+File "flash:/c3560cx-universalk9-mz.152-7.E9.bin" uncompressed and installed, entry point: 0x3000
+executing...
+
+              Restricted Rights Legend
+
+Use, duplication, or disclosure by the Government is
+subject to restrictions as set forth in subparagraph
+(c) of the Commercial Computer Software - Restricted
+Rights clause at FAR sec. 52.227-19 and subparagraph
+(c) (1) (ii) of the Rights in Technical Data and Computer
+Software clause at DFARS sec. 252.227-7013.
+
+           cisco Systems, Inc.
+           170 West Tasman Drive
+           San Jose, California 95134-1706
+
+
+
+Cisco IOS Software, C3560CX Software (C3560CX-UNIVERSALK9-M), Version 15.2(7)E9, RELEASE SOFTWARE (fc1)
+Technical Support: http://www.cisco.com/techsupport
+Copyright (c) 1986-2023 by Cisco Systems, Inc.
+Compiled Thu 05-Oct-23 04:59 by mcpre
+Initializing flashfs...
+Using driver version 4 for media type 1
+mifs[7]: 12 files, 1 directories
+mifs[7]: Total bytes     : 1806336   
+mifs[7]: Bytes used      : 826368    
+mifs[7]: Bytes available : 979968    
+mifs[7]: mifs fsck took 0 seconds.
+mifs[7]: Initialization complete.
+
+mifs[8]: 2 files, 1 directories
+mifs[8]: Total bytes     : 3870720   
+mifs[8]: Bytes used      : 1516544   
+mifs[8]: Bytes available : 2354176   
+mifs[8]: mifs fsck took 0 seconds.
+mifs[8]: Initialization complete.
+
+mifs[9]: 5 files, 1 directories
+mifs[9]: Total bytes     : 258048    
+mifs[9]: Bytes used      : 8192      
+mifs[9]: Bytes available : 249856    
+mifs[9]: mifs fsck took 0 seconds.
+mifs[9]: Initialization complete.
+
+mifs[10]: 5 files, 1 directories
+mifs[10]: Total bytes     : 258048    
+mifs[10]: Bytes used      : 8192      
+mifs[10]: Bytes available : 249856    
+mifs[10]: mifs fsck took 0 seconds.
+mifs[10]: Initialization complete.
+
+mifs[11]: 19 files, 4 directories
+mifs[11]: Total bytes     : 122185728 
+mifs[11]: Bytes used      : 46648832  
+mifs[11]: Bytes available : 75536896  
+mifs[11]: mifs fsck took 0 seconds.
+mifs[11]: Initialization complete.
+
+...done Initializing flashfs.
+Checking for Bootloader upgrade..
+Boot Loader upgrade not needed(v)
+
+
+FIPS: Flash Key Check : Begin
+FIPS: Flash Key Check : End, Not Found, FIPS Mode Not Enabled
+
+extracting front_end/front_end_ucode_info (43 bytes)
+POST: MA BIST : Begin
+POST: MA BIST : End, Status Passed
+
+POST: TCAM BIST : Begin
+POST: TCAM BIST : End, Status Passed
+
+POST: ACT2 Authentication : Begin
+POST: ACT2 Authentication : End, Status Passed
+POST: PortASIC Port Loopback Tests : Begin
+POST: PortASIC Port Loopback Tests : End, Status Passed
+
+POST: PortASIC Macsec Loopback Tests : Begin
+POST: PortASIC Macsec Loopback Tests : End, Status Passed
+
+Waiting for Port download...Complete
+Initializing Port Extension Feature Support...
+
+
+This product contains cryptographic features and is subject to United
+States and local country laws governing import, export, transfer and
+use. Delivery of Cisco cryptographic products does not imply
+third-party authority to import, export, distribute or use encryption.
+Importers, exporters, distributors and users are responsible for
+compliance with U.S. and local country laws. By using this product you
+agree to comply with applicable laws and regulations. If you are unable
+to comply with U.S. and local laws, return this product immediately.
+
+A summary of U.S. laws governing Cisco cryptographic products may be found at:
+http://www.cisco.com/wwl/export/crypto/tool/stqrg.html
+
+If you require further assistance please contact us by sending email to
+export@cisco.com.
+
+cisco WS-C3560CX-8PC-S (APM86XXX) processor (revision Q0) with 524288K bytes of memory.
+Processor board ID ABC1234D567
+Last reset from power-on
+1 Virtual Ethernet interface
+12 Gigabit Ethernet interfaces
+The password-recovery mechanism is enabled.
+
+512K bytes of flash-simulated non-volatile configuration memory.
+Base ethernet MAC Address       : 00:00:5E:00:53:0F
+Motherboard assembly number     : 73-100859-04
+Power supply part number        : 341-0675-02
+Motherboard serial number       : ABC12345DE6
+Power supply serial number      : FGH12345I6J
+Model revision number           : Q0
+Motherboard revision number     : D0
+Model number                    : WS-C3560CX-8PC-S
+System serial number            : ABC1234D567
+Top Assembly Part Number        : 68-100567-01
+Top Assembly Revision Number    : H0
+Version ID                      : V03
+CLEI Code Number                : CMM1S10DRB
+Hardware Board Revision Number  : 0x09
+
+
+Switch Ports Model                     SW Version            SW Image                 
+------ ----- -----                     ----------            ----------               
+*    1 12    WS-C3560CX-8PC-S          15.2(7)E9             C3560CX-UNIVERSALK9-M    
+
+?
+
+
+Press RETURN to get started!
+
+
+*Mar  1 00:00:29.405: Read env variable - LICENSE_BOOT_LEVEL = ipservices
+*Jan  2 00:00:00.615: %IOS_LICENSE_IMAGE_APPLICATION-6-LICENSE_LEVEL: Module name = sw-exampleCo-access Next reboot level = ipservices and License = ipservices
+Dec 23 16:49:48.175: %LINEPROTO-5-UPDOWN: Line protocol on Interface Vlan1, changed state to down
+Dec 23 16:49:53.155: %SPANTREE-5-EXTENDED_SYSID: Extended SysId enabled for type vlan
+Dec 23 16:49:56.438: %PNP-6-PNP_DISCOVERY_STARTED: PnP Discovery started
+Dec 23 16:49:58.360: %SSH-5-DISABLED: SSH 1.99 has been disabled
+Dec 23 16:49:58.374: %SYS-5-CONFIG_I: Configured from memory by console
+Dec 23 16:49:58.944: %SYS-5-RESTART: System restarted --
+Cisco IOS Software, C3560CX Software (C3560CX-UNIVERSALK9-M), Version 15.2(7)E9, RELEASE SOFTWARE (fc1)
+Technical Support: http://www.cisco.com/techsupport
+Copyright (c) 1986-2023 by Cisco Systems, Inc.
+Compiled Thu 05-Oct-23 04:59 by mcpre
+Dec 23 16:49:59.021: %SSH-5-ENABLED: SSH 2.0 has been enabled
+Dec 23 16:50:01.359: %USB_CONSOLE-6-MEDIA_RJ45: Console media-type is RJ45.
+Dec 23 16:50:01.513: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet0/10, changed state to up
+Dec 23 16:50:03.306: %LINK-3-UPDOWN: Interface GigabitEthernet0/10, changed state to up
+Dec 23 16:50:04.033: %PNP-6-PNP_BEST_UDI_UPDATE: Best UDI [PID:WS-C3560CX-8PC-S,VID:V03,SN:ABC1234D567] identified via (master-registry)
+Dec 23 16:50:04.033: %PNP-6-PNP_CDP_UPDATE: Device UDI [PID:WS-C3560CX-8PC-S,VID:V03,SN:ABC1234D567] identified for CDP
+Dec 23 16:50:04.033: %PNP-6-PNP_DISCOVERY_STOPPED: PnP Discovery stopped (Startup Config Present)
+Dec 23 16:50:13.246: %SSH-5-DISABLED: SSH 2.0 has been disabled
+Dec 23 16:50:13.271: %CRYPTO-6-ISAKMP_ON_OFF: ISAKMP is OFF
+Dec 23 16:50:13.274: %SSH-5-ENABLED: SSH 2.0 has been enabled
+Dec 23 16:50:31.317: %LINEPROTO-5-UPDOWN: Line protocol on Interface Vlan1, changed state to up

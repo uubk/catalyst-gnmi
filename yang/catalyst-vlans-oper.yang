@@ -1,0 +1,32 @@
+module catalyst-vlans-oper {
+  yang-version 1.1;
+  namespace "urn:uubk:catalyst-vlans-oper";
+  prefix vlans-oper;
+
+  organization "uubk";
+  description "The VLANs of a Catalyst switch running IOS and the access ports in them, as the switch reports them.";
+
+  revision 2026-12-23;
+
+  container vlans-oper {
+    config false;
+    list vlan {
+      key "id";
+      description "VLANs";
+      leaf id {
+        type uint16 { range "1..4095"; }
+      }
+      leaf name {
+        type string;
+      }
+      leaf status {
+        description "active, suspended or act/unsup, as printed";
+        type string;
+      }
+      leaf-list port {
+        description "The ports that carry the VLAN without a tag: no trunk is among them";
+        type string;
+      }
+    }
+  }
+}

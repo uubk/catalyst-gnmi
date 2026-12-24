@@ -1,0 +1,87 @@
+module catalyst-stp-oper {
+  yang-version 1.1;
+  namespace "urn:uubk:catalyst-stp-oper";
+  prefix stp-oper;
+
+  organization "uubk";
+  description "The spanning trees of a Catalyst switch running IOS, as it reports them: an instance per VLAN, with its ports.";
+
+  revision 2026-12-23;
+
+  typedef mac-address {
+    type string { pattern '[0-9a-f]{4}\.[0-9a-f]{4}\.[0-9a-f]{4}'; }
+  }
+
+  container stp-oper {
+    config false;
+    list vlan {
+      key "id";
+      description "Spanning tree instances by their VLAN";
+      leaf id {
+        type uint16 { range "1..4095"; }
+      }
+      leaf protocol {
+        description "ieee, rstp or mstp, as printed";
+        type string;
+      }
+      leaf bridge-priority {
+        description "The priority of this bridge, the VLAN added";
+        type uint32;
+      }
+      leaf bridge-address {
+        type mac-address;
+      }
+      leaf root-priority {
+        type uint32;
+      }
+      leaf root-address {
+        type mac-address;
+      }
+      leaf root {
+        description "This bridge is the root";
+        type boolean;
+      }
+      leaf root-port {
+        description "The port towards the root; absent on the root";
+        type string;
+      }
+      leaf root-cost {
+        type uint32;
+      }
+      leaf max-age {
+        type uint32;
+      }
+      leaf hello-time {
+        type uint32;
+      }
+      leaf forward-delay {
+        type uint32;
+      }
+      list port {
+        key "name";
+        description "The ports of the instance";
+        leaf name {
+          type string;
+        }
+        leaf priority {
+          type uint32;
+        }
+        leaf path-cost {
+          type uint32;
+        }
+        leaf state {
+          description "forwarding, blocking, learning, listening, disabled or broken";
+          type string;
+        }
+        leaf role {
+          description "root, designated, alternate, backup, master or disabled";
+          type string;
+        }
+        leaf type {
+          description "The kind of link as printed, like P2p or P2p Edge";
+          type string;
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,38 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "gnoi",
+    srcs = [
+        "os.go",
+        "ping.go",
+        "probe.go",
+        "traceroute.go",
+    ],
+    importpath = "github.com/uubk/catalyst-gnmi/gnoi",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//device",
+        "@com_github_openconfig_gnoi//os",
+        "@com_github_openconfig_gnoi//system",
+        "@com_github_openconfig_gnoi//types",
+        "@gnxi_kit//cli/conf",
+        "@gnxi_kit//cli/device",
+        "@gnxi_kit//cli/gnoi",
+        "@gnxi_kit//cli/session",
+        "@org_golang_google_grpc//codes",
+        "@org_golang_google_grpc//status",
+    ],
+)
+
+go_test(
+    name = "gnoi_test",
+    srcs = ["probe_test.go"],
+    embed = [":gnoi"],
+    deps = [
+        "@com_github_openconfig_gnoi//system",
+        "@com_github_openconfig_gnoi//types",
+        "@org_golang_google_grpc//codes",
+        "@org_golang_google_grpc//status",
+        "@org_golang_google_protobuf//proto",
+    ],
+)

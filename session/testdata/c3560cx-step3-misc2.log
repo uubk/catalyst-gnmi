@@ -1,0 +1,148 @@
+
+##### session 2026-12-23T15:36:52
+sw-exampleCo-access#
+### login ok after 1.09s
+terminal length 0
+sw-exampleCo-access#
+### [ok 0.02s] terminal length 0
+terminal width 0
+sw-exampleCo-access#
+### [ok 0.04s] terminal width 0
+configure terminal revert timer 2
+Rollback Confirmed Change: Backing up current running config to flash:infra--Dec-23-16-41-29.345-9
+
+Enter configuration commands, one per line.  End with CNTL/Z.
+sw-exampleCo-access(config)#
+### [ok 0.90s] configure terminal revert timer 2
+no ip domain-lookup
+sw-exampleCo-access(config)#
+### [ok 0.04s] no ip domain-lookup
+interface GigabitEthernet0/8
+sw-exampleCo-access(config-if)#
+### [ok 0.05s] interface GigabitEthernet0/8
+description what? really
+sw-exampleCo-access(config-if)#
+### [ok 0.04s] description what? really
+end
+sw-exampleCo-access#
+### [ok 0.02s] end
+show running-config interface GigabitEthernet0/8
+Building configuration...
+
+Current configuration : 62 bytes
+!
+interface GigabitEthernet0/8
+ description what? really
+end
+
+sw-exampleCo-access#
+### [ok 0.07s] show running-config interface GigabitEthernet0/8
+show users
+    Line       User       Host(s)              Idle       Location
+   0 con 0                idle                 00:08:26   
+*  1 vty 0     infra      idle                 00:00:00 192.0.2.1
+
+  Interface    User               Mode         Idle     Peer Address
+
+sw-exampleCo-access#
+### [ok 0.04s] show users
+foo
+Translating "foo"
+% Unknown command or computer name, or unable to find computer address
+sw-exampleCo-access#
+### [ok 0.01s] foo
+configure confirm
+sw-exampleCo-access#
+### [ok 0.03s] configure confirm
+configure terminal revert timer 2
+Rollback Confirmed Change: Backing up current running config to flash:infra--Dec-23-16-41-30.529-10
+
+Enter configuration commands, one per line.  End with CNTL/Z.
+sw-exampleCo-access(config)#
+### [ok 0.60s] configure terminal revert timer 2
+ip domain-lookup
+sw-exampleCo-access(config)#
+### [ok 0.04s] ip domain-lookup
+interface GigabitEthernet0/8
+sw-exampleCo-access(config-if)#
+### [ok 0.03s] interface GigabitEthernet0/8
+no description
+sw-exampleCo-access(config-if)#
+### [ok 0.03s] no description
+end
+sw-exampleCo-access#
+### [ok 0.03s] end
+configure confirm
+sw-exampleCo-access#
+### [ok 0.02s] configure confirm
+configure terminal revert timer 2
+Rollback Confirmed Change: Backing up current running config to flash:infra--Dec-23-16-41-31.295-11
+
+Enter configuration commands, one per line.  End with CNTL/Z.
+sw-exampleCo-access(config)#
+### [ok 0.63s] configure terminal revert timer 2
+end
+sw-exampleCo-access#
+### [ok 0.01s] end
+configure confirm
+sw-exampleCo-access#
+### [ok 0.03s] configure confirm
+show archive
+The maximum archive configurations allowed is 10.
+There are currently 10 archive configurations saved.
+The next archive file will be named flash:infra--<timestamp>-12
+ Archive #  Name
+   1        flash:infra--Dec-23-16-22-14.146-2 
+   2        flash:infra--Dec-23-16-22-14.954-3 
+   3        flash:infra--Dec-23-16-22-42.622-4 
+   4        flash:infra--Dec-23-16-30-32.209-5 
+   5        flash:infra--Dec-23-16-34-27.255-6 
+   6        flash:infra--Dec-23-16-35-21.882-7 
+   7        flash:infra--Dec-23-16-37-01.647-8 
+   8        flash:infra--Dec-23-16-41-29.345-9 
+   9        flash:infra--Dec-23-16-41-30.529-10 
+   10       flash:infra--Dec-23-16-41-31.295-11 <- Most Recent
+sw-exampleCo-access#
+### [ok 0.02s] show archive
+dir flash:
+Directory of flash:/
+
+   13  -rwx        3182  Dec 23 2026 16:35:22 +00:00  infra--Dec-23-16-35-21.882-7
+    2  drwx         512  Dec 21 2026 19:53:11 +00:00  pnp-info
+    3  drwx         512  Dec 21 2026 19:53:43 +00:00  pnp-tech
+    6  -rwx    22962176  Jun 29 2022 13:46:47 +00:00  c3560cx-universalk9-mz.152-7.E5.bin
+    7  -rwx    22968320   Mar 5 2024 07:43:36 +00:00  c3560cx-universalk9-mz.152-7.E9.bin
+    8  drwx         512  Dec 19 2020 14:26:00 +00:00  dc_profile_dir
+   10  -rwx        3077  Dec 23 2026 16:22:14 +00:00  infra--Dec-23-16-22-14.146-2
+   11  -rwx        3182  Dec 23 2026 16:41:31 +00:00  infra--Dec-23-16-41-31.295-11
+   12  -rwx         616  Dec 23 2026 16:41:05 +00:00  vlan.dat
+   14  -rwx        3182  Dec 23 2026 16:41:29 +00:00  infra--Dec-23-16-41-29.345-9
+   16  -rwx        3182  Dec 23 2026 16:22:42 +00:00  infra--Dec-23-16-22-42.622-4
+   17  -rwx        3182  Dec 23 2026 16:22:15 +00:00  infra--Dec-23-16-22-14.954-3
+   18  -rwx        3182  Dec 23 2026 16:30:32 +00:00  infra--Dec-23-16-30-32.209-5
+   19  -rwx        3182  Dec 23 2026 16:34:27 +00:00  infra--Dec-23-16-34-27.255-6
+   20  -rwx        5482  Dec 23 2026 16:35:20 +00:00  private-config.text
+   21  -rwx        1892  Dec 23 2026 16:35:20 +00:00  config.text
+   22  -rwx        3182  Dec 23 2026 16:37:02 +00:00  infra--Dec-23-16-37-01.647-8
+   23  -rwx        3096  Dec 23 2026 16:37:06 +00:00  multiple-fs
+   24  -rwx        3228  Dec 23 2026 16:41:31 +00:00  infra--Dec-23-16-41-30.529-10
+
+122185728 bytes total (75536896 bytes free)
+sw-exampleCo-access#
+### [ok 0.02s] dir flash:
+configure replace flash:does-not-exist force
+Error: Could not open file flash:does-not-exist for reading
+
+sw-exampleCo-access#
+### [ok 0.06s] configure replace flash:does-not-exist force
+show archive config differences flash:infra--Dec-23-16-37-01.647-8 system:running-config
+!Contextual Config Diffs:
+!No changes were found
+
+sw-exampleCo-access#
+### [ok 0.63s] show archive config differences flash:infra--Dec-23-16-37-01.647-8 system:running-config
+write memory
+Building configuration...
+[OK]
+sw-exampleCo-access#
+### [ok 0.51s] write memory

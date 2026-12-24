@@ -1,0 +1,449 @@
+package device_test
+
+import (
+	"bytes"
+	"context"
+	"errors"
+	"io"
+	"log/slog"
+	"os"
+	"slices"
+	"strings"
+	"testing"
+	"time"
+
+	"golang.org/x/crypto/ssh"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
+
+	"github.com/uubk/gnxi-kit/v2/cli/conf"
+	core "github.com/uubk/gnxi-kit/v2/cli/device"
+	"github.com/uubk/gnxi-kit/v2/cli/session"
+
+	"github.com/uubk/catalyst-gnmi/device"
+	"github.com/uubk/catalyst-gnmi/ios"
+	"github.com/uubk/catalyst-gnmi/sim"
+)
+
+const (
+	captureFile = "../ios/testdata/c3560cx-base.conf"
+	e5          = "c3560cx-universalk9-mz.152-7.E5.bin"
+	e9          = "c3560cx-universalk9-mz.152-7.E9.bin"
+)
+
+var fast = session.Options{Dialect: ios.Dialect(), Timeout: 5 * time.Second, Settle: 20 * time.Millisecond}
+
+// capture is the configuration of a managed switch that takes files.
+func capture(t *testing.T) string {
+	t.Helper()
+	data, err := os.ReadFile(captureFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return edited(t, string(data), "ip ssh version 2\n", "ip ssh version 2\nip scp server enable\n",
+		"no aaa new-model\n", "aaa new-model\n!\n!\naaa authentication login default local\naaa authorization exec default local\n")
+}
+
+// edited is text with each pair of old and new text replaced once.
+func edited(t *testing.T, text string, pairs ...string) string {
+	t.Helper()
+	for i := 0; i < len(pairs); i += 2 {
+		if !strings.Contains(text, pairs[i]) {
+			t.Fatalf("the text lacks %q", pairs[i])
+		}
+		text = strings.Replace(text, pairs[i], pairs[i+1], 1)
+	}
+	return text
+}
+
+// bench is a fake switch and a device.Switch on it.
+type bench struct {
+	sw  *sim.Switch
+	dev *device.Switch
+}
+
+// newBench starts a bench on a switch that prints running and runs the E9
+// image of the two its flash holds, after setup.
+func newBench(t *testing.T, running string, setup func(*sim.Switch)) *bench {
+	t.Helper()
+	b := &bench{sw: &sim.Switch{Hostname: "sw", RunningConfig: running, Flash: &sim.Flash{
+		Files: map[string][]byte{e5: sim.Image(e5), e9: sim.Image(e9), "config.text": []byte("!\n")},
+		Total: 1 << 20, Boot: []string{e9}, Running: e9,
+	}}}
+	if setup != nil {
+		setup(b.sw)
+	}
+	srv, err := b.sw.ListenSSH(sim.SSHOptions{User: "infra", Password: "pw"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = srv.Close() })
+	opts := device.Options{Options: core.Options{
+		Dial:       func(context.Context) (io.ReadWriteCloser, error) { return b.sw.Conn(), nil },
+		Session:    fast,
+		Save:       true,
+		MinBackoff: 5 * time.Millisecond, MaxBackoff: 20 * time.Millisecond,
+		Logger: slog.New(slog.DiscardHandler),
+	}}
+	opts.Upload = func(ctx context.Context, u session.Upload) error {
+		return session.SCP(ctx, session.SSH{Addr: srv.Addr(), User: "infra", Auth: session.PasswordAuth("pw"), HostKey: ssh.FixedHostKey(srv.HostKey()),
+			KeyExchanges: ios.Dialect().KeyExchanges, HostKeyAlgorithms: ios.Dialect().HostKeyAlgorithms}, u)
+	}
+	b.dev = device.New(ios.Grammar(), opts)
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		b.dev.Run(ctx)
+	}()
+	t.Cleanup(func() {
+		cancel()
+		<-done
+	})
+	if _, err := b.dev.Read(t.Context()); err != nil {
+		t.Fatalf("reading the switch: %v", err)
+	}
+	return b
+}
+
+// set returns the edit that sets the leaf at path to value.
+func set(value any, path ...string) func(conf.Tree) (conf.Tree, error) {
+	elems := make([]conf.PathElem, len(path))
+	for i, name := range path {
+		elems[i] = conf.PathElem{Name: name}
+	}
+	return func(tree conf.Tree) (conf.Tree, error) { return conf.Replace(ios.Grammar(), tree, elems, value) }
+}
+
+func done(context.Context) error { return nil }
+
+// from are the commands typed since the first of them that is start.
+func from(commands []string, start string) []string {
+	return commands[max(slices.Index(commands, start), 0):]
+}
+
+// A change runs under the rollback of the switch: it is typed after
+// "configure terminal revert timer", confirmed once the switch holds it,
+// and saved after that.
+func TestChangeConfirms(t *testing.T) {
+	b := newBench(t, capture(t), nil)
+	if _, err := b.dev.Change(t.Context(), set("core-1", "hostname"), done); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(b.sw.Running(), "hostname core-1\n") || b.sw.Pending() || b.sw.Saves() != 1 {
+		t.Errorf("after the change: pending %v, %d saves, running\n%s", b.sw.Pending(), b.sw.Saves(), b.sw.Running())
+	}
+	typed := from(b.sw.Commands(), "configure terminal revert timer 5")
+	var order []string
+	for _, c := range typed {
+		if c == "configure terminal revert timer 5" || c == "configure confirm" || c == "write memory" {
+			order = append(order, c)
+		}
+	}
+	if want := []string{"configure terminal revert timer 5", "configure confirm", "write memory"}; !slices.Equal(order, want) {
+		t.Errorf("the commands of the change: %q; want %q among them, in this order", typed, want)
+	}
+}
+
+// A line the switch refuses fails the change with the words of the switch,
+// and the switch's own rollback takes back what was typed before it.
+func TestChangeRefused(t *testing.T) {
+	const refusal = "Command rejected: conflicts with what the switch holds\n"
+	b := newBench(t, capture(t), func(sw *sim.Switch) {
+		sw.Refuse = map[string]string{"ip domain-name example.org": refusal}
+	})
+	before := b.sw.Running()
+	_, err := b.dev.Change(t.Context(), func(tree conf.Tree) (conf.Tree, error) {
+		tree, err := set("core-1", "hostname")(tree)
+		if err != nil {
+			return nil, err
+		}
+		return set("example.org", "ip", "domain-name")(tree)
+	}, done)
+	if status.Code(err) != codes.Aborted || !strings.Contains(err.Error(), strings.TrimSpace(refusal)) {
+		t.Fatalf("Change: %v; want Aborted with the words of the switch", err)
+	}
+	if got := b.sw.Running(); got != before || b.sw.Pending() || b.sw.Saves() != 0 {
+		t.Errorf("after the refusal: pending %v, %d saves, running\n%s\nwant\n%s", b.sw.Pending(), b.sw.Saves(), got, before)
+	}
+	if !slices.Contains(b.sw.Commands(), "configure revert now") {
+		t.Errorf("the switch was not told to roll back: %q", b.sw.Commands())
+	}
+}
+
+// What the rollback of the switch leaves behind, the gateway takes back
+// itself.
+func TestChangeRollbackLeftovers(t *testing.T) {
+	b := newBench(t, capture(t), func(sw *sim.Switch) {
+		sw.Refuse = map[string]string{"ip domain-name example.org": "% Refused\n"}
+		sw.Sticky = []string{"hostname core-1"}
+	})
+	before := b.sw.Running()
+	_, err := b.dev.Change(t.Context(), func(tree conf.Tree) (conf.Tree, error) {
+		tree, err := set("core-1", "hostname")(tree)
+		if err != nil {
+			return nil, err
+		}
+		return set("example.org", "ip", "domain-name")(tree)
+	}, done)
+	if status.Code(err) != codes.Aborted {
+		t.Fatalf("Change: %v; want Aborted", err)
+	}
+	if got := b.sw.Running(); got != before {
+		t.Errorf("after the rollback the switch holds\n%s\nwant\n%s", got, before)
+	}
+}
+
+// A switch the rollback does not protect is not changed.
+func TestChangeUnmanaged(t *testing.T) {
+	b := newBench(t, edited(t, capture(t), "vtp mode transparent\n", ""), nil)
+	_, err := b.dev.Change(t.Context(), set("core-1", "hostname"), done)
+	if status.Code(err) != codes.FailedPrecondition || !strings.Contains(err.Error(), "VTP server") {
+		t.Fatalf("Change: %v; want FailedPrecondition that names the VTP mode", err)
+	}
+	if len(b.sw.Lines()) != 0 {
+		t.Errorf("lines were typed: %v", b.sw.Lines())
+	}
+}
+
+// An image goes to the flash by SCP and is hashed there; one the flash
+// holds is hashed alone.
+func TestInstall(t *testing.T) {
+	const e7 = "c3560cx-universalk9-mz.152-7.E7.bin"
+	image := func(t *testing.T, name string) device.Image {
+		img, err := device.ParseImage(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return img
+	}
+	t.Run("copied", func(t *testing.T) {
+		b := newBench(t, capture(t), nil)
+		var sent int64
+		got, err := b.dev.Install(t.Context(), image(t, e7), sim.Image(e7), func(n int64) { sent = n })
+		if err != nil || got.Already != "" || len(got.Digest) != 32 {
+			t.Fatalf("Install = %+v, %v", got, err)
+		}
+		if !bytes.Equal(b.sw.Held()[e7], sim.Image(e7)) || sent != int64(len(sim.Image(e7))) {
+			t.Errorf("the flash holds %d bytes of the image, and %d were told", len(b.sw.Held()[e7]), sent)
+		}
+		if !slices.Equal(b.sw.Booting(), []string{e9}) {
+			t.Errorf("the switch boots %v", b.sw.Booting())
+		}
+	})
+	t.Run("held already", func(t *testing.T) {
+		b := newBench(t, capture(t), nil)
+		got, err := b.dev.Install(t.Context(), image(t, e5), sim.Image(e5), func(int64) { t.Error("bytes were copied") })
+		if err != nil || got.Already == "" {
+			t.Fatalf("Install = %+v, %v", got, err)
+		}
+	})
+	t.Run("another file of the name", func(t *testing.T) {
+		b := newBench(t, capture(t), func(sw *sim.Switch) { sw.Flash.Files[e5] = []byte("another one") })
+		_, err := b.dev.Install(t.Context(), image(t, e5), sim.Image(e5), func(int64) { t.Error("bytes were copied") })
+		if !errors.Is(err, device.ErrIncompatible) || !strings.Contains(err.Error(), "%Error verifying") {
+			t.Fatalf("Install: %v; want ErrIncompatible with the words of the switch", err)
+		}
+		if string(b.sw.Held()[e5]) != "another one" {
+			t.Error("the file of the flash was touched")
+		}
+	})
+	t.Run("not what its name says", func(t *testing.T) {
+		b := newBench(t, capture(t), nil)
+		if _, err := b.dev.Install(t.Context(), image(t, e7), sim.Image(e5), nil); !errors.Is(err, device.ErrIncompatible) {
+			t.Fatalf("Install: %v; want ErrIncompatible", err)
+		}
+	})
+	t.Run("another family", func(t *testing.T) {
+		const other = "c2960x-universalk9-mz.152-7.E7.bin"
+		b := newBench(t, capture(t), nil)
+		if _, err := b.dev.Install(t.Context(), image(t, other), sim.Image(other), nil); !errors.Is(err, device.ErrIncompatible) {
+			t.Fatalf("Install: %v; want ErrIncompatible", err)
+		}
+	})
+	t.Run("no room", func(t *testing.T) {
+		b := newBench(t, capture(t), func(sw *sim.Switch) { sw.Flash.Total = 6000 })
+		if _, err := b.dev.Install(t.Context(), image(t, e7), sim.Image(e7), nil); !errors.Is(err, device.ErrTooLarge) {
+			t.Fatalf("Install: %v; want ErrTooLarge", err)
+		}
+	})
+	t.Run("no SCP", func(t *testing.T) {
+		b := newBench(t, edited(t, capture(t), "ip scp server enable\n", ""), nil)
+		if _, err := b.dev.Install(t.Context(), image(t, e7), sim.Image(e7), nil); !errors.Is(err, device.ErrNoSCP) {
+			t.Fatalf("Install: %v; want ErrNoSCP", err)
+		}
+	})
+	t.Run("held otherwise than sent", func(t *testing.T) {
+		b := newBench(t, capture(t), func(sw *sim.Switch) { sw.Flash.Corrupt = true })
+		_, err := b.dev.Install(t.Context(), image(t, e7), sim.Image(e7), func(int64) {})
+		if !errors.Is(err, device.ErrCorrupt) || !strings.Contains(err.Error(), "is deleted") {
+			t.Fatalf("Install: %v; want ErrCorrupt, and the file deleted", err)
+		}
+		if _, there := b.sw.Held()[e7]; there {
+			t.Error("the flash still holds the file")
+		}
+	})
+	t.Run("cut off", func(t *testing.T) {
+		b := newBench(t, capture(t), func(sw *sim.Switch) { sw.Flash.DropAfter = 100 })
+		_, err := b.dev.Install(t.Context(), image(t, e7), sim.Image(e7), func(int64) {})
+		if err == nil || !strings.Contains(err.Error(), "is deleted") {
+			t.Fatalf("Install: %v; want the copy failed, and the file deleted", err)
+		}
+		if _, there := b.sw.Held()[e7]; there {
+			t.Error("the flash still holds what came of the file")
+		}
+	})
+}
+
+// Activate makes an image of the flash the one the switch boots and saves,
+// so that a reload asks nothing; the restart after tells what came of it.
+func TestActivate(t *testing.T) {
+	img, err := device.ParseImage(e5)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Run("activated", func(t *testing.T) {
+		b := newBench(t, capture(t), nil)
+		if err := b.dev.Activate(t.Context(), img); err != nil {
+			t.Fatal(err)
+		}
+		if !slices.Equal(b.sw.Booting(), []string{e5}) || b.sw.Saves() != 1 {
+			t.Fatalf("the switch boots %v after %d saves", b.sw.Booting(), b.sw.Saves())
+		}
+		if err := b.dev.Reboot(t.Context(), core.RebootOptions{}); err != nil {
+			t.Fatalf("Reboot: %v", err)
+		}
+		sw := awaitRunning(t, b, e5)
+		if sw.ActivationFailure != "" {
+			t.Errorf("the activation failed: %s", sw.ActivationFailure)
+		}
+	})
+	t.Run("booted another", func(t *testing.T) {
+		b := newBench(t, capture(t), nil)
+		if err := b.dev.Activate(t.Context(), img); err != nil {
+			t.Fatal(err)
+		}
+		// The image is gone at the reload, and the switch runs what it ran.
+		delete(b.sw.Flash.Files, e5)
+		if err := b.dev.Reboot(t.Context(), core.RebootOptions{}); err != nil {
+			t.Fatalf("Reboot: %v", err)
+		}
+		deadline := time.Now().Add(10 * time.Second)
+		for {
+			sw, err := b.dev.Software(t.Context())
+			if err == nil && b.sw.Boots() == 1 && sw.ActivationFailure != "" {
+				if !strings.Contains(sw.ActivationFailure, e9) || !strings.Contains(sw.ActivationFailure, e5) {
+					t.Errorf("the failure %q names neither image", sw.ActivationFailure)
+				}
+				return
+			}
+			if time.Now().After(deadline) {
+				t.Fatalf("no activation failure is told: %+v, %v", sw, err)
+			}
+			time.Sleep(20 * time.Millisecond)
+		}
+	})
+	t.Run("not in the flash", func(t *testing.T) {
+		b := newBench(t, capture(t), func(sw *sim.Switch) { delete(sw.Flash.Files, e5) })
+		if err := b.dev.Activate(t.Context(), img); !errors.Is(err, device.ErrNotInstalled) {
+			t.Fatalf("Activate: %v; want ErrNotInstalled", err)
+		}
+		if !slices.Equal(b.sw.Booting(), []string{e9}) {
+			t.Errorf("the switch boots %v", b.sw.Booting())
+		}
+	})
+	t.Run("unsaved changes of others", func(t *testing.T) {
+		b := newBench(t, capture(t), nil)
+		conn := b.sw.Conn()
+		defer conn.Close()
+		if _, err := io.WriteString(conn, "configure terminal\nhostname other\nend\n"); err != nil {
+			t.Fatal(err)
+		}
+		deadline := time.Now().Add(5 * time.Second)
+		for !strings.Contains(b.sw.Running(), "hostname other\n") {
+			if time.Now().After(deadline) {
+				t.Fatal("the line typed beside the gateway did not arrive")
+			}
+			time.Sleep(5 * time.Millisecond)
+		}
+		if err := b.dev.Activate(t.Context(), img); status.Code(err) != codes.FailedPrecondition {
+			t.Fatalf("Activate: %v; want FailedPrecondition", err)
+		}
+		if !slices.Equal(b.sw.Booting(), []string{e9}) || b.sw.Saves() != 0 {
+			t.Errorf("the switch boots %v after %d saves", b.sw.Booting(), b.sw.Saves())
+		}
+	})
+}
+
+// awaitRunning waits until the switch is back from a reload and runs file.
+func awaitRunning(t *testing.T, b *bench, file string) device.Software {
+	t.Helper()
+	deadline := time.Now().Add(10 * time.Second)
+	for {
+		sw, err := b.dev.Software(t.Context())
+		if err == nil && sw.Running == file {
+			return sw
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("the switch does not run %s: %+v, %v", file, sw, err)
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+}
+
+// The client keys are those of the configuration, by account, and are set
+// as one change of it.
+func TestClientKeys(t *testing.T) {
+	b := newBench(t, capture(t), nil)
+	keys := []device.ClientKey{
+		{Account: "infra", Digest: "0123456789ABCDEF0123456789ABCDEF", Comment: "a laptop"},
+		{Account: "infra", Digest: "FEDCBA9876543210FEDCBA9876543210"},
+		{Account: "ops", Digest: "00112233445566778899AABBCCDDEEFF", Comment: "ops@example"},
+	}
+	if err := b.dev.SetClientKeys(t.Context(), keys); err != nil {
+		t.Fatal(err)
+	}
+	for _, line := range []string{"ip ssh pubkey-chain\n", "  username infra\n", "   key-hash ssh-rsa 0123456789ABCDEF0123456789ABCDEF a_laptop\n", "  username ops\n"} {
+		if !strings.Contains(b.sw.Running(), line) {
+			t.Errorf("the switch lacks %q:\n%s", line, b.sw.Running())
+		}
+	}
+	got, err := b.dev.ClientKeys(t.Context())
+	keys[0].Comment = "a_laptop"
+	if err != nil || !slices.Equal(got, keys) {
+		t.Errorf("ClientKeys = %+v, %v; want %+v", got, err, keys)
+	}
+	if err := b.dev.SetClientKeys(t.Context(), keys[2:]); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := b.dev.ClientKeys(t.Context()); err != nil || !slices.Equal(got, keys[2:]) {
+		t.Errorf("ClientKeys = %+v, %v; want %+v", got, err, keys[2:])
+	}
+	if err := b.dev.SetClientKeys(t.Context(), nil); err != nil {
+		t.Fatal(err)
+	}
+	if got, err := b.dev.ClientKeys(t.Context()); err != nil || len(got) != 0 || strings.Contains(b.sw.Running(), "pubkey-chain") {
+		t.Errorf("after all keys are removed: %+v, %v\n%s", got, err, b.sw.Running())
+	}
+}
+
+// The clock is read in the zone the configuration names.
+func TestTime(t *testing.T) {
+	at := time.Date(2026, 12, 23, 19, 15, 17, 640e6, time.UTC)
+	b := newBench(t, capture(t), func(sw *sim.Switch) { sw.Now = func() time.Time { return at } })
+	if got, err := b.dev.Time(t.Context()); err != nil || !got.Equal(at) {
+		t.Errorf("Time = %v, %v; want %v", got, err, at)
+	}
+}
+
+// The switch is labeled with the version of the software it runs, which the
+// status of its target tells.
+func TestSoftwareLabel(t *testing.T) {
+	b := newBench(t, capture(t), nil)
+	if _, err := b.dev.Time(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	if got := b.dev.Stats().Software; got != "15.2(7)E9" {
+		t.Errorf("the software is labeled %q", got)
+	}
+}

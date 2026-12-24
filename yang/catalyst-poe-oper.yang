@@ -1,0 +1,56 @@
+module catalyst-poe-oper {
+  yang-version 1.1;
+  namespace "urn:uubk:catalyst-poe-oper";
+  prefix poe-oper;
+
+  organization "uubk";
+  description "Power over Ethernet of a Catalyst switch running IOS, as it reports it.";
+
+  revision 2026-12-23;
+
+  container poe-oper {
+    config false;
+    leaf capacity {
+      description "The power the switch can supply, in milliwatts";
+      type uint32;
+    }
+    leaf used {
+      description "The power allocated, in milliwatts";
+      type uint32;
+    }
+    leaf free {
+      description "The power not allocated, in milliwatts";
+      type uint32;
+    }
+    list port {
+      key "name";
+      description "Ports that can supply power";
+      leaf name {
+        type string;
+      }
+      leaf admin-state {
+        description "auto, static or off";
+        type string;
+      }
+      leaf oper-state {
+        description "on, off, faulty, power-deny and the like, as printed";
+        type string;
+      }
+      leaf consumed {
+        description "Milliwatts allocated to the port";
+        type uint32;
+      }
+      leaf maximum {
+        description "The most the port supplies, in milliwatts";
+        type uint32;
+      }
+      leaf pd-type {
+        description "The powered device as the switch names it";
+        type string;
+      }
+      leaf pd-class {
+        type string;
+      }
+    }
+  }
+}

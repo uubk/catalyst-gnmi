@@ -1,0 +1,43 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "ios",
+    srcs = [
+        "aaa.go",
+        "clock.go",
+        "dialect.go",
+        "grammar.go",
+        "interfaces.go",
+        "l2.go",
+        "manage.go",
+        "mgmt.go",
+        "secret.go",
+    ],
+    importpath = "github.com/uubk/catalyst-gnmi/ios",
+    visibility = ["//visibility:public"],
+    deps = [
+        "@gnxi_kit//cli/conf",
+        "@gnxi_kit//cli/session",
+        "@org_golang_x_crypto//pbkdf2",
+        "@org_golang_x_crypto//scrypt",
+        "@org_golang_x_crypto//ssh",
+    ],
+)
+
+go_test(
+    name = "ios_test",
+    srcs = [
+        "clock_test.go",
+        "grammar_test.go",
+        "secret_test.go",
+    ],
+    data = glob(["testdata/**"]),
+    embed = [":ios"],
+    deps = ["@gnxi_kit//cli/conf"],
+)
+
+filegroup(
+    name = "testdata",
+    srcs = glob(["testdata/**"]),
+    visibility = ["//:__subpackages__"],
+)

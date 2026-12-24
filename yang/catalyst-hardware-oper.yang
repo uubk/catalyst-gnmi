@@ -1,0 +1,141 @@
+module catalyst-hardware-oper {
+  yang-version 1.1;
+  namespace "urn:uubk:catalyst-hardware-oper";
+  prefix hardware-oper;
+
+  organization "uubk";
+  description "The hardware of a Catalyst switch running IOS: its software, power supplies, fans, temperature and memory, and the load of its processor, as the switch reports them.";
+
+  revision 2026-12-23;
+
+  typedef mac-address {
+    type string { pattern '[0-9a-f]{4}\.[0-9a-f]{4}\.[0-9a-f]{4}'; }
+  }
+
+  container hardware-oper {
+    config false;
+    leaf model {
+      type string;
+    }
+    leaf started {
+      description "When the system started, as the switch prints it";
+      type string;
+    }
+    leaf restart-reason {
+      description "Why the system started last, as the switch prints it";
+      type string;
+    }
+    leaf boot {
+      description "The file of the software the system runs";
+      type string;
+    }
+    container cpu {
+      description "How busy the processor was, in percent";
+      leaf busy-5-sec {
+        type uint8 { range "0..100"; }
+      }
+      leaf busy-60-sec {
+        type uint8 { range "0..100"; }
+      }
+      leaf busy-300-sec {
+        type uint8 { range "0..100"; }
+      }
+    }
+    list unit {
+      key "id";
+      description "The switch as the one unit it is";
+      leaf id {
+        type uint32;
+      }
+      leaf model {
+        type string;
+      }
+      leaf mac {
+        type mac-address;
+      }
+      leaf image {
+        description "The software the unit runs, like C3560CX-UNIVERSALK9-M";
+        type string;
+      }
+      leaf version {
+        type string;
+      }
+      leaf serial {
+        type string;
+      }
+      leaf license {
+        description "The level of the licence";
+        type string;
+      }
+      leaf uptime {
+        description "Seconds since the unit started, to the minute";
+        type uint32;
+      }
+      container memory {
+        leaf total {
+          description "Bytes of memory";
+          type uint64;
+        }
+        leaf dynamic-total {
+          description "Bytes of the memory of the processor";
+          type uint64;
+        }
+        leaf dynamic-free {
+          description "Bytes of the memory of the processor that are free";
+          type uint64;
+        }
+        leaf used {
+          description "Memory of the processor in use, in percent";
+          type uint8 { range "0..100"; }
+        }
+      }
+      list power-supply {
+        key "id";
+        description "Power supplies";
+        leaf id {
+          type uint32;
+        }
+        leaf status {
+          description "ok, or as printed in lower case";
+          type string;
+        }
+        leaf type {
+          type string;
+        }
+      }
+      list fan {
+        key "id";
+        description "Fans; a switch without one has none";
+        leaf id {
+          type uint32;
+        }
+        leaf status {
+          description "ok, or as printed in lower case";
+          type string;
+        }
+      }
+      list temperature {
+        key "sensor";
+        description "Temperature sensors, in degrees Celsius";
+        leaf sensor {
+          type string;
+        }
+        leaf current {
+          type decimal64 { fraction-digits 1; }
+        }
+        leaf state {
+          description "green, yellow or red, as printed in lower case";
+          type string;
+        }
+        leaf warning {
+          description "The yellow threshold";
+          type decimal64 { fraction-digits 1; }
+        }
+        leaf shutdown {
+          description "The red threshold";
+          type decimal64 { fraction-digits 1; }
+        }
+      }
+    }
+  }
+}

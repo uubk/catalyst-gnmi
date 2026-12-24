@@ -1,0 +1,80 @@
+
+##### session 2026-12-23T15:40:53
+sw-exampleCo-access#
+### login ok after 1.13s
+terminal length 0
+sw-exampleCo-access#
+### [ok 0.02s] terminal length 0
+terminal width 0
+sw-exampleCo-access#
+### [ok 0.02s] terminal width 0
+show clock
+16:45:29.954 UTC Wed Dec 23 2026
+sw-exampleCo-access#
+### [ok 0.02s] show clock
+show archive config rollback timer
+%No Rollback Confirmed Change pending
+
+sw-exampleCo-access#
+### [ok 0.04s] show archive config rollback timer
+show configuration lock
+Configuration mode is not locked
+sw-exampleCo-access#
+### [ok 0.03s] show configuration lock
+show reload
+No reload is scheduled.
+sw-exampleCo-access#
+### [ok 0.04s] show reload
+show vlan brief
+
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    Gi0/1, Gi0/2, Gi0/3, Gi0/4, Gi0/5, Gi0/6, Gi0/7, Gi0/8, Gi0/9, Gi0/10, Gi0/11, Gi0/12
+1002 fddi-default                     act/unsup 
+1003 token-ring-default               act/unsup 
+1004 fddinet-default                  act/unsup 
+1005 trnet-default                    act/unsup 
+sw-exampleCo-access#
+### [ok 0.03s] show vlan brief
+show running-config | include ^vlan|description|aaa|Last conf
+! Last configuration change at 16:43:04 UTC Wed Dec 23 2026
+no aaa new-model
+vlan internal allocation policy ascending
+sw-exampleCo-access#
+### [ok 0.34s] show running-config | include ^vlan|description|aaa|Last conf
+show archive config differences nvram:startup-config system:running-config | exclude ^  \+|^ \+cert|^ -cert|^crypto|quit
+!Contextual Config Diffs:
+
+sw-exampleCo-access#
+### [ok 0.42s] show archive config differences nvram:startup-config system:running-config | exclude ^  \+|^ \+cert|^ -cert|^crypto|quit
+show archive
+The maximum archive configurations allowed is 10.
+There are currently 10 archive configurations saved.
+The next archive file will be named flash:infra--<timestamp>-13
+ Archive #  Name
+   1        flash:infra--Dec-23-16-22-14.954-3 
+   2        flash:infra--Dec-23-16-22-42.622-4 
+   3        flash:infra--Dec-23-16-30-32.209-5 
+   4        flash:infra--Dec-23-16-34-27.255-6 
+   5        flash:infra--Dec-23-16-35-21.882-7 
+   6        flash:infra--Dec-23-16-37-01.647-8 
+   7        flash:infra--Dec-23-16-41-29.345-9 
+   8        flash:infra--Dec-23-16-41-30.529-10 
+   9        flash:infra--Dec-23-16-41-31.295-11 
+   10       flash:infra--Dec-23-16-42-00.159-12 <- Most Recent
+sw-exampleCo-access#
+### [ok 0.04s] show archive
+show logging | include 16:4[2-9]|16:5
+Dec 23 16:42:00.721: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_BACKUP: Backing up current running config to flash:infra--Dec-23-16-42-00.159-12
+Dec 23 16:42:00.725: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_START_ABSTIMER: User: infra(Priv: 15, View: 0): Scheduled to rollback to config flash:infra--Dec-23-16-42-00.159-12 in 2 minutes
+Dec 23 16:42:00.893: %SYS-5-CONFIG_I: Configured from console by infra on vty0 (192.0.2.1)
+Dec 23 16:42:00.924: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_CONFIRM: User: infra: Confirm the configuration change
+Dec 23 16:43:05.272: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_WARNING_ABSTIMER: System will rollback to config  in one minute. Enter "configure confirm" if you wish to keep what you've configured
+Dec 23 16:43:05.859: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_WARNING_ABSTIMER: System will rollback to config  in one minute. Enter "configure confirm" if you wish to keep what you've configured
+Dec 23 16:43:05.859: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_WARNING_ABSTIMER: System will rollback to config  in one minute. Enter "configure confirm" if you wish to keep what you've configured
+Dec 23 16:43:05.859: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_WARNING_ABSTIMER: System will rollback to config  in one minute. Enter "configure confirm" if you wish to keep what you've configured
+Dec 23 16:43:06.747: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_WARNING_ABSTIMER: System will rollback to config  in one minute. Enter "configure confirm" if you wish to keep what you've configured
+Dec 23 16:43:06.750: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_WARNING_ABSTIMER: System will rollback to config  in one minute. Enter "configure confirm" if you wish to keep what you've configured
+Dec 23 16:43:06.750: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_WARNING_ABSTIMER: System will rollback to config  in one minute. Enter "configure confirm" if you wish to keep what you've configured
+sw-exampleCo-access#
+### [ok 0.07s] show logging | include 16:4[2-9]|16:5

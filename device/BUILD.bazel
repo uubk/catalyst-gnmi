@@ -1,0 +1,44 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "device",
+    srcs = [
+        "device.go",
+        "keys.go",
+        "software.go",
+    ],
+    importpath = "github.com/uubk/catalyst-gnmi/device",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//ios",
+        "//state",
+        "@gnxi_kit//cli/conf",
+        "@gnxi_kit//cli/device",
+        "@gnxi_kit//cli/session",
+        "@org_golang_google_grpc//codes",
+        "@org_golang_google_grpc//status",
+    ],
+)
+
+go_test(
+    name = "device_test",
+    srcs = [
+        "device_test.go",
+        "software_internal_test.go",
+    ],
+    data = [
+        "//ios:testdata",
+        "//state:testdata",
+    ],
+    embed = [":device"],
+    deps = [
+        "//ios",
+        "//sim",
+        "@gnxi_kit//cli/conf",
+        "@gnxi_kit//cli/device",
+        "@gnxi_kit//cli/session",
+        "@org_golang_google_grpc//codes",
+        "@org_golang_google_grpc//status",
+        "@org_golang_x_crypto//ssh",
+    ],
+)

@@ -1,0 +1,184 @@
+
+##### session 2026-12-23T15:30:43
+sw-exampleCo-access#
+### login ok after 1.09s
+terminal length 0
+sw-exampleCo-access#
+### [ok 0.02s] terminal length 0
+write memory
+Building configuration...
+[OK]
+sw-exampleCo-access#
+### [ok 0.51s] write memory
+show archive config differences nvram:startup-config system:running-c?????????????????????????????????????????????????????????????????????$e config differences nvram:startup-config system:running-co         ?????????nfig
+!Contextual Config Diffs:
+crypto pki certificate chain TP-self-signed-123456789
+ +certificate self-signed 01
+  +00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+  +00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+  +00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+  +00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+  +00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+  +00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+  +00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+  +00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+  +00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+  +00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+  +00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+  +00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+  +00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+  +00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+  +00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+  +00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+  +00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+  +00000000 00000000 00000000 00
+  +	quit
+crypto pki certificate chain TP-self-signed-123456789
+ -certificate self-signed 01 nvram:IOS-Self-Sig#1.cer
+
+sw-exampleCo-access#
+### [ok 0.64s] show archive config differences nvram:startup-config system:running-config
+terminal width 0
+sw-exampleCo-access#
+### [ok 0.04s] terminal width 0
+show line vty 0 | include Idle|Timeout
+Timeouts:      Idle EXEC    Idle Session   Modem Answer  Session   Dispatch
+                            Idle Session Disconnect Warning
+sw-exampleCo-access#
+### [ok 0.05s] show line vty 0 | include Idle|Timeout
+configure terminal revert timer 3
+Rollback Confirmed Change: Backing up current running config to flash:infra--Dec-23-16-35-21.882-7
+
+Enter configuration commands, one per line.  End with CNTL/Z.
+sw-exampleCo-access(config)#
+### [ok 0.36s] configure terminal revert timer 3
+interface GigabitEthernet0/4
+sw-exampleCo-access(config-if)#
+### [ok 0.05s] interface GigabitEthernet0/4
+description first session
+sw-exampleCo-access(config-if)#
+### [ok 0.06s] description first session
+end
+sw-exampleCo-access#
+### [ok 0.03s] end
+configure terminal revert timer 3
+%Rollback Confirmed Change is already activated on a config
+
+sw-exampleCo-access#
+### [ok 0.04s] configure terminal revert timer 3
+end
+Translating "end"...domain server (255.255.255.255)
+% Unknown command or computer name, or unable to find computer address
+sw-exampleCo-access#
+### [ok 9.04s] end
+configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+sw-exampleCo-access(config)#
+### [ok 0.02s] configure terminal
+interface GigabitEthernet0/5
+sw-exampleCo-access(config-if)#
+### [ok 0.03s] interface GigabitEthernet0/5
+description plain config while pending
+sw-exampleCo-access(config-if)#
+### [ok 0.05s] description plain config while pending
+end
+sw-exampleCo-access#
+### [ok 0.01s] end
+configure revert timer 1
+sw-exampleCo-access#
+### [ok 0.04s] configure revert timer 1
+show archive config rollback timer
+Time configured(or reconfigured): 16:35:31 UTC Wed Dec 23 2026
+Timer type: absolute timer
+Timer value: 1 min
+User: infra
+
+sw-exampleCo-access#
+### [ok 0.05s] show archive config rollback timer
+configure terminal revert timer idle ?
+  <1-120>  Idle confirmation time in minutes
+
+sw-exampleCo-access#configure terminal revert timer idle 
+### [ok 0.04s] configure terminal revert timer idle ?
+configure revert now
+Rollback Confirmed Change: rolling to:flash:infra--Dec-23-16-35-21.882-7
+
+!Pass 1
+!List of Rollback Commands:
+interface GigabitEthernet0/5
+ no description plain config while pending
+interface GigabitEthernet0/4
+ no description first session
+end
+
+
+Total number of passes: 1
+Rollback Done
+
+sw-exampleCo-access#
+### [ok 1.11s] configure revert now
+show running-config | include description
+ description test port
+sw-exampleCo-access#
+### [ok 0.31s] show running-config | include description
+reload in 10
+
+System configuration has been modified. Save? [yes/no]: 
+### [ok 0.01s] reload in 10
+
+### ssh did not exit, killed
+
+##### session 2026-12-23T15:31:18
+
+sw-exampleCo-access#
+### login ok after 1.08s
+terminal length 0
+sw-exampleCo-access#
+### [ok 0.02s] terminal length 0
+show reload
+No reload is scheduled.
+sw-exampleCo-access#
+### [ok 0.04s] show reload
+
+##### session 2026-12-23T15:31:34
+sw-exampleCo-access#
+### login ok after 1.09s
+terminal length 0
+sw-exampleCo-access#
+### [ok 0.02s] terminal length 0
+terminal width 0
+sw-exampleCo-access#
+### [ok 0.02s] terminal width 0
+reload in 10
+
+System configuration has been modified. Save? [yes/no]: 
+### [ok 0.02s] reload in 10
+no
+Reload scheduled for 16:46:11 UTC Wed Dec 23 2026 (in 10 minutes) by infra on vty0 (192.0.2.1)
+Proceed with reload? [confirm]
+### [ok 0.02s] no
+y
+sw-exampleCo-access#
+### [ok 0.85s] y
+show reload
+Reload scheduled for 16:46:12 UTC Wed Dec 23 2026 (in 10 minutes) by infra on vty0 (192.0.2.1)
+Reload reason: Reload command
+sw-exampleCo-access#
+### [ok 0.02s] show reload
+reload cancel
+sw-exampleCo-access#
+### [ok 0.03s] reload cancel
+
+
+
+?***
+*** --- SHUTDOWN ABORTED ---
+***
+show reload
+No reload is scheduled.
+sw-exampleCo-access#
+### [ok 0.01s] show reload
+reload cancel
+%No reload is scheduled.
+sw-exampleCo-access#
+### [ok 0.02s] reload cancel

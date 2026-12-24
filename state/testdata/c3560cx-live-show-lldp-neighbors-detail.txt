@@ -1,0 +1,22 @@
+------------------------------------------------
+Local Intf: Gi0/10
+Chassis id: 0000.5e00.5301
+Port id: eth0
+Port Description: uplink to sw-exampleCo-access
+System Name: core.example.test
+
+System Description: 
+Test neighbour 1.0 on a laptop
+
+Time remaining: 119 seconds
+System Capabilities: B,R
+Enabled Capabilities: R
+Management Addresses:
+    IP: 192.0.2.1
+Auto Negotiation - not supported
+Physical media capabilities - not advertised
+Media Attachment Unit type - not advertised
+Vlan ID: - not advertised
+
+
+Total entries displayed: 1

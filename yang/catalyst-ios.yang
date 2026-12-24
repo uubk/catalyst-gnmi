@@ -1,0 +1,774 @@
+module catalyst-ios {
+  yang-version 1.1;
+  namespace "urn:uubk:catalyst-ios";
+  prefix ios;
+
+  import ietf-inet-types { prefix inet; }
+
+  organization "uubk";
+  description "Configuration of Cisco Catalyst switches running IOS 15.2(7)E, shaped like its CLI.";
+
+  revision 2026-12-23;
+
+  extension cli {
+    argument template;
+    description
+      "The command line that sets the node. {name} takes the value of a leaf, {} the value of the node itself, {name*} and {*} the rest of the line, and [ ] encloses an optional part.";
+  }
+
+  extension evidence {
+    argument level;
+    description
+      "How the command line of the node is known: captured, printed, typed. captured: seen in a configuration a switch printed; printed: printed by a switch in a vendor manual; typed: typed in a vendor manual only, so how the switch prints it is a guess. A node without the statement has the level of its parent.";
+  }
+
+  extension quoted {
+    description
+      "The switch holds the text of the leaf with the pair of double quotes it was typed in, as part of the text. The value is the text without one such pair around it: text the switch holds in quotes and the same text held without read alike. A value that reads as the one held changes nothing, so the switch keeps its quotes; another is typed without quotes. A value that begins and ends with a double quote is refused, unless it is the value read.";
+  }
+
+  feature switch-image {
+    description
+      "The switch runs the switch image of the software, which does not route and has a management address of its own; nodes only that image has depend on the feature.";
+  }
+
+  feature router-image {
+    description
+      "The switch runs the router image of the software, which routes; nodes only that image has depend on the feature.";
+  }
+
+  typedef ethernet-name {
+    type string { pattern '(Fast|Gigabit|TenGigabit)Ethernet[0-9]+(/[0-9]+){1,2}'; }
+  }
+
+  typedef exec-timeout {
+    type string { pattern '[0-9]+ [0-9]+'; }
+  }
+
+  typedef hostname {
+    type string { pattern '[^#>()?\s]+'; }
+  }
+
+  typedef ipv4-interface-address {
+    type string { pattern '[0-9.]+/[0-9]+'; }
+  }
+
+  typedef key-digest {
+    type string { pattern '[0-9A-F]{32}'; }
+  }
+
+  typedef key-string {
+    type string { pattern '\S+|[0-9] \S+'; }
+  }
+
+  typedef port-channel-name {
+    type string { pattern 'Port-channel[0-9]+'; }
+  }
+
+  typedef vlan-interface-name {
+    type string { pattern 'Vlan[0-9]+'; }
+  }
+
+  container ios {
+    ios:evidence captured;
+    leaf version {
+      ios:cli "version {}";
+      type string;
+    }
+    container service {
+      leaf pad {
+        ios:cli "service pad";
+        type boolean;
+        default true;
+      }
+      container timestamps {
+        leaf debug {
+          ios:cli "service timestamps debug {}";
+          type string { pattern '(datetime|uptime)( +\S+)*'; }
+        }
+        leaf log {
+          ios:cli "service timestamps log {}";
+          type string { pattern '(datetime|uptime)( +\S+)*'; }
+        }
+      }
+      leaf password-encryption {
+        ios:cli "service password-encryption";
+        type empty;
+      }
+    }
+    leaf hostname {
+      ios:cli "hostname {}";
+      type hostname;
+    }
+    container boot {
+      leaf start-marker {
+        ios:cli "boot-start-marker";
+        type empty;
+      }
+      leaf end-marker {
+        ios:cli "boot-end-marker";
+        type empty;
+      }
+    }
+    container logging {
+      leaf buffered {
+        ios:cli "logging buffered {}";
+        type uint32 { range "4096..2147483647"; }
+      }
+      leaf console {
+        ios:cli "logging console {}";
+        type enumeration { enum emergencies; enum alerts; enum critical; enum errors; enum warnings; enum notifications; enum informational; enum debugging; }
+      }
+      leaf trap {
+        ios:cli "logging trap {}";
+        type enumeration { enum emergencies; enum alerts; enum critical; enum errors; enum warnings; enum notifications; enum informational; enum debugging; }
+      }
+      leaf-list host {
+        ios:cli "logging host {}";
+        type inet:ipv4-address-no-zone;
+        ordered-by user;
+      }
+    }
+    container enable {
+      leaf secret {
+        ios:cli "enable secret {}";
+        type key-string;
+      }
+    }
+    list username {
+      ios:cli "username {name} [privilege {privilege}] secret {secret}";
+      key "name";
+      ordered-by user;
+      leaf name {
+        type string;
+      }
+      leaf privilege {
+        type uint8 { range "0..15"; }
+        default "1";
+      }
+      leaf secret {
+        type key-string;
+      }
+    }
+    container aaa {
+      leaf new-model {
+        ios:cli "aaa new-model";
+        type empty;
+      }
+      list authentication {
+        ios:cli "aaa authentication {service} {list} {method*}";
+        key "service list";
+        ordered-by user;
+        leaf service {
+          type enumeration { enum login; enum enable; enum dot1x; }
+        }
+        leaf list {
+          type string;
+        }
+        leaf-list method {
+          type string;
+          ordered-by user;
+        }
+      }
+      list authorization {
+        ios:cli "aaa authorization {service} {list} {method*}";
+        key "service list";
+        ordered-by user;
+        leaf service {
+          type enumeration { enum exec; enum network; }
+        }
+        leaf list {
+          type string;
+        }
+        leaf-list method {
+          type string;
+          ordered-by user;
+        }
+      }
+      list accounting {
+        ios:cli "aaa accounting {service} {list} {record} {method*}";
+        key "service list";
+        ordered-by user;
+        leaf service {
+          type enumeration { enum exec; enum network; enum dot1x; enum system; }
+        }
+        leaf list {
+          type string;
+        }
+        leaf-list method {
+          type string;
+          ordered-by user;
+        }
+        leaf record {
+          type enumeration { enum start-stop; enum stop-only; enum none; }
+        }
+      }
+      leaf session-id {
+        ios:cli "aaa session-id {}";
+        type enumeration { enum common; enum unique; }
+      }
+    }
+    container clock {
+      leaf timezone {
+        ios:cli "clock timezone {}";
+        type string { pattern '\S+( +\S+)*'; }
+      }
+      leaf summer-time {
+        ios:cli "clock summer-time {}";
+        type string { pattern '\S+( +\S+)*'; }
+      }
+    }
+    container system {
+      leaf mtu-routing {
+        ios:cli "system mtu routing {}";
+        type uint16 { range "1500..9198"; }
+      }
+    }
+    container vtp {
+      leaf mode {
+        ios:cli "vtp mode {}";
+        type enumeration { enum transparent; enum off; enum client; }
+      }
+    }
+    container archive {
+      ios:cli "archive";
+      presence "The command is configured.";
+      leaf path {
+        ios:cli "path {}";
+        type string;
+      }
+      leaf maximum {
+        ios:cli "maximum {}";
+        ios:evidence typed;
+        type uint8 { range "1..14"; }
+      }
+    }
+    container dot1x {
+      leaf system-auth-control {
+        ios:cli "dot1x system-auth-control";
+        type empty;
+      }
+    }
+    container spanning-tree {
+      leaf mode {
+        ios:cli "spanning-tree mode {}";
+        type enumeration { enum pvst; enum rapid-pvst; enum mst; }
+      }
+      container portfast {
+        leaf edge-default {
+          ios:cli "spanning-tree portfast edge default";
+          type empty;
+        }
+        leaf edge-bpduguard-default {
+          ios:cli "spanning-tree portfast edge bpduguard default";
+          type empty;
+        }
+      }
+      leaf extend-system-id {
+        ios:cli "spanning-tree extend system-id";
+        type empty;
+      }
+      list priority {
+        ios:cli "spanning-tree vlan {vlan} priority {priority}";
+        key "priority";
+        ordered-by user;
+        leaf priority {
+          type uint16 { range "0..61440"; }
+        }
+        leaf-list vlan {
+          type uint16 { range "1..4094"; }
+        }
+      }
+    }
+    container errdisable {
+      leaf-list recovery-cause {
+        ios:cli "errdisable recovery cause {}";
+        type string;
+        ordered-by user;
+      }
+      leaf recovery-interval {
+        ios:cli "errdisable recovery interval {}";
+        type uint32 { range "30..86400"; }
+      }
+    }
+    container vlan {
+      leaf internal-allocation-policy {
+        ios:cli "vlan internal allocation policy {}";
+        type enumeration { enum ascending; enum descending; }
+      }
+      list vlan {
+        ios:cli "vlan {id}";
+        key "id";
+        leaf id {
+          type uint16 { range "1..4094"; }
+        }
+        leaf name {
+          ios:cli "name {}";
+          type string;
+        }
+      }
+    }
+    container lldp {
+      leaf run {
+        ios:cli "lldp run";
+        type empty;
+      }
+    }
+    container interface {
+      list port-channel {
+        ios:cli "interface {name}";
+        key "name";
+        leaf name {
+          type port-channel-name;
+        }
+        leaf description {
+          ios:cli "description {}";
+          type string { pattern '\S+( +\S+)*'; }
+        }
+        container switchport {
+          leaf access-vlan {
+            ios:cli "switchport access vlan {}";
+            type uint16 { range "1..4094"; }
+            default "1";
+          }
+          leaf-list trunk-allowed-vlan {
+            ios:cli "switchport trunk allowed vlan {*}";
+            type uint16 { range "1..4094"; }
+          }
+          leaf trunk-native-vlan {
+            ios:cli "switchport trunk native vlan {}";
+            type uint16 { range "1..4094"; }
+            default "1";
+          }
+          leaf mode {
+            ios:cli "switchport mode {}";
+            type enumeration { enum access; enum trunk; enum "dynamic auto"; enum "dynamic desirable"; }
+            default "dynamic auto";
+          }
+          leaf nonegotiate {
+            ios:cli "switchport nonegotiate";
+            type empty;
+          }
+          leaf voice-vlan {
+            ios:cli "switchport voice vlan {}";
+            type union { type uint16 { range "1..4094"; } type enumeration { enum dot1p; enum none; enum untagged; } }
+          }
+          container port-security {
+            leaf maximum {
+              ios:cli "switchport port-security maximum {}";
+              type uint16 { range "1..5120"; }
+              default "1";
+            }
+            leaf enable {
+              ios:cli "switchport port-security";
+              type empty;
+            }
+          }
+        }
+      }
+      list ethernet {
+        ios:cli "interface {name}";
+        key "name";
+        leaf name {
+          type ethernet-name;
+        }
+        leaf description {
+          ios:cli "description {}";
+          type string { pattern '\S+( +\S+)*'; }
+        }
+        container switchport {
+          leaf access-vlan {
+            ios:cli "switchport access vlan {}";
+            type uint16 { range "1..4094"; }
+            default "1";
+          }
+          leaf-list trunk-allowed-vlan {
+            ios:cli "switchport trunk allowed vlan {*}";
+            type uint16 { range "1..4094"; }
+          }
+          leaf trunk-native-vlan {
+            ios:cli "switchport trunk native vlan {}";
+            type uint16 { range "1..4094"; }
+            default "1";
+          }
+          leaf mode {
+            ios:cli "switchport mode {}";
+            type enumeration { enum access; enum trunk; enum "dynamic auto"; enum "dynamic desirable"; }
+            default "dynamic auto";
+          }
+          leaf nonegotiate {
+            ios:cli "switchport nonegotiate";
+            type empty;
+          }
+          leaf voice-vlan {
+            ios:cli "switchport voice vlan {}";
+            type union { type uint16 { range "1..4094"; } type enumeration { enum dot1p; enum none; enum untagged; } }
+          }
+          container port-security {
+            leaf maximum {
+              ios:cli "switchport port-security maximum {}";
+              type uint16 { range "1..5120"; }
+              default "1";
+            }
+            leaf enable {
+              ios:cli "switchport port-security";
+              type empty;
+            }
+          }
+        }
+        leaf shutdown {
+          ios:cli "shutdown";
+          type empty;
+        }
+        leaf speed {
+          ios:cli "speed {}";
+          type enumeration { enum 10; enum 100; enum 1000; enum auto; }
+          default "auto";
+        }
+        leaf duplex {
+          ios:cli "duplex {}";
+          type enumeration { enum full; enum half; enum auto; }
+          default "auto";
+        }
+        container power-inline {
+          ios:cli "power inline {mode} [max {max}]";
+          presence "The command is configured.";
+          leaf mode {
+            type enumeration { enum auto; enum never; enum static; }
+          }
+          leaf max {
+            type uint16 { range "4000..30000"; }
+          }
+        }
+        container authentication {
+          leaf event-fail-action {
+            ios:cli "authentication event fail action {}";
+            type string { pattern '\S+( +\S+)*'; }
+          }
+          leaf host-mode {
+            ios:cli "authentication host-mode {}";
+            type enumeration { enum single-host; enum multi-auth; enum multi-domain; enum multi-host; }
+            default "single-host";
+          }
+          leaf-list order {
+            ios:cli "authentication order {*}";
+            type enumeration { enum dot1x; enum mab; enum webauth; }
+            ordered-by user;
+          }
+          leaf-list priority {
+            ios:cli "authentication priority {*}";
+            type enumeration { enum dot1x; enum mab; enum webauth; }
+            ordered-by user;
+          }
+          leaf port-control {
+            ios:cli "authentication port-control {}";
+            type enumeration { enum auto; enum force-authorized; enum force-unauthorized; }
+          }
+          leaf periodic {
+            ios:cli "authentication periodic";
+            type empty;
+          }
+          leaf timer-reauthenticate {
+            ios:cli "authentication timer reauthenticate {}";
+            type union { type uint16 { range "1..65535"; } type enumeration { enum server; } }
+            default "3600";
+          }
+          leaf violation {
+            ios:cli "authentication violation {}";
+            type enumeration { enum protect; enum replace; enum restrict; enum shutdown; }
+            default "shutdown";
+          }
+        }
+        leaf mab {
+          ios:cli "mab";
+          type empty;
+        }
+        container dot1x {
+          leaf pae {
+            ios:cli "dot1x pae {}";
+            type enumeration { enum authenticator; enum supplicant; enum both; }
+          }
+          leaf timeout-tx-period {
+            ios:cli "dot1x timeout tx-period {}";
+            type uint16 { range "1..65535"; }
+            default "30";
+          }
+        }
+        container storm-control {
+          list level {
+            ios:cli "storm-control {traffic} level {level}";
+            key "traffic";
+            leaf traffic {
+              type enumeration { enum broadcast; enum multicast; enum unicast; }
+            }
+            leaf level {
+              type decimal64 { fraction-digits 2; }
+            }
+          }
+          leaf action {
+            ios:cli "storm-control action {}";
+            type enumeration { enum shutdown; enum trap; }
+          }
+        }
+        container channel-group {
+          ios:cli "channel-group {id} mode {mode}";
+          presence "The command is configured.";
+          leaf id {
+            type uint8 { range "1..48"; }
+          }
+          leaf mode {
+            type enumeration { enum active; enum passive; enum on; enum auto; enum desirable; }
+          }
+        }
+        container spanning-tree {
+          leaf portfast {
+            ios:cli "spanning-tree portfast {}";
+            type enumeration { enum edge; enum "edge trunk"; enum disable; enum network; }
+          }
+          leaf bpduguard {
+            ios:cli "spanning-tree bpduguard {}";
+            type enumeration { enum enable; enum disable; }
+          }
+          leaf guard {
+            ios:cli "spanning-tree guard {}";
+            type enumeration { enum root; enum loop; enum none; }
+          }
+        }
+        container dhcp-snooping {
+          leaf trust {
+            ios:cli "ip dhcp snooping trust";
+            type empty;
+          }
+        }
+      }
+      list vlan {
+        ios:cli "interface {name}";
+        key "name";
+        leaf name {
+          type vlan-interface-name;
+        }
+        leaf description {
+          ios:cli "description {}";
+          type string { pattern '\S+( +\S+)*'; }
+        }
+        container ip {
+          leaf address {
+            ios:cli "ip address {}";
+            type ipv4-interface-address;
+          }
+        }
+        leaf shutdown {
+          ios:cli "shutdown";
+          type empty;
+        }
+      }
+    }
+    container ip {
+      leaf domain-lookup {
+        ios:cli "ip domain-lookup";
+        type boolean;
+        default true;
+      }
+      leaf domain-name {
+        ios:cli "ip domain-name {}";
+        type string;
+      }
+      leaf-list name-server {
+        ios:cli "ip name-server {}";
+        type inet:ipv4-address-no-zone;
+        ordered-by user;
+      }
+      leaf default-gateway {
+        ios:cli "ip default-gateway {}";
+        type inet:ipv4-address-no-zone;
+      }
+      leaf forward-protocol {
+        ios:cli "ip forward-protocol {}";
+        type string { pattern '\S+( +\S+)*'; }
+      }
+      container http {
+        leaf server {
+          ios:cli "ip http server";
+          type empty;
+        }
+        leaf secure-server {
+          ios:cli "ip http secure-server";
+          type empty;
+        }
+      }
+      list route {
+        ios:cli "ip route {prefix} {next-hop}";
+        key "prefix next-hop";
+        ordered-by user;
+        leaf prefix {
+          type ipv4-interface-address;
+        }
+        leaf next-hop {
+          type inet:ipv4-address-no-zone;
+        }
+      }
+      container ssh {
+        leaf time-out {
+          ios:cli "ip ssh time-out {}";
+          type uint8 { range "1..120"; }
+        }
+        leaf authentication-retries {
+          ios:cli "ip ssh authentication-retries {}";
+          type uint8 { range "0..5"; }
+        }
+        leaf rsa-keypair-name {
+          ios:cli "ip ssh rsa keypair-name {}";
+          type string;
+        }
+        leaf version {
+          ios:cli "ip ssh version {}";
+          type enumeration { enum 1; enum 2; }
+        }
+        container pubkey-chain {
+          ios:cli "ip ssh pubkey-chain";
+          presence "The command is configured.";
+          list username {
+            ios:cli "username {name}";
+            key "name";
+            ordered-by user;
+            leaf name {
+              type string;
+            }
+            list key-hash {
+              ios:cli "key-hash ssh-rsa {hash} [{comment}]";
+              key "hash";
+              ordered-by user;
+              leaf hash {
+                type key-digest;
+              }
+              leaf comment {
+                type string;
+              }
+            }
+          }
+        }
+      }
+      container scp {
+        leaf server-enable {
+          ios:cli "ip scp server enable";
+          type empty;
+        }
+      }
+    }
+    container radius {
+      list server {
+        ios:cli "radius server {name}";
+        key "name";
+        ordered-by user;
+        leaf name {
+          type string;
+        }
+        container address {
+          ios:cli "address ipv4 {host} [auth-port {auth-port}] [acct-port {acct-port}]";
+          presence "The command is configured.";
+          leaf host {
+            type inet:ipv4-address-no-zone;
+          }
+          leaf auth-port {
+            type uint16 { range "1..65535"; }
+          }
+          leaf acct-port {
+            type uint16 { range "1..65535"; }
+          }
+        }
+        leaf key {
+          ios:cli "key {}";
+          type key-string;
+        }
+      }
+    }
+    container banner {
+      leaf exec {
+        ios:cli "banner exec {}";
+        type string;
+      }
+      leaf incoming {
+        ios:cli "banner incoming {}";
+        type string;
+      }
+      leaf login {
+        ios:cli "banner login {}";
+        type string;
+      }
+      leaf motd {
+        ios:cli "banner motd {}";
+        type string;
+      }
+    }
+    container line {
+      container console {
+        ios:cli "line con 0";
+        presence "The command is configured.";
+        container login {
+          ios:cli "login [local {local}]";
+          presence "The command is configured.";
+          leaf local {
+            type empty;
+          }
+        }
+        leaf exec-timeout {
+          ios:cli "exec-timeout {}";
+          type exec-timeout;
+          default "10 0";
+        }
+        leaf logging-synchronous {
+          ios:cli "logging synchronous";
+          type empty;
+        }
+        leaf-list transport-input {
+          ios:cli "transport input {*}";
+          type enumeration { enum ssh; enum telnet; enum all; enum none; }
+          ordered-by user;
+        }
+      }
+      list vty {
+        ios:cli "line vty {first} {last}";
+        key "first last";
+        leaf first {
+          type uint8 { range "0..15"; }
+        }
+        leaf last {
+          type uint8 { range "0..15"; }
+        }
+        container login {
+          ios:cli "login [local {local}]";
+          presence "The command is configured.";
+          leaf local {
+            type empty;
+          }
+        }
+        leaf exec-timeout {
+          ios:cli "exec-timeout {}";
+          type exec-timeout;
+          default "10 0";
+        }
+        leaf logging-synchronous {
+          ios:cli "logging synchronous";
+          type empty;
+        }
+        leaf-list transport-input {
+          ios:cli "transport input {*}";
+          type enumeration { enum ssh; enum telnet; enum all; enum none; }
+          ordered-by user;
+        }
+      }
+    }
+    container ntp {
+      list server {
+        ios:cli "ntp server {address} [prefer {prefer}]";
+        key "address";
+        leaf address {
+          type inet:ipv4-address-no-zone;
+        }
+        leaf prefer {
+          type empty;
+        }
+      }
+    }
+  }
+}

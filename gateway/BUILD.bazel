@@ -1,0 +1,59 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "gateway",
+    srcs = ["gateway.go"],
+    importpath = "github.com/uubk/catalyst-gnmi/gateway",
+    visibility = ["//visibility:public"],
+    x_defs = {
+        "stampedRevision": "{STABLE_CATALYST_GNMI_REVISION}",
+        "stampedVersion": "{STABLE_CATALYST_GNMI_VERSION}",
+    },
+    deps = [
+        "//device",
+        "//gnoi",
+        "//gnsi",
+        "//ios",
+        "//state",
+        "@gnxi_kit//cli/conf",
+        "@gnxi_kit//cli/device",
+        "@gnxi_kit//cli/gateway",
+        "@gnxi_kit//cli/gnsi",
+        "@gnxi_kit//cli/oper",
+        "@gnxi_kit//metrics",
+    ],
+)
+
+go_test(
+    name = "gateway_test",
+    srcs = [
+        "gateway_test.go",
+        "yang_test.go",
+    ],
+    data = [
+        "//ios:testdata",
+        "//yang",
+    ],
+    embed = [":gateway"],
+    # yanglint, where it is installed.
+    env_inherit = ["PATH"],
+    deps = [
+        "//ios",
+        "//sim",
+        "@com_github_openconfig_gnmi//proto/gnmi",
+        "@com_github_openconfig_gnoi//os",
+        "@com_github_openconfig_gnoi//system",
+        "@com_github_openconfig_gnsi//credentialz",
+        "@gnxi_kit//access",
+        "@gnxi_kit//auth",
+        "@gnxi_kit//cli/gateway",
+        "@gnxi_kit//cli/gateway/gatewaytest",
+        "@gnxi_kit//cli/reach",
+        "@gnxi_kit//gnmitest",
+        "@gnxi_kit//testkit",
+        "@org_golang_google_grpc//:grpc",
+        "@org_golang_google_grpc//codes",
+        "@org_golang_google_grpc//status",
+        "@org_golang_x_crypto//ssh",
+    ],
+)

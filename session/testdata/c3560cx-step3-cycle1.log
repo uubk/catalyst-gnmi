@@ -1,0 +1,320 @@
+
+##### session 2026-12-23T15:14:57
+sw-exampleCo-access#
+### login ok after 1.09s
+terminal length 0
+sw-exampleCo-access#
+### [ok 0.02s] terminal length 0
+terminal width 0
+sw-exampleCo-access#
+### [ok 0.03s] terminal width 0
+archive config
+sw-exampleCo-access#
+### [ok 0.59s] archive config
+show archive
+The maximum archive configurations allowed is 10.
+There are currently 1 archive configurations saved.
+The next archive file will be named flash:infra--<timestamp>-1
+ Archive #  Name
+   1        flash:infra--Dec-23-16-19-33.869-0 <- Most Recent
+   2         
+   3         
+   4         
+   5         
+   6         
+   7         
+   8         
+   9         
+   10        
+sw-exampleCo-access#
+### [ok 0.03s] show archive
+configure terminal revert timer 2
+Rollback Confirmed Change: Backing up current running config to flash:infra--Dec-23-16-19-34.484-1
+
+Enter configuration commands, one per line.  End with CNTL/Z.
+sw-exampleCo-access(config)#
+### [ok 0.33s] configure terminal revert timer 2
+vlan 10
+sw-exampleCo-access(config-vlan)#
+### [ok 0.04s] vlan 10
+name users
+sw-exampleCo-access(config-vlan)#
+### [ok 0.01s] name users
+exit
+sw-exampleCo-access(config)#
+### [ok 0.05s] exit
+vlan 5000
+Command rejected: Bad VLAN list - character #5 (EOL) delimits a VLAN
+number which is out of the range 1..4094.
+sw-exampleCo-access(config)#
+### [ok 0.05s] vlan 5000
+no vlan 1
+%Default VLAN 1 may not be deleted.
+sw-exampleCo-access(config)#
+### [ok 0.05s] no vlan 1
+interface GigabitEthernet0/99
+interface GigabitEthernet0/99
+                            ^
+% Invalid input detected at '^' marker.
+
+sw-exampleCo-access(config)#
+### [ok 0.04s] interface GigabitEthernet0/99
+interface GigabitEthernet0/1
+sw-exampleCo-access(config-if)#
+### [ok 0.04s] interface GigabitEthernet0/1
+description test port
+sw-exampleCo-access(config-if)#
+### [ok 0.04s] description test port
+switchport mode access
+sw-exampleCo-access(config-if)#
+### [ok 0.05s] switchport mode access
+switchport access vlan 10
+sw-exampleCo-access(config-if)#
+### [ok 0.04s] switchport access vlan 10
+switchport access vlan 4095
+switchport access vlan 4095
+                          ^
+% Invalid input detected at '^' marker.
+
+sw-exampleCo-access(config-if)#
+### [ok 0.04s] switchport access vlan 4095
+switchport voice vlan 20
+% Voice VLAN does not exist. Creating vlan 20
+sw-exampleCo-access(config-if)#
+### [ok 0.06s] switchport voice vlan 20
+spanning-tree portfast
+sw-exampleCo-access(config-if)#
+### [ok 0.04s] spanning-tree portfast
+spanning-tree bpduguard enable
+sw-exampleCo-access(config-if)#
+### [ok 0.05s] spanning-tree bpduguard enable
+power inline never
+sw-exampleCo-access(config-if)#
+### [ok 0.03s] power inline never
+switchport trunk encapsulation dot1q
+switchport trunk encapsulation dot1q
+                 ^
+% Invalid input detected at '^' marker.
+
+sw-exampleCo-access(config-if)#
+### [ok 0.06s] switchport trunk encapsulation dot1q
+channel-group 1 mode active
+Command rejected: conflicts with Voice vlan
+sw-exampleCo-access(config-if)#
+### [ok 0.03s] channel-group 1 mode active
+ip address 10.0.0.1 255.255.255.0
+ip address 10.0.0.1 255.255.255.0
+     ^
+% Invalid input detected at '^' marker.
+
+sw-exampleCo-access(config-if)#
+### [ok 0.05s] ip address 10.0.0.1 255.255.255.0
+exit
+sw-exampleCo-access(config)#
+### [ok 0.02s] exit
+interface GigabitEthernet0/9
+sw-exampleCo-access(config-if)#
+### [ok 0.04s] interface GigabitEthernet0/9
+power inline never
+power inline never
+      ^
+% Invalid input detected at '^' marker.
+
+sw-exampleCo-access(config-if)#
+### [ok 0.04s] power inline never
+exit
+sw-exampleCo-access(config)#
+### [ok 0.03s] exit
+interface Vlan10
+sw-exampleCo-access(config-if)#
+### [ok 0.03s] interface Vlan10
+ip address 192.0.2.3 255.255.255.0
+% 192.0.2.0 overlaps with Vlan1
+sw-exampleCo-access(config-if)#
+### [ok 0.06s] ip address 192.0.2.3 255.255.255.0
+ip address 10.10.10.1
+ip address 10.10.10.1
+% Incomplete command.
+
+sw-exampleCo-access(config-if)#
+### [ok 0.03s] ip address 10.10.10.1
+ip address 10.10.10.1 255.255.255.0
+sw-exampleCo-access(config-if)#
+### [ok 0.05s] ip address 10.10.10.1 255.255.255.0
+exit
+sw-exampleCo-access(config)#
+### [ok 0.01s] exit
+hostnam x
+x(config)#
+### [ok 0.05s] hostnam x
+ip default-gateway 192.0.2.1
+x(config)#
+### [ok 0.04s] ip default-gateway 192.0.2.1
+ip route 0.0.0.0 0.0.0.0
+ip route 0.0.0.0 0.0.0.0
+% Incomplete command.
+
+x(config)#
+### [ok 0.04s] ip route 0.0.0.0 0.0.0.0
+lldp run
+x(config)#
+### [ok 0.03s] lldp run
+ntp server 192.0.2.1
+x(config)#
+### [ok 0.04s] ntp server 192.0.2.1
+logging host 192.0.2.1
+x(config)#
+### [ok 0.04s] logging host 192.0.2.1
+banner motd ^hello^
+x(config)#
+### [ok 0.04s] banner motd ^hello^
+end
+x#
+### [ok 0.03s] end
+show archive
+The maximum archive configurations allowed is 10.
+There are currently 2 archive configurations saved.
+The next archive file will be named flash:infra--<timestamp>-2
+ Archive #  Name
+   1        flash:infra--Dec-23-16-19-33.869-0 
+   2        flash:infra--Dec-23-16-19-34.484-1 <- Most Recent
+   3         
+   4         
+   5         
+   6         
+   7         
+   8         
+   9         
+   10        
+x#
+### [ok 0.03s] show archive
+show archive config rollback timer
+Time configured(or reconfigured): 16:19:34 UTC Wed Dec 23 2026
+Timer type: absolute timer
+Timer value: 2 min
+User: infra
+
+x#
+### [ok 0.04s] show archive config rollback timer
+show archive config differences flash:infra--Dec-23-16-20-00.000-0 system:running-config
+Error: Could not open file flash:infra--Dec-23-16-20-00.000-0 for reading
+
+x#
+### [ok 0.36s] show archive config differences flash:infra--Dec-23-16-20-00.000-0 system:running-config
+
+##### session 2026-12-23T15:15:20
+hellox#
+### login ok after 1.08s
+terminal length 0
+x#
+### [ok 0.02s] terminal length 0
+show clock
+16:19:57.491 UTC Wed Dec 23 2026
+x#
+### [ok 0.02s] show clock
+show archive config differences flash:infra--Dec-23-16-19-34.484-1 system:r???????????????????????????????????????????????????????????????????????????$e config differences flash:infra--Dec-23-16-19-34.484-1 system:ru         ?????????nning-con??????????????????????????????????????????????????????????????????????????ifferences flash:infra--Dec-23-16-19-34.484-1 system:running-conf         ?????????ig
+!Contextual Config Diffs:
++hostname x
++vlan 10
+ +name users
++vlan 20
++lldp run
+interface GigabitEthernet0/1
+ +description test port
+ +switchport access vlan 10
+ +switchport mode access
+ +switchport voice vlan 20
+ +power inline never
+ +spanning-tree portfast edge
+ +spanning-tree bpduguard enable
++interface Vlan10
+ +ip address 10.10.10.1 255.255.255.0
++ip default-gateway 192.0.2.1
++logging host 192.0.2.1
++banner motd ^Chello^C
++ntp server 192.0.2.1
+-hostname sw-exampleCo-access
+
+x#
+### [ok 0.36s] show archive config differences flash:infra--Dec-23-16-19-34.484-1 system:running-config
+show archive config rollback timer
+Time configured(or reconfigured): 16:19:34 UTC Wed Dec 23 2026
+Timer type: absolute timer
+Timer value: 2 min
+User: infra
+
+x#
+### [ok 0.09s] show archive config rollback timer
+show clock
+16:20:42.963 UTC Wed Dec 23 2026
+x#
+### [ok 0.01s] show clock
+
+##### session 2026-12-23T15:16:23
+hellox#
+### login ok after 1.09s
+terminal length 0
+x#
+### [ok 0.02s] terminal length 0
+terminal width 0
+x#
+### [ok 0.04s] terminal width 0
+show clock
+16:21:00.471 UTC Wed Dec 23 2026
+x#
+### [ok 0.04s] show clock
+show clock
+16:21:50.487 UTC Wed Dec 23 2026
+sw-exampleCo-access#
+### [ok 0.01s] show clock
+show archive config rollback timer
+%No Rollback Confirmed Change pending
+
+sw-exampleCo-access#
+### [ok 0.04s] show archive config rollback timer
+show archive
+The maximum archive configurations allowed is 10.
+There are currently 2 archive configurations saved.
+The next archive file will be named flash:infra--<timestamp>-2
+ Archive #  Name
+   1        flash:infra--Dec-23-16-19-33.869-0 
+   2        flash:infra--Dec-23-16-19-34.484-1 <- Most Recent
+   3         
+   4         
+   5         
+   6         
+   7         
+   8         
+   9         
+   10        
+sw-exampleCo-access#
+### [ok 0.02s] show archive
+show running-config | include hostname|vlan|lldp|ntp|logging host|banner|default-gateway|description
+hostname sw-exampleCo-access
+vlan internal allocation policy ascending
+sw-exampleCo-access#
+### [ok 0.37s] show running-config | include hostname|vlan|lldp|ntp|logging host|banner|default-gateway|description
+show logging | include ROLLBACK|Rollback|ARCHIVE|CONFIG
+Dec 23 16:13:57.119: %SYS-5-CONFIG_I: Configured from memory by console
+Dec 23 16:16:15.311: %SYS-5-CONFIG_I: Configured from console by console
+Dec 23 16:17:21.671: %SYS-5-CONFIG_I: Configured from console by infra on vty0 (192.0.2.1)
+Dec 23 16:18:33.296: %SYS-5-CONFIG_I: Configured from console by infra on vty0 (192.0.2.1)
+Dec 23 16:19:34.778: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_BACKUP: Backing up current running config to flash:infra--Dec-23-16-19-34.484-1
+Dec 23 16:19:34.778: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_START_ABSTIMER: User: infra(Priv: 15, View: 0): Scheduled to rollback to config flash:infra--Dec-23-16-19-34.484-1 in 2 minutes
+Dec 23 16:19:36.183: %SYS-5-CONFIG_I: Configured from console by infra on vty0 (192.0.2.1)
+Dec 23 16:20:34.784: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_WARNING_ABSTIMER: System will rollback to config flash:infra--Dec-23-16-19-34.484-1 in one minute. Enter "configure confirm" if you wish to keep what you've configured
+Dec 23 16:21:34.786: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_ROLLBACK_START: Start rolling to: flash:infra--Dec-23-16-19-34.484-1
+Dec 23 16:21:34.786: Rollback:Acquired Configuration lock.
+sw-exampleCo-access#
+### [ok 0.07s] show logging | include ROLLBACK|Rollback|ARCHIVE|CONFIG
+show vlan brief
+
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    Gi0/1, Gi0/2, Gi0/3, Gi0/4, Gi0/5, Gi0/6, Gi0/7, Gi0/8, Gi0/9, Gi0/10, Gi0/11, Gi0/12
+1002 fddi-default                     act/unsup 
+1003 token-ring-default               act/unsup 
+1004 fddinet-default                  act/unsup 
+1005 trnet-default                    act/unsup 
+sw-exampleCo-access#
+### [ok 0.04s] show vlan brief

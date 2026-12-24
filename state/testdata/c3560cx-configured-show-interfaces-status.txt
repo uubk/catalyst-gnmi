@@ -1,0 +1,15 @@
+
+Port      Name               Status       Vlan       Duplex  Speed Type 
+Gi0/1     test port          notconnect   10           auto   auto 10/100/1000BaseTX
+Gi0/2     nac port           notconnect   30           auto   auto 10/100/1000BaseTX
+Gi0/3     trunk to ap        notconnect   1            auto   auto 10/100/1000BaseTX
+Gi0/4     disabled port      disabled     1            auto   auto 10/100/1000BaseTX
+Gi0/5     lag member         notconnect   1            auto   auto 10/100/1000BaseTX
+Gi0/6     lag member         notconnect   1            auto   auto 10/100/1000BaseTX
+Gi0/7     speed and duplex   notconnect   1            full    100 10/100/1000BaseTX
+Gi0/8                        notconnect   1            auto   auto 10/100/1000BaseTX
+Gi0/9                        notconnect   1            auto   auto 10/100/1000BaseTX
+Gi0/10                       connected    1          a-full a-1000 10/100/1000BaseTX
+Gi0/11                       notconnect   1            auto   auto Not Present
+Gi0/12                       notconnect   1            auto   auto Not Present
+Po1       lag to core        notconnect   unassigned   auto   auto 

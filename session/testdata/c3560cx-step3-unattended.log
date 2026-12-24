@@ -1,0 +1,303 @@
+
+##### session 2026-12-23T15:25:55
+sw-exampleCo-access#
+### login ok after 1.09s
+terminal length 0
+sw-exampleCo-access#
+### [ok 0.02s] terminal length 0
+terminal width 0
+sw-exampleCo-access#
+### [ok 0.02s] terminal width 0
+configure terminal revert timer 1
+Rollback Confirmed Change: Backing up current running config to flash:infra--Dec-23-16-30-32.209-5
+
+Enter configuration commands, one per line.  End with CNTL/Z.
+sw-exampleCo-access(config)#
+### [ok 0.34s] configure terminal revert timer 1
+aaa new-model
+sw-exampleCo-access(config)#
+### [ok 0.04s] aaa new-model
+interface GigabitEthernet0/3
+sw-exampleCo-access(config-if)#
+### [ok 0.04s] interface GigabitEthernet0/3
+description unattended
+sw-exampleCo-access(config-if)#
+### [ok 0.03s] description unattended
+end
+sw-exampleCo-access#
+### [ok 0.04s] end
+show clock
+16:30:32.713 UTC Wed Dec 23 2026
+sw-exampleCo-access#
+### [ok 0.04s] show clock
+
+##### session 2026-12-23T15:27:25
+sw-exampleCo-access>
+### login ok after 1.11s
+enable
+Password: 
+sw-exampleCo-access#
+### enable ok
+terminal length 0
+sw-exampleCo-access#
+### [ok 0.02s] terminal length 0
+terminal width 0
+sw-exampleCo-access#
+### [ok 0.02s] terminal width 0
+show clock
+16:32:02.160 UTC Wed Dec 23 2026
+sw-exampleCo-access#
+### [ok 0.02s] show clock
+show archive config rollback timer
+Time configured(or reconfigured): 16:30:32 UTC Wed Dec 23 2026
+Timer type: absolute timer
+Timer value: 1 min
+User: infra
+
+sw-exampleCo-access#
+### [ok 0.04s] show archive config rollback timer
+show running-config | include aaa|unattended|login
+aaa new-model
+aaa session-id common
+sw-exampleCo-access#
+### [ok 0.33s] show running-config | include aaa|unattended|login
+show logging | include 16:3
+Dec 23 16:30:32.513: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_BACKUP: Backing up current running config to flash:infra--Dec-23-16-30-32.209-5
+Dec 23 16:30:32.513: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_START_ABSTIMER: User: infra(Priv: 15, View: 0): Scheduled to rollback to config flash:infra--Dec-23-16-30-32.209-5 in 1 minutes
+Dec 23 16:30:32.517: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_WARNING_ABSTIMER: System will rollback to config flash:infra--Dec-23-16-30-32.209-5 in one minute. Enter "configure confirm" if you wish to keep what you've configured
+Dec 23 16:30:32.664: %SYS-5-CONFIG_I: Configured from console by infra on vty0 (192.0.2.1)
+Dec 23 16:31:32.513: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_ROLLBACK_START: Start rolling to: flash:infra--Dec-23-16-30-32.209-5
+Dec 23 16:31:32.513: Rollback:Acquired Configuration lock.
+sw-exampleCo-access#
+### [ok 0.04s] show logging | include 16:3
+
+##### session 2026-12-23T15:27:44
+sw-exampleCo-access>
+### login ok after 1.10s
+enable
+Password: 
+sw-exampleCo-access#
+### enable ok
+terminal length 0
+sw-exampleCo-access#
+### [ok 0.04s] terminal length 0
+show clock
+16:32:22.020 UTC Wed Dec 23 2026
+sw-exampleCo-access#
+### [ok 0.02s] show clock
+show archive config rollback timer
+Time configured(or reconfigured): 16:30:32 UTC Wed Dec 23 2026
+Timer type: absolute timer
+Timer value: 1 min
+User: infra
+
+sw-exampleCo-access#
+### [ok 0.04s] show archive config rollback timer
+show running-config | include aaa|unattended|login
+aaa new-model
+aaa session-id common
+sw-exampleCo-access#
+### [ok 0.32s] show running-config | include aaa|unattended|login
+show configuration lock
+Config Session Lock
+-------------------
+Owner PID                     : 19
+TTY number                    : 0
+TTY username                  : unknown
+User debug info               : Rollback
+Lock Active time (in Sec)     : 49
+sw-exampleCo-access#
+### [ok 0.04s] show configuration lock
+
+##### session 2026-12-23T15:28:35
+sw-exampleCo-access>
+### login ok after 1.10s
+enable
+Password: 
+sw-exampleCo-access#
+### enable ok
+terminal length 0
+sw-exampleCo-access#
+### [ok 0.05s] terminal length 0
+show clock
+16:33:12.809 UTC Wed Dec 23 2026
+sw-exampleCo-access#
+### [ok 0.04s] show clock
+show archive config rollback timer
+Time configured(or reconfigured): 16:30:32 UTC Wed Dec 23 2026
+Timer type: absolute timer
+Timer value: 1 min
+User: infra
+
+sw-exampleCo-access#
+### [ok 0.05s] show archive config rollback timer
+show running-config | include aaa|unattended|login
+aaa new-model
+aaa session-id common
+sw-exampleCo-access#
+### [ok 0.32s] show running-config | include aaa|unattended|login
+show configuration lock
+Config Session Lock
+-------------------
+Owner PID                     : 19
+TTY number                    : 0
+TTY username                  : unknown
+User debug info               : Rollback
+Lock Active time (in Sec)     : 100
+sw-exampleCo-access#
+### [ok 0.05s] show configuration lock
+show logging | include 16:3[1-9]
+Dec 23 16:31:32.513: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_ROLLBACK_START: Start rolling to: flash:infra--Dec-23-16-30-32.209-5
+Dec 23 16:31:32.513: Rollback:Acquired Configuration lock.
+sw-exampleCo-access#
+### [ok 0.07s] show logging | include 16:3[1-9]
+
+##### session 2026-12-23T15:28:54
+sw-exampleCo-access>
+### login ok after 1.09s
+enable
+Password: 
+sw-exampleCo-access#
+### enable ok
+terminal length 0
+sw-exampleCo-access#
+### [ok 0.02s] terminal length 0
+show clock
+16:33:31.268 UTC Wed Dec 23 2026
+sw-exampleCo-access#
+### [ok 0.04s] show clock
+configure terminal
+Configuration mode is locked by process '19' user 'unknown' from terminal '0'. Please try later.
+
+sw-exampleCo-access#
+### [ok 0.03s] configure terminal
+end
+Translating "end"...domain server (255.255.255.255)
+% Unknown command or computer name, or unable to find computer address
+sw-exampleCo-access#
+### [ok 9.02s] end
+show configuration lock
+Config Session Lock
+-------------------
+Owner PID                     : 19
+TTY number                    : 0
+TTY username                  : unknown
+User debug info               : Rollback
+Lock Active time (in Sec)     : 127
+sw-exampleCo-access#
+### [ok 0.02s] show configuration lock
+configure confirm
+sw-exampleCo-access#
+### [ok 0.02s] configure confirm
+show archive config rollback timer
+%No Rollback Confirmed Change pending
+
+sw-exampleCo-access#
+### [ok 0.04s] show archive config rollback timer
+show configuration lock
+Config Session Lock
+-------------------
+Owner PID                     : 19
+TTY number                    : 0
+TTY username                  : unknown
+User debug info               : Rollback
+Lock Active time (in Sec)     : 127
+sw-exampleCo-access#
+### [ok 0.03s] show configuration lock
+
+##### session 2026-12-23T15:29:09
+sw-exampleCo-access>
+### login ok after 1.09s
+enable
+Password: 
+sw-exampleCo-access#
+### enable ok
+terminal length 0
+sw-exampleCo-access#
+### [ok 0.04s] terminal length 0
+show configuration lock
+Config Session Lock
+-------------------
+Owner PID                     : 19
+TTY number                    : 0
+TTY username                  : unknown
+User debug info               : Rollback
+Lock Active time (in Sec)     : 134
+sw-exampleCo-access#
+### [ok 0.03s] show configuration lock
+configure terminal
+Configuration mode is locked by process '19' user 'unknown' from terminal '0'. Please try later.
+
+sw-exampleCo-access#
+### [ok 0.04s] configure terminal
+clear configuration ?
+  lock  Clear configuration session lock
+
+sw-exampleCo-access#clear configuration 
+### [ok 0.03s] clear configuration ?
+clear configuration lock
+Process <19> is holding the config session lock !
+Do you want to clear the lock?[confirm]
+### [ok 0.04s] clear configuration lock
+y
+sw-exampleCo-access#
+### [ok 0.03s] y
+show configuration lock
+Configuration mode is not locked
+sw-exampleCo-access#
+### [ok 0.04s] show configuration lock
+show processes | include ^ +19 
+  19 ME   3474D58          1474          78    18897  4228/12000 Policy Manager  
+sw-exampleCo-access#
+### [ok 0.07s] show processes | include ^ +19 
+
+##### session 2026-12-23T15:29:27
+sw-exampleCo-access>
+### login ok after 1.10s
+enable
+Password: 
+sw-exampleCo-access#
+### enable ok
+terminal length 0
+sw-exampleCo-access#
+### [ok 0.05s] terminal length 0
+terminal width 0
+sw-exampleCo-access#
+### [ok 0.02s] terminal width 0
+configure replace flash:infra--Dec-23-16-30-32.209-5 list force
+Cannot negate a default configuration.
+Changing configuration back to no aaa new-model is not supported. 
+Continue?[confirm]
+### [ok 0.60s] configure replace flash:infra--Dec-23-16-30-32.209-5 list force
+y
+!Pass 1
+!List of Rollback Commands:
+no aaa session-id common
+no aaa new-model
+line vty 0 4
+ login local
+line vty 5 15
+ login local
+end
+
+
+Total number of passes: 1
+Rollback Done
+
+sw-exampleCo-access#
+### [ok 0.55s] y
+show archive config differences flash:infra--Dec-23-16-30-32.209-5 system:running-config
+!Contextual Config Diffs:
+!No changes were found
+
+sw-exampleCo-access#
+### [ok 0.37s] show archive config differences flash:infra--Dec-23-16-30-32.209-5 system:running-config
+show configuration lock
+Configuration mode is not locked
+sw-exampleCo-access#
+### [ok 0.03s] show configuration lock
+show archive config rollback timer
+%No Rollback Confirmed Change pending
+
+sw-exampleCo-access#
+### [ok 0.07s] show archive config rollback timer

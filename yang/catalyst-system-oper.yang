@@ -1,0 +1,81 @@
+module catalyst-system-oper {
+  yang-version 1.1;
+  namespace "urn:uubk:catalyst-system-oper";
+  prefix system-oper;
+
+  organization "uubk";
+  description "The time sources of a Catalyst switch running IOS and who is logged in to it, as the switch reports them.";
+
+  revision 2026-12-23;
+
+  container system-oper {
+    config false;
+    list ntp {
+      key "address";
+      description "The NTP servers and peers the switch knows";
+      leaf address {
+        type string;
+      }
+      leaf status {
+        description "synced, selected, candidate, outlier or falseticker; absent for none of them";
+        type string;
+      }
+      leaf configured {
+        type boolean;
+      }
+      leaf reference-clock {
+        type string;
+      }
+      leaf stratum {
+        type uint32;
+      }
+      leaf poll {
+        description "Seconds between two polls";
+        type uint32;
+      }
+      leaf reach {
+        description "The last eight polls, a bit each, in octal";
+        type string;
+      }
+      leaf delay {
+        description "Milliseconds";
+        type decimal64 { fraction-digits 3; }
+      }
+      leaf offset {
+        description "Milliseconds";
+        type decimal64 { fraction-digits 3; }
+      }
+    }
+    list session {
+      key "line";
+      description "The sessions that are established, the one that reads this among them";
+      leaf line {
+        description "The kind and number of the line, like vty-0";
+        type string;
+      }
+      leaf type {
+        description "con or vty";
+        type string;
+      }
+      leaf id {
+        description "The number of the line among all lines";
+        type uint32;
+      }
+      leaf user {
+        type string;
+      }
+      leaf address {
+        description "The address of the client";
+        type string;
+      }
+      leaf idle {
+        description "How long the session has been idle, as printed";
+        type string;
+      }
+      leaf own {
+        description "The session that reads the state";
+        type boolean;
+      }
+    }
+  }
+}

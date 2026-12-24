@@ -1,0 +1,59 @@
+
+##### session 2026-12-23T15:37:23
+sw-exampleCo-access#
+### login ok after 1.08s
+terminal length 0
+sw-exampleCo-access#
+### [ok 0.02s] terminal length 0
+terminal width 0
+sw-exampleCo-access#
+### [ok 0.02s] terminal width 0
+configure terminal revert timer 2
+Rollback Confirmed Change: Backing up current running config to flash:infra--Dec-23-16-42-00.159-12
+
+Enter configuration commands, one per line.  End with CNTL/Z.
+sw-exampleCo-access(config)#
+### [ok 0.61s] configure terminal revert timer 2
+default interface GigabitEthernet0/1
+Interface GigabitEthernet0/1 set to default configuration
+sw-exampleCo-access(config)#
+### [ok 0.07s] default interface GigabitEthernet0/1
+no vlan 10
+sw-exampleCo-access(config)#
+### [ok 0.08s] no vlan 10
+end
+sw-exampleCo-access#
+### [ok 0.01s] end
+configure confirm
+sw-exampleCo-access#
+### [ok 0.03s] configure confirm
+write memory
+Building configuration...
+[OK]
+sw-exampleCo-access#
+### [ok 0.50s] write memory
+show archive config differences nvram:startup-config system:running-config | exclude ^  \+|^ \+|^ -|^crypto
+!Contextual Config Diffs:
+
+sw-exampleCo-access#
+### [ok 0.67s] show archive config differences nvram:startup-config system:running-config | exclude ^  \+|^ \+|^ -|^crypto
+show vlan brief
+
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    Gi0/1, Gi0/2, Gi0/3, Gi0/4, Gi0/5, Gi0/6, Gi0/7, Gi0/8, Gi0/9, Gi0/10, Gi0/11, Gi0/12
+1002 fddi-default                     act/unsup 
+1003 token-ring-default               act/unsup 
+1004 fddinet-default                  act/unsup 
+1005 trnet-default                    act/unsup 
+sw-exampleCo-access#
+### [ok 0.03s] show vlan brief
+show reload
+No reload is scheduled.
+sw-exampleCo-access#
+### [ok 0.04s] show reload
+show archive config rollback timer
+%No Rollback Confirmed Change pending
+
+sw-exampleCo-access#
+### [ok 0.04s] show archive config rollback timer

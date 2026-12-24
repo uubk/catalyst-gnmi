@@ -1,0 +1,8 @@
+SYSTEM TEMPERATURE is OK
+System Temperature Value: 42 Degree Celsius
+System Temperature State: GREEN
+Yellow Threshold : 89 Degree Celsius
+Red Threshold    : 96 Degree Celsius
+SW  PID                 Serial#     Status           Sys Pwr  PoE Pwr  Watts
+--  ------------------  ----------  ---------------  -------  -------  -----
+ 1  Built-in                                         Good

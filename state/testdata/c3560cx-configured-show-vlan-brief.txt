@@ -1,0 +1,15 @@
+
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    Gi0/3, Gi0/4, Gi0/5, Gi0/6, Gi0/7, Gi0/8, Gi0/9, Gi0/10, Gi0/11, Gi0/12
+10   users                            active    Gi0/1
+20   voice                            active    Gi0/2
+30   iot                              active    Gi0/2
+40   VLAN0040                         active    
+50   VLAN0050                         active    
+51   VLAN0051                         active    
+52   VLAN0052                         active    
+1002 fddi-default                     act/unsup 
+1003 token-ring-default               act/unsup 
+1004 fddinet-default                  act/unsup 
+1005 trnet-default                    act/unsup 

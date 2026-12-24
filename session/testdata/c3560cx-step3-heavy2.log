@@ -1,0 +1,1509 @@
+
+##### session 2026-12-23T15:29:50
+sw-exampleCo-access#
+### login ok after 1.10s
+terminal length 0
+sw-exampleCo-access#
+### [ok 0.02s] terminal length 0
+terminal width 0
+sw-exampleCo-access#
+### [ok 0.02s] terminal width 0
+configure terminal revert timer 5
+Rollback Confirmed Change: Backing up current running config to flash:infra--Dec-23-16-34-27.255-6
+
+Enter configuration commands, one per line.  End with CNTL/Z.
+sw-exampleCo-access(config)#
+### [ok 0.36s] configure terminal revert timer 5
+vlan 100
+sw-exampleCo-access(config-vlan)#
+### [ok 0.04s] vlan 100
+name net100
+sw-exampleCo-access(config-vlan)#
+### [ok 0.03s] name net100
+exit
+sw-exampleCo-access(config)#
+### [ok 0.05s] exit
+vlan 101
+sw-exampleCo-access(config-vlan)#
+### [ok 0.04s] vlan 101
+name net101
+sw-exampleCo-access(config-vlan)#
+### [ok 0.02s] name net101
+exit
+sw-exampleCo-access(config)#
+### [ok 0.05s] exit
+vlan 102
+sw-exampleCo-access(config-vlan)#
+### [ok 0.04s] vlan 102
+name net102
+sw-exampleCo-access(config-vlan)#
+### [ok 0.03s] name net102
+exit
+sw-exampleCo-access(config)#
+### [ok 0.61s] exit
+vlan 103
+sw-exampleCo-access(config-vlan)#
+### [ok 0.03s] vlan 103
+name net103
+sw-exampleCo-access(config-vlan)#
+### [ok 0.04s] name net103
+exit
+sw-exampleCo-access(config)#
+### [ok 0.05s] exit
+vlan 104
+sw-exampleCo-access(config-vlan)#
+### [ok 0.05s] vlan 104
+name net104
+sw-exampleCo-access(config-vlan)#
+### [ok 0.03s] name net104
+exit
+sw-exampleCo-access(config)#
+### [ok 0.06s] exit
+vlan 105
+sw-exampleCo-access(config-vlan)#
+### [ok 0.04s] vlan 105
+name net105
+sw-exampleCo-access(config-vlan)#
+### [ok 0.04s] name net105
+exit
+sw-exampleCo-access(config)#
+### [ok 0.05s] exit
+vlan 106
+sw-exampleCo-access(config-vlan)#
+### [ok 0.04s] vlan 106
+name net106
+sw-exampleCo-access(config-vlan)#
+### [ok 0.04s] name net106
+exit
+sw-exampleCo-access(config)#
+### [ok 0.06s] exit
+vlan 107
+sw-exampleCo-access(config-vlan)#
+### [ok 0.05s] vlan 107
+name net107
+sw-exampleCo-access(config-vlan)#
+### [ok 0.03s] name net107
+exit
+sw-exampleCo-access(config)#
+### [ok 0.06s] exit
+vlan 108
+sw-exampleCo-access(config-vlan)#
+### [ok 0.05s] vlan 108
+name net108
+sw-exampleCo-access(config-vlan)#
+### [ok 0.01s] name net108
+exit
+sw-exampleCo-access(config)#
+### [ok 0.06s] exit
+vlan 109
+sw-exampleCo-access(config-vlan)#
+### [ok 0.04s] vlan 109
+name net109
+sw-exampleCo-access(config-vlan)#
+### [ok 0.04s] name net109
+exit
+sw-exampleCo-access(config)#
+### [ok 0.06s] exit
+vlan 110
+sw-exampleCo-access(config-vlan)#
+### [ok 0.03s] vlan 110
+name net110
+sw-exampleCo-access(config-vlan)#
+### [ok 0.01s] name net110
+exit
+sw-exampleCo-access(config)#
+### [ok 0.06s] exit
+vlan 111
+sw-exampleCo-access(config-vlan)#
+### [ok 0.03s] vlan 111
+name net111
+sw-exampleCo-access(config-vlan)#
+### [ok 0.01s] name net111
+exit
+sw-exampleCo-access(config)#
+### [ok 0.06s] exit
+vlan 112
+sw-exampleCo-access(config-vlan)#
+### [ok 0.05s] vlan 112
+name net112
+sw-exampleCo-access(config-vlan)#
+### [ok 0.03s] name net112
+exit
+sw-exampleCo-access(config)#
+### [ok 0.06s] exit
+vlan 113
+sw-exampleCo-access(config-vlan)#
+### [ok 0.05s] vlan 113
+name net113
+sw-exampleCo-access(config-vlan)#
+### [ok 0.04s] name net113
+exit
+sw-exampleCo-access(config)#
+### [ok 0.06s] exit
+vlan 114
+sw-exampleCo-access(config-vlan)#
+### [ok 0.04s] vlan 114
+name net114
+sw-exampleCo-access(config-vlan)#
+### [ok 0.04s] name net114
+exit
+sw-exampleCo-access(config)#
+### [ok 0.07s] exit
+vlan 115
+sw-exampleCo-access(config-vlan)#
+### [ok 0.03s] vlan 115
+name net115
+sw-exampleCo-access(config-vlan)#
+### [ok 0.02s] name net115
+exit
+sw-exampleCo-access(config)#
+### [ok 0.06s] exit
+vlan 116
+sw-exampleCo-access(config-vlan)#
+### [ok 0.03s] vlan 116
+name net116
+sw-exampleCo-access(config-vlan)#
+### [ok 0.04s] name net116
+exit
+sw-exampleCo-access(config)#
+### [ok 0.07s] exit
+vlan 117
+sw-exampleCo-access(config-vlan)#
+### [ok 0.03s] vlan 117
+name net117
+sw-exampleCo-access(config-vlan)#
+### [ok 0.01s] name net117
+exit
+sw-exampleCo-access(config)#
+### [ok 0.06s] exit
+vlan 118
+sw-exampleCo-access(config-vlan)#
+### [ok 0.04s] vlan 118
+name net118
+sw-exampleCo-access(config-vlan)#
+### [ok 0.03s] name net118
+exit
+sw-exampleCo-access(config)#
+### [ok 0.07s] exit
+vlan 119
+sw-exampleCo-access(config-vlan)#
+### [ok 0.03s] vlan 119
+name net119
+sw-exampleCo-access(config-vlan)#
+### [ok 0.01s] name net119
+exit
+sw-exampleCo-access(config)#
+### [ok 0.06s] exit
+vlan 120
+sw-exampleCo-access(config-vlan)#
+### [ok 0.04s] vlan 120
+name net120
+sw-exampleCo-access(config-vlan)#
+### [ok 0.02s] name net120
+exit
+sw-exampleCo-access(config)#
+### [ok 0.06s] exit
+vlan 121
+sw-exampleCo-access(config-vlan)#
+### [ok 0.04s] vlan 121
+name net121
+sw-exampleCo-access(config-vlan)#
+### [ok 0.04s] name net121
+exit
+sw-exampleCo-access(config)#
+### [ok 0.06s] exit
+vlan 122
+sw-exampleCo-access(config-vlan)#
+### [ok 0.04s] vlan 122
+name net122
+sw-exampleCo-access(config-vlan)#
+### [ok 0.04s] name net122
+exit
+sw-exampleCo-access(config)#
+### [ok 0.06s] exit
+vlan 123
+sw-exampleCo-access(config-vlan)#
+### [ok 0.04s] vlan 123
+name net123
+sw-exampleCo-access(config-vlan)#
+### [ok 0.02s] name net123
+exit
+sw-exampleCo-access(config)#
+### [ok 0.06s] exit
+vlan 124
+sw-exampleCo-access(config-vlan)#
+### [ok 0.04s] vlan 124
+name net124
+sw-exampleCo-access(config-vlan)#
+### [ok 0.04s] name net124
+exit
+sw-exampleCo-access(config)#
+### [ok 0.07s] exit
+vlan 125
+sw-exampleCo-access(config-vlan)#
+### [ok 0.03s] vlan 125
+name net125
+sw-exampleCo-access(config-vlan)#
+### [ok 0.04s] name net125
+exit
+sw-exampleCo-access(config)#
+### [ok 0.07s] exit
+vlan 126
+sw-exampleCo-access(config-vlan)#
+### [ok 0.02s] vlan 126
+name net126
+sw-exampleCo-access(config-vlan)#
+### [ok 0.02s] name net126
+exit
+sw-exampleCo-access(config)#
+### [ok 0.07s] exit
+vlan 127
+sw-exampleCo-access(config-vlan)#
+### [ok 0.04s] vlan 127
+name net127
+sw-exampleCo-access(config-vlan)#
+### [ok 0.04s] name net127
+exit
+sw-exampleCo-access(config)#
+### [ok 0.07s] exit
+vlan 128
+sw-exampleCo-access(config-vlan)#
+### [ok 0.03s] vlan 128
+name net128
+sw-exampleCo-access(config-vlan)#
+### [ok 0.04s] name net128
+exit
+sw-exampleCo-access(config)#
+### [ok 0.07s] exit
+vlan 129
+sw-exampleCo-access(config-vlan)#
+### [ok 0.03s] vlan 129
+name net129
+sw-exampleCo-access(config-vlan)#
+### [ok 0.01s] name net129
+exit
+sw-exampleCo-access(config)#
+### [ok 0.07s] exit
+vlan 130
+sw-exampleCo-access(config-vlan)#
+### [ok 0.03s] vlan 130
+name net130
+sw-exampleCo-access(config-vlan)#
+### [ok 0.04s] name net130
+exit
+sw-exampleCo-access(config)#
+### [ok 0.07s] exit
+vlan 131
+sw-exampleCo-access(config-vlan)#
+### [ok 0.03s] vlan 131
+name net131
+sw-exampleCo-access(config-vlan)#
+### [ok 0.02s] name net131
+exit
+sw-exampleCo-access(config)#
+### [ok 0.06s] exit
+vlan 132
+sw-exampleCo-access(config-vlan)#
+### [ok 0.03s] vlan 132
+name net132
+sw-exampleCo-access(config-vlan)#
+### [ok 0.08s] name net132
+exit
+sw-exampleCo-access(config)#
+### [ok 0.64s] exit
+vlan 133
+sw-exampleCo-access(config-vlan)#
+### [ok 0.05s] vlan 133
+name net133
+sw-exampleCo-access(config-vlan)#
+### [ok 0.04s] name net133
+exit
+sw-exampleCo-access(config)#
+### [ok 0.07s] exit
+vlan 134
+sw-exampleCo-access(config-vlan)#
+### [ok 0.03s] vlan 134
+name net134
+sw-exampleCo-access(config-vlan)#
+### [ok 0.01s] name net134
+exit
+sw-exampleCo-access(config)#
+### [ok 0.07s] exit
+vlan 135
+sw-exampleCo-access(config-vlan)#
+### [ok 0.03s] vlan 135
+name net135
+sw-exampleCo-access(config-vlan)#
+### [ok 0.04s] name net135
+exit
+sw-exampleCo-access(config)#
+### [ok 0.07s] exit
+vlan 136
+sw-exampleCo-access(config-vlan)#
+### [ok 0.03s] vlan 136
+name net136
+sw-exampleCo-access(config-vlan)#
+### [ok 0.01s] name net136
+exit
+sw-exampleCo-access(config)#
+### [ok 0.07s] exit
+vlan 137
+sw-exampleCo-access(config-vlan)#
+### [ok 0.03s] vlan 137
+name net137
+sw-exampleCo-access(config-vlan)#
+### [ok 0.04s] name net137
+exit
+sw-exampleCo-access(config)#
+### [ok 0.08s] exit
+vlan 138
+sw-exampleCo-access(config-vlan)#
+### [ok 0.03s] vlan 138
+name net138
+sw-exampleCo-access(config-vlan)#
+### [ok 0.03s] name net138
+exit
+sw-exampleCo-access(config)#
+### [ok 0.07s] exit
+vlan 139
+sw-exampleCo-access(config-vlan)#
+### [ok 0.03s] vlan 139
+name net139
+sw-exampleCo-access(config-vlan)#
+### [ok 0.01s] name net139
+exit
+sw-exampleCo-access(config)#
+### [ok 0.07s] exit
+vlan 140
+sw-exampleCo-access(config-vlan)#
+### [ok 0.03s] vlan 140
+name net140
+sw-exampleCo-access(config-vlan)#
+### [ok 0.04s] name net140
+exit
+sw-exampleCo-access(config)#
+### [ok 0.09s] exit
+vlan 141
+sw-exampleCo-access(config-vlan)#
+### [ok 0.03s] vlan 141
+name net141
+sw-exampleCo-access(config-vlan)#
+### [ok 0.01s] name net141
+exit
+sw-exampleCo-access(config)#
+### [ok 0.09s] exit
+vlan 142
+sw-exampleCo-access(config-vlan)#
+### [ok 0.02s] vlan 142
+name net142
+sw-exampleCo-access(config-vlan)#
+### [ok 0.04s] name net142
+exit
+sw-exampleCo-access(config)#
+### [ok 0.08s] exit
+vlan 143
+sw-exampleCo-access(config-vlan)#
+### [ok 0.05s] vlan 143
+name net143
+sw-exampleCo-access(config-vlan)#
+### [ok 0.04s] name net143
+exit
+sw-exampleCo-access(config)#
+### [ok 0.09s] exit
+vlan 144
+sw-exampleCo-access(config-vlan)#
+### [ok 0.05s] vlan 144
+name net144
+sw-exampleCo-access(config-vlan)#
+### [ok 0.04s] name net144
+exit
+sw-exampleCo-access(config)#
+### [ok 0.07s] exit
+vlan 145
+sw-exampleCo-access(config-vlan)#
+### [ok 0.03s] vlan 145
+name net145
+sw-exampleCo-access(config-vlan)#
+### [ok 0.04s] name net145
+exit
+sw-exampleCo-access(config)#
+### [ok 0.08s] exit
+vlan 146
+sw-exampleCo-access(config-vlan)#
+### [ok 0.05s] vlan 146
+name net146
+sw-exampleCo-access(config-vlan)#
+### [ok 0.02s] name net146
+exit
+sw-exampleCo-access(config)#
+### [ok 0.08s] exit
+vlan 147
+sw-exampleCo-access(config-vlan)#
+### [ok 0.05s] vlan 147
+name net147
+sw-exampleCo-access(config-vlan)#
+### [ok 0.04s] name net147
+exit
+sw-exampleCo-access(config)#
+### [ok 0.08s] exit
+vlan 148
+sw-exampleCo-access(config-vlan)#
+### [ok 0.05s] vlan 148
+name net148
+sw-exampleCo-access(config-vlan)#
+### [ok 0.03s] name net148
+exit
+sw-exampleCo-access(config)#
+### [ok 0.08s] exit
+vlan 149
+sw-exampleCo-access(config-vlan)#
+### [ok 0.05s] vlan 149
+name net149
+sw-exampleCo-access(config-vlan)#
+### [ok 0.03s] name net149
+exit
+sw-exampleCo-access(config)#
+### [ok 0.09s] exit
+interface GigabitEthernet0/1
+sw-exampleCo-access(config-if)#
+### [ok 0.05s] interface GigabitEthernet0/1
+description port 1 uplink to something
+sw-exampleCo-access(config-if)#
+### [ok 0.05s] description port 1 uplink to something
+switchport mode access
+sw-exampleCo-access(config-if)#
+### [ok 0.03s] switchport mode access
+switchport access vlan 101
+sw-exampleCo-access(config-if)#
+### [ok 0.04s] switchport access vlan 101
+switchport voice vlan 149
+sw-exampleCo-access(config-if)#
+### [ok 0.05s] switchport voice vlan 149
+spanning-tree portfast
+sw-exampleCo-access(config-if)#
+### [ok 0.04s] spanning-tree portfast
+spanning-tree bpduguard enable
+sw-exampleCo-access(config-if)#
+### [ok 0.05s] spanning-tree bpduguard enable
+power inline never
+sw-exampleCo-access(config-if)#
+### [ok 0.05s] power inline never
+shutdown
+sw-exampleCo-access(config-if)#
+### [ok 0.04s] shutdown
+exit
+sw-exampleCo-access(config)#
+### [ok 0.01s] exit
+interface GigabitEthernet0/2
+sw-exampleCo-access(config-if)#
+### [ok 0.04s] interface GigabitEthernet0/2
+description port 2 uplink to something
+sw-exampleCo-access(config-if)#
+### [ok 0.05s] description port 2 uplink to something
+switchport mode trunk
+sw-exampleCo-access(config-if)#
+### [ok 0.03s] switchport mode trunk
+switchport trunk native vlan 100
+sw-exampleCo-access(config-if)#
+### [ok 0.05s] switchport trunk native vlan 100
+switchport trunk allowed vlan 100-120,130
+sw-exampleCo-access(config-if)#
+### [ok 0.05s] switchport trunk allowed vlan 100-120,130
+power inline never
+sw-exampleCo-access(config-if)#
+### [ok 0.04s] power inline never
+shutdown
+sw-exampleCo-access(config-if)#
+### [ok 0.04s] shutdown
+exit
+sw-exampleCo-access(config)#
+### [ok 0.02s] exit
+interface GigabitEthernet0/3
+sw-exampleCo-access(config-if)#
+### [ok 0.03s] interface GigabitEthernet0/3
+description port 3 uplink to something
+sw-exampleCo-access(config-if)#
+### [ok 0.04s] description port 3 uplink to something
+switchport mode access
+sw-exampleCo-access(config-if)#
+### [ok 0.03s] switchport mode access
+switchport access vlan 103
+sw-exampleCo-access(config-if)#
+### [ok 0.05s] switchport access vlan 103
+switchport voice vlan 149
+sw-exampleCo-access(config-if)#
+### [ok 0.04s] switchport voice vlan 149
+spanning-tree portfast
+sw-exampleCo-access(config-if)#
+### [ok 0.04s] spanning-tree portfast
+spanning-tree bpduguard enable
+sw-exampleCo-access(config-if)#
+### [ok 0.05s] spanning-tree bpduguard enable
+power inline never
+sw-exampleCo-access(config-if)#
+### [ok 0.03s] power inline never
+shutdown
+sw-exampleCo-access(config-if)#
+### [ok 0.03s] shutdown
+exit
+sw-exampleCo-access(config)#
+### [ok 0.01s] exit
+interface GigabitEthernet0/4
+sw-exampleCo-access(config-if)#
+### [ok 0.04s] interface GigabitEthernet0/4
+description port 4 uplink to something
+sw-exampleCo-access(config-if)#
+### [ok 0.05s] description port 4 uplink to something
+switchport mode trunk
+sw-exampleCo-access(config-if)#
+### [ok 0.03s] switchport mode trunk
+switchport trunk native vlan 100
+sw-exampleCo-access(config-if)#
+### [ok 0.05s] switchport trunk native vlan 100
+switchport trunk allowed vlan 100-120,130
+sw-exampleCo-access(config-if)#
+### [ok 0.06s] switchport trunk allowed vlan 100-120,130
+power inline never
+sw-exampleCo-access(config-if)#
+### [ok 0.04s] power inline never
+shutdown
+sw-exampleCo-access(config-if)#
+### [ok 0.04s] shutdown
+exit
+sw-exampleCo-access(config)#
+### [ok 0.01s] exit
+interface GigabitEthernet0/5
+sw-exampleCo-access(config-if)#
+### [ok 0.04s] interface GigabitEthernet0/5
+description port 5 uplink to something
+sw-exampleCo-access(config-if)#
+### [ok 0.05s] description port 5 uplink to something
+switchport mode access
+sw-exampleCo-access(config-if)#
+### [ok 0.03s] switchport mode access
+switchport access vlan 105
+sw-exampleCo-access(config-if)#
+### [ok 0.04s] switchport access vlan 105
+switchport voice vlan 149
+sw-exampleCo-access(config-if)#
+### [ok 0.05s] switchport voice vlan 149
+spanning-tree portfast
+sw-exampleCo-access(config-if)#
+### [ok 0.05s] spanning-tree portfast
+spanning-tree bpduguard enable
+sw-exampleCo-access(config-if)#
+### [ok 0.06s] spanning-tree bpduguard enable
+power inline never
+sw-exampleCo-access(config-if)#
+### [ok 0.03s] power inline never
+shutdown
+sw-exampleCo-access(config-if)#
+### [ok 0.01s] shutdown
+exit
+sw-exampleCo-access(config)#
+### [ok 0.02s] exit
+interface GigabitEthernet0/6
+sw-exampleCo-access(config-if)#
+### [ok 0.04s] interface GigabitEthernet0/6
+description port 6 uplink to something
+sw-exampleCo-access(config-if)#
+### [ok 0.05s] description port 6 uplink to something
+switchport mode trunk
+sw-exampleCo-access(config-if)#
+### [ok 0.03s] switchport mode trunk
+switchport trunk native vlan 100
+sw-exampleCo-access(config-if)#
+### [ok 0.05s] switchport trunk native vlan 100
+switchport trunk allowed vlan 100-120,130
+sw-exampleCo-access(config-if)#
+### [ok 0.06s] switchport trunk allowed vlan 100-120,130
+power inline never
+sw-exampleCo-access(config-if)#
+### [ok 0.05s] power inline never
+shutdown
+sw-exampleCo-access(config-if)#
+### [ok 0.01s] shutdown
+exit
+sw-exampleCo-access(config)#
+### [ok 0.02s] exit
+interface GigabitEthernet0/7
+sw-exampleCo-access(config-if)#
+### [ok 0.04s] interface GigabitEthernet0/7
+description port 7 uplink to something
+sw-exampleCo-access(config-if)#
+### [ok 0.05s] description port 7 uplink to something
+switchport mode access
+sw-exampleCo-access(config-if)#
+### [ok 0.03s] switchport mode access
+switchport access vlan 107
+sw-exampleCo-access(config-if)#
+### [ok 0.04s] switchport access vlan 107
+switchport voice vlan 149
+sw-exampleCo-access(config-if)#
+### [ok 0.04s] switchport voice vlan 149
+spanning-tree portfast
+sw-exampleCo-access(config-if)#
+### [ok 0.04s] spanning-tree portfast
+spanning-tree bpduguard enable
+sw-exampleCo-access(config-if)#
+### [ok 0.05s] spanning-tree bpduguard enable
+power inline never
+sw-exampleCo-access(config-if)#
+### [ok 0.03s] power inline never
+shutdown
+sw-exampleCo-access(config-if)#
+### [ok 0.01s] shutdown
+exit
+sw-exampleCo-access(config)#
+### [ok 0.02s] exit
+interface GigabitEthernet0/8
+sw-exampleCo-access(config-if)#
+### [ok 0.04s] interface GigabitEthernet0/8
+description port 8 uplink to something
+sw-exampleCo-access(config-if)#
+### [ok 0.05s] description port 8 uplink to something
+switchport mode trunk
+sw-exampleCo-access(config-if)#
+### [ok 0.03s] switchport mode trunk
+switchport trunk native vlan 100
+sw-exampleCo-access(config-if)#
+### [ok 0.05s] switchport trunk native vlan 100
+switchport trunk allowed vlan 100-120,130
+sw-exampleCo-access(config-if)#
+### [ok 0.05s] switchport trunk allowed vlan 100-120,130
+power inline never
+sw-exampleCo-access(config-if)#
+### [ok 0.02s] power inline never
+shutdown
+sw-exampleCo-access(config-if)#
+### [ok 0.01s] shutdown
+exit
+sw-exampleCo-access(config)#
+### [ok 0.02s] exit
+interface GigabitEthernet0/9
+sw-exampleCo-access(config-if)#
+### [ok 0.04s] interface GigabitEthernet0/9
+description port 9 uplink to something
+sw-exampleCo-access(config-if)#
+### [ok 0.05s] description port 9 uplink to something
+switchport mode access
+sw-exampleCo-access(config-if)#
+### [ok 0.03s] switchport mode access
+switchport access vlan 109
+sw-exampleCo-access(config-if)#
+### [ok 0.05s] switchport access vlan 109
+switchport voice vlan 149
+sw-exampleCo-access(config-if)#
+### [ok 0.04s] switchport voice vlan 149
+spanning-tree portfast
+sw-exampleCo-access(config-if)#
+### [ok 0.04s] spanning-tree portfast
+spanning-tree bpduguard enable
+sw-exampleCo-access(config-if)#
+### [ok 0.05s] spanning-tree bpduguard enable
+shutdown
+sw-exampleCo-access(config-if)#
+### [ok 0.02s] shutdown
+exit
+sw-exampleCo-access(config)#
+### [ok 0.02s] exit
+interface Vlan100
+sw-exampleCo-access(config-if)#
+### [ok 0.04s] interface Vlan100
+ip address 10.100.0.1 255.255.255.0
+sw-exampleCo-access(config-if)#
+### [ok 0.06s] ip address 10.100.0.1 255.255.255.0
+exit
+sw-exampleCo-access(config)#
+### [ok 0.01s] exit
+interface Vlan101
+sw-exampleCo-access(config-if)#
+### [ok 0.04s] interface Vlan101
+ip address 10.101.0.1 255.255.255.0
+sw-exampleCo-access(config-if)#
+### [ok 0.05s] ip address 10.101.0.1 255.255.255.0
+exit
+sw-exampleCo-access(config)#
+### [ok 0.02s] exit
+interface Vlan102
+sw-exampleCo-access(config-if)#
+### [ok 0.04s] interface Vlan102
+ip address 10.102.0.1 255.255.255.0
+sw-exampleCo-access(config-if)#
+### [ok 0.05s] ip address 10.102.0.1 255.255.255.0
+exit
+sw-exampleCo-access(config)#
+### [ok 0.01s] exit
+interface Vlan103
+sw-exampleCo-access(config-if)#
+### [ok 0.04s] interface Vlan103
+ip address 10.103.0.1 255.255.255.0
+sw-exampleCo-access(config-if)#
+### [ok 0.06s] ip address 10.103.0.1 255.255.255.0
+exit
+sw-exampleCo-access(config)#
+### [ok 0.01s] exit
+interface Vlan104
+sw-exampleCo-access(config-if)#
+### [ok 0.03s] interface Vlan104
+ip address 10.104.0.1 255.255.255.0
+sw-exampleCo-access(config-if)#
+### [ok 0.05s] ip address 10.104.0.1 255.255.255.0
+exit
+sw-exampleCo-access(config)#
+### [ok 0.02s] exit
+interface Vlan105
+sw-exampleCo-access(config-if)#
+### [ok 0.03s] interface Vlan105
+ip address 10.105.0.1 255.255.255.0
+sw-exampleCo-access(config-if)#
+### [ok 0.06s] ip address 10.105.0.1 255.255.255.0
+exit
+sw-exampleCo-access(config)#
+### [ok 0.01s] exit
+interface Vlan106
+sw-exampleCo-access(config-if)#
+### [ok 0.04s] interface Vlan106
+ip address 10.106.0.1 255.255.255.0
+sw-exampleCo-access(config-if)#
+### [ok 0.04s] ip address 10.106.0.1 255.255.255.0
+exit
+sw-exampleCo-access(config)#
+### [ok 0.01s] exit
+interface Vlan107
+sw-exampleCo-access(config-if)#
+### [ok 0.04s] interface Vlan107
+ip address 10.107.0.1 255.255.255.0
+sw-exampleCo-access(config-if)#
+### [ok 0.06s] ip address 10.107.0.1 255.255.255.0
+exit
+sw-exampleCo-access(config)#
+### [ok 0.02s] exit
+interface Vlan108
+sw-exampleCo-access(config-if)#
+### [ok 0.04s] interface Vlan108
+ip address 10.108.0.1 255.255.255.0
+sw-exampleCo-access(config-if)#
+### [ok 0.06s] ip address 10.108.0.1 255.255.255.0
+exit
+sw-exampleCo-access(config)#
+### [ok 0.02s] exit
+interface Vlan109
+sw-exampleCo-access(config-if)#
+### [ok 0.03s] interface Vlan109
+ip address 10.109.0.1 255.255.255.0
+sw-exampleCo-access(config-if)#
+### [ok 0.06s] ip address 10.109.0.1 255.255.255.0
+exit
+sw-exampleCo-access(config)#
+### [ok 0.01s] exit
+ip default-gateway 192.0.2.1
+sw-exampleCo-access(config)#
+### [ok 0.05s] ip default-gateway 192.0.2.1
+lldp run
+sw-exampleCo-access(config)#
+### [ok 0.02s] lldp run
+ntp server 192.0.2.1
+sw-exampleCo-access(config)#
+### [ok 0.03s] ntp server 192.0.2.1
+logging host 192.0.2.1
+sw-exampleCo-access(config)#
+### [ok 0.04s] logging host 192.0.2.1
+end
+sw-exampleCo-access#
+### [ok 0.03s] end
+show running-config
+Building configuration...
+
+Current configuration : 6682 bytes
+!
+! Last configuration change at 16:34:39 UTC Wed Dec 23 2026 by infra
+! NVRAM config last updated at 16:18:12 UTC Wed Dec 23 2026 by infra
+!
+version 15.2
+no service pad
+service timestamps debug datetime msec
+service timestamps log datetime msec
+no service password-encryption
+!
+hostname sw-exampleCo-access
+!
+boot-start-marker
+boot-end-marker
+!
+!
+enable secret 9 $9$AAAAAAAAAAAAAA$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+!
+username infra privilege 15 secret 9 $9$AAAAAAAAAAAAAA$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+no aaa new-model
+system mtu routing 1500
+!
+!
+!
+!
+!
+!
+!
+ip domain-name lab.test
+vtp mode transparent
+!
+!
+!
+!
+!
+!
+!
+crypto pki trustpoint TP-self-signed-123456789
+ enrollment selfsigned
+ subject-name cn=IOS-Self-Signed-Certificate-123456789
+ revocation-check none
+ rsakeypair TP-self-signed-123456789
+!
+!
+crypto pki certificate chain TP-self-signed-123456789
+ certificate self-signed 01
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00
+  	quit
+archive
+ path flash:infra-
+!
+spanning-tree mode rapid-pvst
+spanning-tree extend system-id
+!
+!
+!
+!
+vlan internal allocation policy ascending
+!
+vlan 10
+ name users
+!
+vlan 100
+ name net100
+!
+vlan 101
+ name net101
+!
+vlan 102
+ name net102
+!
+vlan 103
+ name net103
+!
+vlan 104
+ name net104
+!
+vlan 105
+ name net105
+!
+vlan 106
+ name net106
+!
+vlan 107
+ name net107
+!
+vlan 108
+ name net108
+!
+vlan 109
+ name net109
+!
+vlan 110
+ name net110
+!
+vlan 111
+ name net111
+!
+vlan 112
+ name net112
+!
+vlan 113
+ name net113
+!
+vlan 114
+ name net114
+!
+vlan 115
+ name net115
+!
+vlan 116
+ name net116
+!
+vlan 117
+ name net117
+!
+vlan 118
+ name net118
+!
+vlan 119
+ name net119
+!
+vlan 120
+ name net120
+!
+vlan 121
+ name net121
+!
+vlan 122
+ name net122
+!
+vlan 123
+ name net123
+!
+vlan 124
+ name net124
+!
+vlan 125
+ name net125
+!
+vlan 126
+ name net126
+!
+vlan 127
+ name net127
+!
+vlan 128
+ name net128
+!
+vlan 129
+ name net129
+!
+vlan 130
+ name net130
+!
+vlan 131
+ name net131
+!
+vlan 132
+ name net132
+!
+vlan 133
+ name net133
+!
+vlan 134
+ name net134
+!
+vlan 135
+ name net135
+!
+vlan 136
+ name net136
+!
+vlan 137
+ name net137
+!
+vlan 138
+ name net138
+!
+vlan 139
+ name net139
+!
+vlan 140
+ name net140
+!
+vlan 141
+ name net141
+!
+vlan 142
+ name net142
+!
+vlan 143
+ name net143
+!
+vlan 144
+ name net144
+!
+vlan 145
+ name net145
+!
+vlan 146
+ name net146
+!
+vlan 147
+ name net147
+!
+vlan 148
+ name net148
+!
+vlan 149
+ name net149
+!
+lldp run
+!
+! 
+!
+!
+!
+!
+!
+!
+!
+!
+!
+interface GigabitEthernet0/1
+ description port 1 uplink to something
+ switchport access vlan 101
+ switchport mode access
+ switchport voice vlan 149
+ shutdown
+ power inline never
+ spanning-tree portfast edge
+ spanning-tree bpduguard enable
+!
+interface GigabitEthernet0/2
+ description port 2 uplink to something
+ switchport trunk allowed vlan 100-120,130
+ switchport trunk native vlan 100
+ switchport mode trunk
+ shutdown
+ power inline never
+!
+interface GigabitEthernet0/3
+ description port 3 uplink to something
+ switchport access vlan 103
+ switchport mode access
+ switchport voice vlan 149
+ shutdown
+ power inline never
+ spanning-tree portfast edge
+ spanning-tree bpduguard enable
+!
+interface GigabitEthernet0/4
+ description port 4 uplink to something
+ switchport trunk allowed vlan 100-120,130
+ switchport trunk native vlan 100
+ switchport mode trunk
+ shutdown
+ power inline never
+!
+interface GigabitEthernet0/5
+ description port 5 uplink to something
+ switchport access vlan 105
+ switchport mode access
+ switchport voice vlan 149
+ shutdown
+ power inline never
+ spanning-tree portfast edge
+ spanning-tree bpduguard enable
+!
+interface GigabitEthernet0/6
+ description port 6 uplink to something
+ switchport trunk allowed vlan 100-120,130
+ switchport trunk native vlan 100
+ switchport mode trunk
+ shutdown
+ power inline never
+!
+interface GigabitEthernet0/7
+ description port 7 uplink to something
+ switchport access vlan 107
+ switchport mode access
+ switchport voice vlan 149
+ shutdown
+ power inline never
+ spanning-tree portfast edge
+ spanning-tree bpduguard enable
+!
+interface GigabitEthernet0/8
+ description port 8 uplink to something
+ switchport trunk allowed vlan 100-120,130
+ switchport trunk native vlan 100
+ switchport mode trunk
+ shutdown
+ power inline never
+!
+interface GigabitEthernet0/9
+ description port 9 uplink to something
+ switchport access vlan 109
+ switchport mode access
+ switchport voice vlan 149
+ shutdown
+ spanning-tree portfast edge
+ spanning-tree bpduguard enable
+!
+interface GigabitEthernet0/10
+ switchport mode access
+!
+interface GigabitEthernet0/11
+!
+interface GigabitEthernet0/12
+!
+interface Vlan1
+ ip address 192.0.2.2 255.255.255.0
+!
+interface Vlan100
+ ip address 10.100.0.1 255.255.255.0
+!
+interface Vlan101
+ ip address 10.101.0.1 255.255.255.0
+!
+interface Vlan102
+ ip address 10.102.0.1 255.255.255.0
+!
+interface Vlan103
+ ip address 10.103.0.1 255.255.255.0
+!
+interface Vlan104
+ ip address 10.104.0.1 255.255.255.0
+!
+interface Vlan105
+ ip address 10.105.0.1 255.255.255.0
+!
+interface Vlan106
+ ip address 10.106.0.1 255.255.255.0
+!
+interface Vlan107
+ ip address 10.107.0.1 255.255.255.0
+!
+interface Vlan108
+ ip address 10.108.0.1 255.255.255.0
+!
+interface Vlan109
+ ip address 10.109.0.1 255.255.255.0
+!
+ip default-gateway 192.0.2.1
+ip forward-protocol nd
+!
+!
+ip http server
+ip http secure-server
+ip ssh rsa keypair-name sw-exampleCo-access.lab.test
+ip ssh version 2
+!
+!
+logging host 192.0.2.1
+!
+!
+!
+!
+line con 0
+line vty 0 4
+ login local
+ transport input ssh
+line vty 5 15
+ login local
+ transport input ssh
+!
+ntp server 192.0.2.1
+!
+end
+
+sw-exampleCo-access#
+### [ok 0.49s] show running-config
+write memory
+Building configuration...
+[OK]
+sw-exampleCo-access#
+### [ok 0.71s] write memory
+show archive config rollback timer
+Time configured(or reconfigured): 16:34:27 UTC Wed Dec 23 2026
+Timer type: absolute timer
+Timer value: 5 min
+User: infra
+
+sw-exampleCo-access#
+### [ok 0.04s] show archive config rollback timer
+configure revert now
+Rollback Confirmed Change: rolling to:flash:infra--Dec-23-16-34-27.255-6
+
+!Pass 1
+!List of Rollback Commands:
+no ntp server 192.0.2.1
+no logging host 192.0.2.1
+no ip default-gateway 192.0.2.1
+interface Vlan109
+ no ip address 10.109.0.1 255.255.255.0
+no interface Vlan109
+interface Vlan108
+ no ip address 10.108.0.1 255.255.255.0
+no interface Vlan108
+interface Vlan107
+ no ip address 10.107.0.1 255.255.255.0
+no interface Vlan107
+interface Vlan106
+ no ip address 10.106.0.1 255.255.255.0
+no interface Vlan106
+interface Vlan105
+ no ip address 10.105.0.1 255.255.255.0
+no interface Vlan105
+interface Vlan104
+ no ip address 10.104.0.1 255.255.255.0
+no interface Vlan104
+interface Vlan103
+ no ip address 10.103.0.1 255.255.255.0
+no interface Vlan103
+interface Vlan102
+ no ip address 10.102.0.1 255.255.255.0
+no interface Vlan102
+interface Vlan101
+ no ip address 10.101.0.1 255.255.255.0
+no interface Vlan101
+interface Vlan100
+ no ip address 10.100.0.1 255.255.255.0
+no interface Vlan100
+interface GigabitEthernet0/9
+ no spanning-tree bpduguard enable
+ no spanning-tree portfast edge
+ no shutdown
+ no switchport voice vlan 149
+ no switchport mode access
+ no switchport access vlan 109
+ no description port 9 uplink to something
+interface GigabitEthernet0/8
+ no power inline never
+ no shutdown
+ no switchport mode trunk
+ no switchport trunk native vlan 100
+ no switchport trunk allowed vlan 100-120,130
+ no description port 8 uplink to something
+interface GigabitEthernet0/7
+ no spanning-tree bpduguard enable
+ no spanning-tree portfast edge
+ no power inline never
+ no shutdown
+ no switchport voice vlan 149
+ no switchport mode access
+ no switchport access vlan 107
+ no description port 7 uplink to something
+interface GigabitEthernet0/6
+ no power inline never
+ no shutdown
+ no switchport mode trunk
+ no switchport trunk native vlan 100
+ no switchport trunk allowed vlan 100-120,130
+ no description port 6 uplink to something
+interface GigabitEthernet0/5
+ no spanning-tree bpduguard enable
+ no spanning-tree portfast edge
+ no power inline never
+ no shutdown
+ no switchport voice vlan 149
+ no switchport mode access
+ no switchport access vlan 105
+ no description port 5 uplink to something
+interface GigabitEthernet0/4
+ no power inline never
+ no shutdown
+ no switchport mode trunk
+ no switchport trunk native vlan 100
+ no switchport trunk allowed vlan 100-120,130
+ no description port 4 uplink to something
+interface GigabitEthernet0/3
+ no spanning-tree bpduguard enable
+ no spanning-tree portfast edge
+ no power inline never
+ no shutdown
+ no switchport voice vlan 149
+ no switchport mode access
+ no switchport access vlan 103
+ no description port 3 uplink to something
+interface GigabitEthernet0/2
+ no power inline never
+ no shutdown
+ no switchport mode trunk
+ no switchport trunk native vlan 100
+ no switchport trunk allowed vlan 100-120,130
+ no description port 2 uplink to something
+interface GigabitEthernet0/1
+ no spanning-tree bpduguard enable
+ no spanning-tree portfast edge
+ no power inline never
+ no shutdown
+ no switchport voice vlan 149
+ no switchport access vlan 101
+ no description port 1 uplink to something
+no lldp run
+vlan 149
+ no name net149
+no vlan 149
+vlan 148
+ no name net148
+no vlan 148
+vlan 147
+ no name net147
+no vlan 147
+vlan 146
+ no name net146
+no vlan 146
+vlan 145
+ no name net145
+no vlan 145
+vlan 144
+ no name net144
+no vlan 144
+vlan 143
+ no name net143
+no vlan 143
+vlan 142
+ no name net142
+no vlan 142
+vlan 141
+ no name net141
+no vlan 141
+vlan 140
+ no name net140
+no vlan 140
+vlan 139
+ no name net139
+no vlan 139
+vlan 138
+ no name net138
+no vlan 138
+vlan 137
+ no name net137
+no vlan 137
+vlan 136
+ no name net136
+no vlan 136
+vlan 135
+ no name net135
+no vlan 135
+vlan 134
+ no name net134
+no vlan 134
+vlan 133
+ no name net133
+no vlan 133
+vlan 132
+ no name net132
+no vlan 132
+vlan 131
+ no name net131
+no vlan 131
+vlan 130
+ no name net130
+no vlan 130
+vlan 129
+ no name net129
+no vlan 129
+vlan 128
+ no name net128
+no vlan 128
+vlan 127
+ no name net127
+no vlan 127
+vlan 126
+ no name net126
+no vlan 126
+vlan 125
+ no name net125
+no vlan 125
+vlan 124
+ no name net124
+no vlan 124
+vlan 123
+ no name net123
+no vlan 123
+vlan 122
+ no name net122
+no vlan 122
+vlan 121
+ no name net121
+no vlan 121
+vlan 120
+ no name net120
+no vlan 120
+vlan 119
+ no name net119
+no vlan 119
+vlan 118
+ no name net118
+no vlan 118
+vlan 117
+ no name net117
+no vlan 117
+vlan 116
+ no name net116
+no vlan 116
+vlan 115
+ no name net115
+no vlan 115
+vlan 114
+ no name net114
+no vlan 114
+vlan 113
+ no name net113
+no vlan 113
+vlan 112
+ no name net112
+no vlan 112
+vlan 111
+ no name net111
+no vlan 111
+vlan 110
+ no name net110
+no vlan 110
+vlan 109
+ no name net109
+no vlan 109
+vlan 108
+ no name net108
+no vlan 108
+vlan 107
+ no name net107
+no vlan 107
+vlan 106
+ no name net106
+no vlan 106
+vlan 105
+ no name net105
+no vlan 105
+vlan 104
+ no name net104
+no vlan 104
+vlan 103
+ no name net103
+no vlan 103
+vlan 102
+ no name net102
+no vlan 102
+vlan 101
+ no name net101
+no vlan 101
+vlan 100
+ no name net100
+no vlan 100
+interface GigabitEthernet0/1
+ description test port
+ switchport access vlan 10
+end
+
+
+Total number of passes: 1
+Rollback Done
+
+sw-exampleCo-access#
+### [ok 11.17s] configure revert now
+show vlan brief
+
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    Gi0/2, Gi0/3, Gi0/4, Gi0/5, Gi0/6, Gi0/7, Gi0/8, Gi0/9, Gi0/10, Gi0/11, Gi0/12
+10   users                            active    Gi0/1
+1002 fddi-default                     act/unsup 
+1003 token-ring-default               act/unsup 
+1004 fddinet-default                  act/unsup 
+1005 trnet-default                    act/unsup 
+sw-exampleCo-access#
+### [ok 0.02s] show vlan brief
+show running-config | count .
+Number of lines which match regexp = 146
+sw-exampleCo-access#
+### [ok 0.31s] show running-config | count .

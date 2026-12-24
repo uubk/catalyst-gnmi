@@ -1,0 +1,5 @@
+    Line       User       Host(s)              Idle       Location
+   1 vty 0     infra      idle                 00:00:07 192.0.2.1
+*  2 vty 1     infra      idle                 00:00:00 192.0.2.1
+
+  Interface    User               Mode         Idle     Peer Address

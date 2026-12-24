@@ -1,0 +1,44 @@
+load("@rules_go//go:def.bzl", "go_library", "go_test")
+
+go_library(
+    name = "state",
+    srcs = [
+        "hardware.go",
+        "interfaces.go",
+        "lldp.go",
+        "mac.go",
+        "poe.go",
+        "state.go",
+        "stp.go",
+        "system.go",
+        "vlans.go",
+    ],
+    importpath = "github.com/uubk/catalyst-gnmi/state",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//ios",
+        "@gnxi_kit//cli/conf",
+        "@gnxi_kit//cli/oper",
+        "@gnxi_kit//schema",
+    ],
+)
+
+go_test(
+    name = "state_test",
+    srcs = [
+        "areas_test.go",
+        "helpers_test.go",
+    ],
+    data = glob(["testdata/**"]),
+    embed = [":state"],
+    deps = [
+        "@gnxi_kit//cli/oper",
+        "@gnxi_kit//cli/oper/opertest",
+    ],
+)
+
+filegroup(
+    name = "testdata",
+    srcs = glob(["testdata/**"]),
+    visibility = ["//:__subpackages__"],
+)

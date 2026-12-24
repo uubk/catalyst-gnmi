@@ -1,0 +1,166 @@
+
+##### session 2026-12-23T15:17:37
+sw-exampleCo-access#
+### login ok after 1.09s
+terminal length 0
+sw-exampleCo-access#
+### [ok 0.02s] terminal length 0
+terminal width 0
+sw-exampleCo-access#
+### [ok 0.04s] terminal width 0
+configure revert ?
+  now    Cancel the timed rollback and revert immediately
+  timer  Reset the confirmation timer to a new value
+
+sw-exampleCo-access#configure revert 
+### [ok 0.02s] configure revert ?
+configure revert timer ?
+  <1-120>  New timer value in minutes
+  idle     Reset the confirmation idletimer to a new value
+
+sw-exampleCo-access#configure revert timer 
+### [ok 0.04s] configure revert timer ?
+configure confirm ?
+  <cr>
+
+sw-exampleCo-access#configure confirm 
+### [ok 0.03s] configure confirm ?
+configure confirm
+%No Rollback Confirmed Change pending
+
+sw-exampleCo-access#
+### [ok 0.03s] configure confirm
+configure revert now
+%No Rollback Confirmed Change pending
+
+sw-exampleCo-access#
+### [ok 0.03s] configure revert now
+configure terminal revert timer 2
+Rollback Confirmed Change: Backing up current running config to flash:infra--Dec-23-16-22-14.146-2
+
+Enter configuration commands, one per line.  End with CNTL/Z.
+sw-exampleCo-access(config)#
+### [ok 0.35s] configure terminal revert timer 2
+vlan 10
+sw-exampleCo-access(config-vlan)#
+### [ok 0.04s] vlan 10
+name users
+sw-exampleCo-access(config-vlan)#
+### [ok 0.03s] name users
+exit
+sw-exampleCo-access(config)#
+### [ok 0.06s] exit
+interface GigabitEthernet0/1
+sw-exampleCo-access(config-if)#
+### [ok 0.04s] interface GigabitEthernet0/1
+description test port
+sw-exampleCo-access(config-if)#
+### [ok 0.04s] description test port
+switchport mode access
+sw-exampleCo-access(config-if)#
+### [ok 0.04s] switchport mode access
+switchport access vlan 10
+sw-exampleCo-access(config-if)#
+### [ok 0.04s] switchport access vlan 10
+end
+sw-exampleCo-access#
+### [ok 0.02s] end
+configure confirm
+sw-exampleCo-access#
+### [ok 0.03s] configure confirm
+show archive config rollback timer
+%No Rollback Confirmed Change pending
+
+sw-exampleCo-access#
+### [ok 0.04s] show archive config rollback timer
+show running-config interface GigabitEthernet0/1
+Building configuration...
+
+Current configuration : 110 bytes
+!
+interface GigabitEthernet0/1
+ description test port
+ switchport access vlan 10
+ switchport mode access
+end
+
+sw-exampleCo-access#
+### [ok 0.07s] show running-config interface GigabitEthernet0/1
+configure terminal revert timer 2
+Rollback Confirmed Change: Backing up current running config to flash:infra--Dec-23-16-22-14.954-3
+
+Enter configuration commands, one per line.  End with CNTL/Z.
+sw-exampleCo-access(config)#
+### [ok 0.61s] configure terminal revert timer 2
+interface GigabitEthernet0/2
+sw-exampleCo-access(config-if)#
+### [ok 0.03s] interface GigabitEthernet0/2
+description second
+sw-exampleCo-access(config-if)#
+### [ok 0.03s] description second
+end
+sw-exampleCo-access#
+### [ok 0.03s] end
+configure revert now
+Rollback Confirmed Change: rolling to:flash:infra--Dec-23-16-22-14.954-3
+
+!Pass 1
+!List of Rollback Commands:
+interface GigabitEthernet0/2
+ no description second
+end
+
+
+Total number of passes: 1
+Rollback Done
+
+sw-exampleCo-access#
+### [ok 1.07s] configure revert now
+show archive config rollback timer
+%No Rollback Confirmed Change pending
+
+sw-exampleCo-access#
+### [ok 0.05s] show archive config rollback timer
+show running-config interface GigabitEthernet0/2
+Building configuration...
+
+Current configuration : 36 bytes
+!
+interface GigabitEthernet0/2
+end
+
+sw-exampleCo-access#
+### [ok 0.07s] show running-config interface GigabitEthernet0/2
+show archive
+The maximum archive configurations allowed is 10.
+There are currently 4 archive configurations saved.
+The next archive file will be named flash:infra--<timestamp>-4
+ Archive #  Name
+   1        flash:infra--Dec-23-16-19-33.869-0 
+   2        flash:infra--Dec-23-16-19-34.484-1 
+   3        flash:infra--Dec-23-16-22-14.146-2 
+   4        flash:infra--Dec-23-16-22-14.954-3 <- Most Recent
+   5         
+   6         
+   7         
+   8         
+   9         
+   10        
+sw-exampleCo-access#
+### [ok 0.03s] show archive
+show logging | include ROLLB|Rollback
+Dec 23 16:19:34.778: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_BACKUP: Backing up current running config to flash:infra--Dec-23-16-19-34.484-1
+Dec 23 16:19:34.778: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_START_ABSTIMER: User: infra(Priv: 15, View: 0): Scheduled to rollback to config flash:infra--Dec-23-16-19-34.484-1 in 2 minutes
+Dec 23 16:20:34.784: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_WARNING_ABSTIMER: System will rollback to config flash:infra--Dec-23-16-19-34.484-1 in one minute. Enter "configure confirm" if you wish to keep what you've configured
+Dec 23 16:21:34.786: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_ROLLBACK_START: Start rolling to: flash:infra--Dec-23-16-19-34.484-1
+Dec 23 16:21:34.786: Rollback:Acquired Configuration lock.
+Dec 23 16:22:14.447: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_BACKUP: Backing up current running config to flash:infra--Dec-23-16-22-14.146-2
+Dec 23 16:22:14.447: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_START_ABSTIMER: User: infra(Priv: 15, View: 0): Scheduled to rollback to config flash:infra--Dec-23-16-22-14.146-2 in 2 minutes
+Dec 23 16:22:14.793: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_CONFIRM: User: infra: Confirm the configuration change
+Dec 23 16:22:15.506: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_BACKUP: Backing up current running config to flash:infra--Dec-23-16-22-14.954-3
+Dec 23 16:22:15.506: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_START_ABSTIMER: User: infra(Priv: 15, View: 0): Scheduled to rollback to config flash:infra--Dec-23-16-22-14.954-3 in 2 minutes
+Dec 23 16:22:15.628: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_REVERTNOW: User: infra: Rollback immediately.
+Dec 23 16:22:15.628: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_ROLLBACK_START: Start rolling to: flash:infra--Dec-23-16-22-14.954-3
+Dec 23 16:22:15.628: Rollback:Acquired Configuration lock.
+sw-exampleCo-access#
+### [ok 0.05s] show logging | include ROLLB|Rollback

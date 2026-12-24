@@ -1,0 +1,44 @@
+load("@gazelle//:def.bzl", "gazelle")
+load("//bazel:release.bzl", "RELEASE_PLATFORMS", "release_binary")
+
+# gazelle:prefix github.com/uubk/catalyst-gnmi
+# gazelle:resolve go github.com/uubk/gnxi-kit/v2/access @gnxi_kit//access
+# gazelle:resolve go github.com/uubk/gnxi-kit/v2/auth @gnxi_kit//auth
+# gazelle:resolve go github.com/uubk/gnxi-kit/v2/cli/conf @gnxi_kit//cli/conf
+# gazelle:resolve go github.com/uubk/gnxi-kit/v2/cli/device @gnxi_kit//cli/device
+# gazelle:resolve go github.com/uubk/gnxi-kit/v2/cli/fake @gnxi_kit//cli/fake
+# gazelle:resolve go github.com/uubk/gnxi-kit/v2/cli/gateway @gnxi_kit//cli/gateway
+# gazelle:resolve go github.com/uubk/gnxi-kit/v2/cli/gateway/gatewaytest @gnxi_kit//cli/gateway/gatewaytest
+# gazelle:resolve go github.com/uubk/gnxi-kit/v2/cli/gnoi @gnxi_kit//cli/gnoi
+# gazelle:resolve go github.com/uubk/gnxi-kit/v2/cli/gnsi @gnxi_kit//cli/gnsi
+# gazelle:resolve go github.com/uubk/gnxi-kit/v2/cli/oper @gnxi_kit//cli/oper
+# gazelle:resolve go github.com/uubk/gnxi-kit/v2/cli/oper/opertest @gnxi_kit//cli/oper/opertest
+# gazelle:resolve go github.com/uubk/gnxi-kit/v2/cli/reach @gnxi_kit//cli/reach
+# gazelle:resolve go github.com/uubk/gnxi-kit/v2/cli/session @gnxi_kit//cli/session
+# gazelle:resolve go github.com/uubk/gnxi-kit/v2/gnmitest @gnxi_kit//gnmitest
+# gazelle:resolve go github.com/uubk/gnxi-kit/v2/metrics @gnxi_kit//metrics
+# gazelle:resolve go github.com/uubk/gnxi-kit/v2/schema @gnxi_kit//schema
+# gazelle:resolve go github.com/uubk/gnxi-kit/v2/testkit @gnxi_kit//testkit
+gazelle(name = "gazelle")
+
+# bazel run //:generate rewrites the generated YANG modules under yang/.
+alias(
+    name = "generate",
+    actual = "//tools/generate",
+)
+
+# The gateway, one program that serves many switches, as built for this
+# machine.
+alias(
+    name = "catalyst-gnmi",
+    actual = "//cmd/catalyst-gnmi",
+)
+
+# The gateway for the Linux platforms, static and stamped, as
+# catalyst-gnmi_linux_<arch>/catalyst-gnmi.
+[release_binary(
+    name = "catalyst-gnmi_" + platform,
+    binary = "//cmd/catalyst-gnmi",
+    platform = platform,
+    program = "catalyst-gnmi",
+) for platform in RELEASE_PLATFORMS]

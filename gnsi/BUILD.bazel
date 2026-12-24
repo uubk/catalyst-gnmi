@@ -1,0 +1,17 @@
+load("@rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "gnsi",
+    srcs = ["keys.go"],
+    importpath = "github.com/uubk/catalyst-gnmi/gnsi",
+    visibility = ["//visibility:public"],
+    deps = [
+        "//device",
+        "//ios",
+        "@com_github_openconfig_gnsi//credentialz",
+        "@gnxi_kit//cli/gnsi",
+        "@org_golang_google_grpc//codes",
+        "@org_golang_google_grpc//status",
+        "@org_golang_x_crypto//ssh",
+    ],
+)
