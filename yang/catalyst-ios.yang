@@ -61,6 +61,10 @@ module catalyst-ios {
     type string { pattern '\S+|[0-9] \S+'; }
   }
 
+  typedef macsec-key-id {
+    type string { pattern '([0-9A-Fa-f]{2}){1,32}'; }
+  }
+
   typedef port-channel-name {
     type string { pattern 'Port-channel[0-9]+'; }
   }
@@ -228,6 +232,61 @@ module catalyst-ios {
       leaf mode {
         ios:cli "vtp mode {}";
         type enumeration { enum transparent; enum off; enum client; }
+      }
+    }
+    container mka {
+      list policy {
+        ios:cli "mka policy {name}";
+        key "name";
+        leaf name {
+          type string;
+        }
+        leaf key-server-priority {
+          ios:cli "key-server priority {}";
+          type uint8 { range "0..255"; }
+          default "0";
+        }
+        leaf replay-protection-window-size {
+          ios:cli "replay-protection window-size {}";
+          type uint32 { range "0..4294967295"; }
+          default "0";
+        }
+        leaf-list macsec-cipher-suite {
+          ios:cli "macsec-cipher-suite {*}";
+          type enumeration { enum gcm-aes-128; enum gcm-aes-256; }
+          ordered-by user;
+        }
+        leaf confidentiality-offset {
+          ios:cli "confidentiality-offset {}";
+          type enumeration { enum 0; enum 30; enum 50; }
+          default "0";
+        }
+      }
+    }
+    container key {
+      list chain {
+        ios:cli "key chain {name} macsec";
+        key "name";
+        ordered-by user;
+        leaf name {
+          type string;
+        }
+        list key {
+          ios:cli "key {id}";
+          key "id";
+          ordered-by user;
+          leaf id {
+            type macsec-key-id;
+          }
+          leaf cryptographic-algorithm {
+            ios:cli "cryptographic-algorithm {}";
+            type enumeration { enum aes-128-cmac; enum aes-256-cmac; }
+          }
+          leaf key-string {
+            ios:cli "key-string {}";
+            type key-string;
+          }
+        }
       }
     }
     container archive {
@@ -420,6 +479,16 @@ module catalyst-ios {
           ios:cli "shutdown";
           type empty;
         }
+        container power-inline {
+          ios:cli "power inline {mode} [max {max}]";
+          presence "The command is configured.";
+          leaf mode {
+            type enumeration { enum auto; enum never; enum static; }
+          }
+          leaf max {
+            type uint16 { range "4000..30000"; }
+          }
+        }
         leaf speed {
           ios:cli "speed {}";
           type enumeration { enum 10; enum 100; enum 1000; enum auto; }
@@ -430,14 +499,10 @@ module catalyst-ios {
           type enumeration { enum full; enum half; enum auto; }
           default "auto";
         }
-        container power-inline {
-          ios:cli "power inline {mode} [max {max}]";
-          presence "The command is configured.";
-          leaf mode {
-            type enumeration { enum auto; enum never; enum static; }
-          }
-          leaf max {
-            type uint16 { range "4000..30000"; }
+        container macsec {
+          leaf network-link {
+            ios:cli "macsec network-link";
+            type empty;
           }
         }
         container authentication {
@@ -482,6 +547,16 @@ module catalyst-ios {
         leaf mab {
           ios:cli "mab";
           type empty;
+        }
+        container mka {
+          leaf pre-shared-key-chain {
+            ios:cli "mka pre-shared-key key-chain {}";
+            type string;
+          }
+          leaf policy {
+            ios:cli "mka policy {}";
+            type string;
+          }
         }
         container dot1x {
           leaf pae {

@@ -3,6 +3,7 @@ package ios
 import (
 	"fmt"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 
@@ -24,8 +25,9 @@ var (
 	// 15.2(7)E9 prints "% Invalid input detected at '^' marker.", "%
 	// Incomplete command.", "%Default VLAN 1 may not be deleted.", "%
 	// 192.0.2.0 overlaps with Vlan1", "Command rejected: conflicts with
-	// Voice vlan" and "Error: Could not open file flash:x for reading".
-	errorRE = regexp.MustCompile(`^(%|Command rejected|Error:)`)
+	// Voice vlan", "Error: Could not open file flash:x for reading" and
+	// "Rejecting: AES-256 requires a key of 64 hex digits".
+	errorRE = regexp.MustCompile(`^(%|Command rejected|Error:|Rejecting:)`)
 	// warningRE matches a line it prints beside doing what it was told: "
 	// WARNING: Command has been added to the configuration using a type 0
 	// password."
@@ -35,6 +37,18 @@ var (
 	// out of 524288 bytes", and the comments that tell when it changed.
 	headerRE = regexp.MustCompile(`^(Building configuration\.\.\.|Current configuration : [0-9]+ bytes|Using [0-9]+ out of [0-9]+ bytes.*|! (Last configuration change|NVRAM config last updated|No configuration change since last restart).*)$`)
 )
+
+// notices are the lines with a "%" that refuse nothing. The switch prints
+// them for lines of its own rollback as well, whose last "no key" takes the
+// key chain away before its "no key chain" finds none: "% No such
+// key-chain".
+var notices = slices.Concat(policyOpenNote.Lines[:1], suiteNote.Lines, chainRemoveNote.Lines,
+	[]*regexp.Regexp{regexp.MustCompile(`^% No such key-chain$`)})
+
+// refusal reports whether the switch refuses a command with line.
+func refusal(line string) bool {
+	return errorRE.MatchString(line) && !slices.ContainsFunc(notices, func(n *regexp.Regexp) bool { return n.MatchString(line) })
+}
 
 var dialect = &session.Dialect{
 	Enable:    "enable",
@@ -58,7 +72,7 @@ var dialect = &session.Dialect{
 	// A banner without a line end stands before the first prompt:
 	// "Authorized access onlysw#".
 	Nudge:        true,
-	ErrorLine:    errorRE.MatchString,
+	ErrorLine:    refusal,
 	WarningLine:  warningRE.MatchString,
 	ConfigHeader: func(l string) bool { return headerRE.MatchString(strings.TrimRight(l, " ")) },
 	ConfigEnd:    "end",

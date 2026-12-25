@@ -9,6 +9,7 @@ go_library(
         "grammar.go",
         "interfaces.go",
         "l2.go",
+        "macsec.go",
         "manage.go",
         "mgmt.go",
         "secret.go",
@@ -29,11 +30,15 @@ go_test(
     srcs = [
         "clock_test.go",
         "grammar_test.go",
+        "macsec_test.go",
         "secret_test.go",
     ],
     data = glob(["testdata/**"]),
     embed = [":ios"],
-    deps = ["@gnxi_kit//cli/conf"],
+    deps = [
+        "@gnxi_kit//cli/conf",
+        "@gnxi_kit//cli/plan",
+    ],
 )
 
 filegroup(

@@ -92,6 +92,8 @@ func grammar() *Node {
 			Leaf("mtu-routing", "system mtu routing {}", Uint(1500, 9198), ReadOnly()),
 		),
 		vtp(),
+		mkaPolicy(),
+		keyChain(),
 		archive(),
 		Container("dot1x", "", Flag("system-auth-control", "dot1x system-auth-control")),
 		spanningTree(),
