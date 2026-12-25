@@ -69,6 +69,10 @@ module catalyst-ios {
     type string { pattern 'Port-channel[0-9]+'; }
   }
 
+  typedef snmp-key {
+    type string { pattern '\S+'; }
+  }
+
   typedef vlan-interface-name {
     type string { pattern 'Vlan[0-9]+'; }
   }
@@ -831,6 +835,76 @@ module catalyst-ios {
         leaf server-enable {
           ios:cli "ip scp server enable";
           type empty;
+        }
+      }
+    }
+    container snmp-server {
+      list user {
+        ios:cli "snmp-server user {name} {group} v3 [auth {auth} {auth-key} [priv {priv} {priv-key}]]";
+        key "name";
+        leaf name {
+          type string;
+        }
+        leaf group {
+          type string;
+        }
+        leaf auth {
+          type enumeration { enum md5; enum sha; }
+        }
+        leaf auth-key {
+          type snmp-key;
+        }
+        leaf priv {
+          type enumeration { enum des; enum 3des; enum "aes 128"; enum "aes 192"; enum "aes 256"; }
+        }
+        leaf priv-key {
+          type snmp-key;
+        }
+      }
+      list group {
+        ios:cli "snmp-server group {name} v3 {level} [read {read}] [write {write}] [notify {notify}]";
+        key "name level";
+        leaf name {
+          type string;
+        }
+        leaf level {
+          type enumeration { enum noauth; enum auth; enum priv; }
+        }
+        leaf read {
+          type string;
+        }
+        leaf write {
+          type string;
+        }
+        leaf notify {
+          type string;
+        }
+      }
+      list view {
+        ios:cli "snmp-server view {name} {oid} {match}";
+        key "name oid";
+        leaf name {
+          type string;
+        }
+        leaf oid {
+          type string;
+        }
+        leaf match {
+          type enumeration { enum included; enum excluded; }
+        }
+      }
+      list host {
+        ios:cli "snmp-server host {address} version 3 {level} {user}";
+        key "address user";
+        ordered-by user;
+        leaf address {
+          type inet:ipv4-address-no-zone;
+        }
+        leaf level {
+          type enumeration { enum noauth; enum auth; enum priv; }
+        }
+        leaf user {
+          type string;
         }
       }
     }

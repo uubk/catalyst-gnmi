@@ -38,10 +38,6 @@ const (
 	nodeJumboMTU = "mtu-jumbo"
 )
 
-// beside are the paths of the nodes the switch keeps beside its
-// configuration.
-var beside = [][]string{{nodeSystem, nodeMTU}, {nodeSystem, nodeJumboMTU}}
-
 var (
 	mtuRE       = regexp.MustCompile(`(?m)^System MTU size is ([0-9]+) bytes\s*$`)
 	nextMTURE   = regexp.MustCompile(`(?m)^On next reload, System MTU will be ([0-9]+) bytes\s*$`)
@@ -75,7 +71,12 @@ func Beside(ctx context.Context, sess *session.Session) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return mtuLines(text)
+	sizes, err := mtuLines(text)
+	if err != nil {
+		return "", err
+	}
+	users, err := snmpUsers(sess.Exec(ctx, cmdShowSNMPUser))
+	return sizes + users, err
 }
 
 // mtuLines is what "show system mtu" prints as lines: the sizes that hold
@@ -106,26 +107,44 @@ func mtuLines(text string) (string, error) {
 func WithoutBeside(tree conf.Tree) conf.Tree { return WithBeside(tree, nil) }
 
 // WithBeside is tree with, of what the switch keeps beside its
-// configuration, what from holds.
+// configuration, what from holds: the sizes of frames, and the users of
+// SNMP with authentication.
 func WithBeside(tree, from conf.Tree) conf.Tree {
 	out := conf.Clone(tree)
-	for _, path := range beside {
-		holder, source := out, from
-		for _, name := range path[:len(path)-1] {
-			source, _ = source[name].(conf.Tree)
-			next, ok := holder[name].(conf.Tree)
-			if !ok {
-				next = conf.Tree{}
-				holder[name] = next
-			}
-			holder = next
-		}
-		leaf := path[len(path)-1]
-		if value, ok := source[leaf]; ok {
-			holder[leaf] = value
+	system, _ := out[nodeSystem].(conf.Tree)
+	if system == nil {
+		system = conf.Tree{}
+		out[nodeSystem] = system
+	}
+	held, _ := from[nodeSystem].(conf.Tree)
+	for _, leaf := range []string{nodeMTU, nodeJumboMTU} {
+		if value, ok := held[leaf]; ok {
+			system[leaf] = value
 		} else {
-			delete(holder, leaf)
+			delete(system, leaf)
 		}
+	}
+	var users []conf.Tree
+	for _, of := range []struct {
+		holder conf.Tree
+		beside bool
+	}{{out, false}, {from, true}} {
+		snmp, _ := of.holder[nodeSNMP].(conf.Tree)
+		list, _ := snmp[nodeUser].([]conf.Tree)
+		for _, user := range list {
+			if authenticated(user) == of.beside {
+				users = append(users, user)
+			}
+		}
+	}
+	snmp, _ := out[nodeSNMP].(conf.Tree)
+	switch {
+	case len(users) > 0 && snmp == nil:
+		out[nodeSNMP] = conf.Tree{nodeUser: users}
+	case len(users) > 0:
+		snmp[nodeUser] = users
+	case snmp != nil:
+		delete(snmp, nodeUser)
 	}
 	return out
 }
@@ -137,4 +156,27 @@ func FrameSizes(tree conf.Tree) (mtu, jumbo string) {
 	mtu, _ = system[nodeMTU].(string)
 	jumbo, _ = system[nodeJumboMTU].(string)
 	return cmp.Or(mtu, DefaultMTU), cmp.Or(jumbo, DefaultMTU)
+}
+
+// ShownUsers is what "show snmp user" prints for the users tree holds.
+func ShownUsers(tree conf.Tree) string {
+	snmp, ok := tree[nodeSNMP].(conf.Tree)
+	if !ok {
+		return agentOff + "\n"
+	}
+	shown := func(names map[string]string, value any) string {
+		for name, line := range names {
+			if line == value {
+				return name
+			}
+		}
+		return noProtocol
+	}
+	var b strings.Builder
+	list, _ := snmp[nodeUser].([]conf.Tree)
+	for _, user := range list {
+		fmt.Fprintf(&b, "\nUser name: %v\nEngine ID: 800000090300000000000000\nstorage-type: nonvolatile\t active\nAuthentication Protocol: %s\nPrivacy Protocol: %s\nGroup-name: %v\n",
+			user[nodeUserName], shown(authProtocols, user[nodeAuth]), shown(privProtocols, user[nodePriv]), user[nodeGroup])
+	}
+	return b.String()
 }

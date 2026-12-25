@@ -1,6 +1,10 @@
 package ios
 
 import (
+	"cmp"
+	"errors"
+	"fmt"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -153,5 +157,74 @@ func TestMTULines(t *testing.T) {
 	}
 	if _, err := mtuLines("% Invalid input detected at '^' marker.\n"); err == nil {
 		t.Error("mtuLines takes what is no answer to show system mtu")
+	}
+}
+
+func TestSNMPUsers(t *testing.T) {
+	const (
+		user  = "\nUser name: %s\nEngine ID: 800000090300000000000001\nstorage-type: nonvolatile\t active\nAuthentication Protocol: %s\nPrivacy Protocol: %s\nGroup-name: %s\n"
+		shown = "the switch said so"
+	)
+	print := func(users ...[4]string) string {
+		var b strings.Builder
+		for _, u := range users {
+			fmt.Fprintf(&b, user, u[0], u[1], u[2], u[3])
+		}
+		return b.String()
+	}
+	refused := errors.New(shown)
+	for _, tc := range []struct {
+		name, shown string
+		err         error
+		want        string
+		fails       bool
+	}{
+		{name: "agent off", shown: agentOff + "\n", err: refused},
+		{name: "no user"},
+		{name: "protocols", shown: print([4]string{"reader", "MD5", "DES", "default"}, [4]string{"big", "SHA", "AES256", "zeta"},
+			[4]string{"authonly", "SHA", "None", "plain"}, [4]string{"nobody", "None", "None", "open"}),
+			want: "snmp-server user reader default v3 auth md5 ..... priv des .....\nsnmp-server user big zeta v3 auth sha ..... priv aes 256 .....\n" +
+				"snmp-server user authonly plain v3 auth sha .....\n"},
+		{name: "refused", shown: "% Invalid input detected at '^' marker.\n", err: refused, fails: true},
+		{name: "unknown protocol", shown: print([4]string{"reader", "SHA512", "None", "default"}), fails: true},
+		{name: "cut short", shown: "\nUser name: reader\nEngine ID: 800000090300000000000001\n", fails: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := snmpUsers(tc.shown, tc.err)
+			if got != tc.want || (err != nil) != tc.fails {
+				t.Fatalf("snmpUsers = %q, %v; want %q, an error %v", got, err, tc.want, tc.fails)
+			}
+			if _, unparsed := conf.Parse(Grammar(), got); len(unparsed) != 0 {
+				t.Errorf("lines without a command: %v", unparsed)
+			}
+		})
+	}
+}
+
+// The keys of a user nothing shows are typed with a user that is new or
+// whose group or protocols change, and taken as held otherwise.
+func TestHeldSNMPKeys(t *testing.T) {
+	const held = "snmp-server user reader default v3 auth sha ..... priv aes 128 .....\n"
+	before := parsed(t, held)
+	for _, tc := range []struct{ name, desired, want string }{
+		{"same user", "snmp-server user reader default v3 auth sha one priv aes 128 two\n", held},
+		{"another protocol", "snmp-server user reader default v3 auth sha one priv aes 256 two\n", ""},
+		{"another group", "snmp-server user reader other v3 auth sha one priv aes 128 two\n", ""},
+		{"new user", "snmp-server user writer default v3 auth sha one\n", ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			want := parsed(t, cmp.Or(tc.want, tc.desired))
+			if got := HeldSNMPKeys(parsed(t, tc.desired), before); !reflect.DeepEqual(got, want) {
+				t.Errorf("HeldSNMPKeys = %v, want %v", got, want)
+			}
+		})
+	}
+}
+
+func TestSNMPHostRefused(t *testing.T) {
+	const reason = "SNMP user reader is not configured"
+	_, err := plan.New(Grammar(), conf.Tree{}, parsed(t, "snmp-server host 192.0.2.9 version 3 priv reader\n"))
+	if err == nil || !strings.Contains(err.Error(), reason) {
+		t.Errorf("plan: %v, want an error with %q", err, reason)
 	}
 }

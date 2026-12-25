@@ -235,6 +235,72 @@ func TestChangeBeside(t *testing.T) {
 	}
 }
 
+// The switch keeps a user of SNMP with authentication beside its
+// configuration, with keys nothing shows. The gateway types the keys with
+// a user that is new, leaves a user alone that it holds, and removes one
+// that a change that failed made.
+func TestChangeSNMPUser(t *testing.T) {
+	const (
+		refused = "ntp server 192.0.2.7"
+		typed   = "snmp-server user reader default v3 auth sha one priv aes 128 two"
+	)
+	user := func(name string) func(conf.Tree) (conf.Tree, error) {
+		return func(tree conf.Tree) (conf.Tree, error) {
+			return conf.Replace(ios.Grammar(), tree, []conf.PathElem{{Name: "snmp-server"}, {Name: "user", Keys: map[string]string{"name": name}}},
+				conf.Tree{"name": name, "group": "default", "auth": "sha", "auth-key": "one", "priv": "aes 128", "priv-key": "two"})
+		}
+	}
+	users := func(tree conf.Tree) []conf.Tree {
+		snmp, _ := tree["snmp-server"].(conf.Tree)
+		list, _ := snmp["user"].([]conf.Tree)
+		return list
+	}
+	lines := func(b *bench) int {
+		n := 0
+		for _, l := range b.sw.Lines() {
+			if strings.Contains(l.Text, "snmp-server user ") {
+				n++
+			}
+		}
+		return n
+	}
+	b := newBench(t, capture(t), func(sw *sim.Switch) {
+		sw.Refuse = map[string]string{refused: "% Refused\n"}
+	})
+	before := b.sw.Running()
+	for range 2 {
+		after, err := b.dev.Change(t.Context(), user("reader"), done)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if held := users(after.Tree); len(held) != 1 || held[0]["auth-key"] == "one" || b.sw.Running() != before {
+			t.Fatalf("the gateway reads the users %v, and the switch prints\n%s\nwant\n%s", held, b.sw.Running(), before)
+		}
+	}
+	if got := b.sw.Lines(); lines(b) != 1 || !slices.ContainsFunc(got, func(l sim.Line) bool { return l.Text == typed }) {
+		t.Errorf("the lines typed for one user, set twice: %v; want %q once", got, typed)
+	}
+
+	_, err := b.dev.Change(t.Context(), func(tree conf.Tree) (conf.Tree, error) {
+		tree, err := user("writer")(tree)
+		if err != nil {
+			return nil, err
+		}
+		return conf.Replace(ios.Grammar(), tree, []conf.PathElem{{Name: "ntp"}, {Name: "server", Keys: map[string]string{"address": "192.0.2.7"}}},
+			conf.Tree{"address": "192.0.2.7"})
+	}, done)
+	if status.Code(err) != codes.Aborted || lines(b) != 3 {
+		t.Fatalf("Change: %v after %d lines of users; want Aborted after the line of the user and that of its removal", err, lines(b))
+	}
+	now, err := b.dev.Read(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if held := users(now.Tree); len(held) != 1 || held[0]["name"] != "reader" {
+		t.Errorf("after the change that failed the switch holds the users %v, want reader alone", held)
+	}
+}
+
 // A switch the rollback does not protect is not changed.
 func TestChangeUnmanaged(t *testing.T) {
 	b := newBench(t, edited(t, capture(t), "vtp mode transparent\n", ""), nil)

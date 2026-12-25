@@ -103,6 +103,7 @@ func grammar() *Node {
 		Container("lldp", "", Flag("run", "lldp run")),
 		interfaces(),
 		ip(),
+		snmpServer(),
 		radius(),
 		banner(),
 		lines(),

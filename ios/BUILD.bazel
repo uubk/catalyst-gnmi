@@ -16,6 +16,7 @@ go_library(
         "mgmt.go",
         "raguard.go",
         "secret.go",
+        "snmp.go",
     ],
     importpath = "github.com/uubk/catalyst-gnmi/ios",
     visibility = ["//visibility:public"],

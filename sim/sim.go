@@ -65,6 +65,7 @@ const (
 	cmdShowReload    = "show reload"
 	cmdShowClock     = "show clock"
 	cmdShowSystemMTU = "show system mtu"
+	cmdShowSNMPUser  = "show snmp user"
 	cmdConfigure     = "configure terminal"
 	cmdTimed         = "configure terminal revert timer "
 	cmdConfirm       = "configure confirm"
@@ -555,6 +556,11 @@ func (c *conn) exec(cmd string) (quit bool, err error) {
 	case cmd == cmdShowSystemMTU:
 		s.mu.Lock()
 		text := s.mtu()
+		s.mu.Unlock()
+		return false, c.print(text)
+	case cmd == cmdShowSNMPUser:
+		s.mu.Lock()
+		text := ios.ShownUsers(s.config().Tree())
 		s.mu.Unlock()
 		return false, c.print(text)
 	case cmd == cmdShowClock:

@@ -73,6 +73,9 @@ func New(root *conf.Node, opts Options) *Switch {
 	o.Timed = ios.RevertTimer
 	o.Admit = ios.Unmanaged
 	o.Beside = ios.Beside
+	o.Held = func(_ context.Context, desired, before conf.Tree) (conf.Tree, error) {
+		return ios.HeldSNMPKeys(desired, before), nil
+	}
 	o.Version = s.learnRunning
 	o.Image = label
 	o.Restarted = func() {
