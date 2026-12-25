@@ -60,6 +60,7 @@ func interfaces() *Node {
 				powerInline(),
 				Leaf("speed", "speed {}", Enum("10", "100", "1000", "auto"), Overwrites(), Unprinted("auto")),
 				Leaf("duplex", "duplex {}", Enum("full", "half", "auto"), Overwrites(), Unprinted("auto")),
+				portRAGuard(),
 				portMACsec(),
 				authentication(),
 				Flag("mab", "mab"),

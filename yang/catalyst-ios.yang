@@ -228,6 +228,50 @@ module catalyst-ios {
         type uint16 { range "1500..9198"; }
       }
     }
+    container ipv6 {
+      container nd {
+        container raguard {
+          list policy {
+            ios:cli "ipv6 nd raguard policy {name}";
+            key "name";
+            leaf name {
+              type string;
+            }
+            leaf trusted-port {
+              ios:cli "trusted-port";
+              type empty;
+            }
+            leaf device-role {
+              ios:cli "device-role {}";
+              type enumeration { enum host; enum monitor; enum router; enum switch; }
+              default "host";
+            }
+            container hop-limit {
+              leaf minimum {
+                ios:cli "hop-limit minimum {}";
+                type uint8 { range "1..255"; }
+              }
+              leaf maximum {
+                ios:cli "hop-limit maximum {}";
+                type uint8 { range "1..255"; }
+              }
+            }
+            leaf managed-config-flag {
+              ios:cli "managed-config-flag {}";
+              type enumeration { enum on; enum off; }
+            }
+            leaf other-config-flag {
+              ios:cli "other-config-flag {}";
+              type enumeration { enum on; enum off; }
+            }
+            leaf router-preference-maximum {
+              ios:cli "router-preference maximum {}";
+              type enumeration { enum high; enum low; enum medium; }
+            }
+          }
+        }
+      }
+    }
     container vtp {
       leaf mode {
         ios:cli "vtp mode {}";
@@ -499,6 +543,17 @@ module catalyst-ios {
           type enumeration { enum full; enum half; enum auto; }
           default "auto";
         }
+        container ipv6 {
+          container nd {
+            container raguard {
+              ios:cli "ipv6 nd raguard [attach-policy {policy}]";
+              presence "The command is configured.";
+              leaf policy {
+                type string;
+              }
+            }
+          }
+        }
         container macsec {
           leaf network-link {
             ios:cli "macsec network-link";
@@ -652,6 +707,45 @@ module catalyst-ios {
         ios:cli "ip name-server {}";
         type inet:ipv4-address-no-zone;
         ordered-by user;
+      }
+      container igmp {
+        container snooping {
+          leaf last-member-query-interval {
+            ios:cli "ip igmp snooping last-member-query-interval {}";
+            type uint16 { range "100..32767"; }
+            default "1000";
+          }
+          container querier {
+            leaf version {
+              ios:cli "ip igmp snooping querier version {}";
+              type enumeration { enum 1; enum 2; }
+              default "2";
+            }
+            leaf address {
+              ios:cli "ip igmp snooping querier address {}";
+              type inet:ipv4-address-no-zone;
+            }
+            leaf query-interval {
+              ios:cli "ip igmp snooping querier query-interval {}";
+              type uint16 { range "1..18000"; }
+              default "60";
+            }
+            leaf max-response-time {
+              ios:cli "ip igmp snooping querier max-response-time {}";
+              type uint8 { range "1..25"; }
+              default "10";
+            }
+            leaf timer-expiry {
+              ios:cli "ip igmp snooping querier timer expiry {}";
+              type uint16 { range "60..300"; }
+              default "120";
+            }
+            leaf enable {
+              ios:cli "ip igmp snooping querier";
+              type empty;
+            }
+          }
+        }
       }
       leaf default-gateway {
         ios:cli "ip default-gateway {}";

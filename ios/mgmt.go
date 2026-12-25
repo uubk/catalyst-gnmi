@@ -17,6 +17,7 @@ func ip() *Node {
 		Bool("domain-lookup", "ip domain-lookup", true, PrintedAfter("system")),
 		Leaf("domain-name", "ip domain-name {}", String, Overwrites(), PrintedAfter("system")),
 		LeafList("name-server", "ip name-server {}", IPv4, PerLine(), Ordered(), PrintedAfter("system")),
+		igmp(),
 		Leaf("default-gateway", "ip default-gateway {}", IPv4, Overwrites()),
 		// Printed always.
 		Leaf("forward-protocol", "ip forward-protocol {}", Text, ReadOnly()),

@@ -91,6 +91,23 @@ func TestMACsecRefused(t *testing.T) {
 	}
 }
 
+func TestRAGuardRefused(t *testing.T) {
+	const (
+		capture  = "testdata/c3560cx-raguard-igmp.conf"
+		attached = " ipv6 nd raguard attach-policy client\n"
+		reason   = "RA guard policy none is not configured"
+	)
+	text := read(t, capture)
+	if strings.Count(text, attached) != 1 {
+		t.Fatalf("%q is not once in %s", attached, capture)
+	}
+	want := parsed(t, strings.Replace(text, attached, " ipv6 nd raguard attach-policy none\n", 1))
+	_, err := plan.New(Grammar(), parsed(t, read(t, nacCapture)), want)
+	if err == nil || !strings.Contains(err.Error(), reason) {
+		t.Errorf("plan: %v, want an error with %q", err, reason)
+	}
+}
+
 // The lines with a "%" that the switch prints for its own rollback of
 // MACsec refuse nothing.
 func TestRefusal(t *testing.T) {

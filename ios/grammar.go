@@ -91,6 +91,7 @@ func grammar() *Node {
 			// Printed always; another value takes a reload.
 			Leaf("mtu-routing", "system mtu routing {}", Uint(1500, 9198), ReadOnly()),
 		),
+		raGuard(),
 		vtp(),
 		mkaPolicy(),
 		keyChain(),

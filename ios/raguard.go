@@ -1,0 +1,65 @@
+package ios
+
+import (
+	"fmt"
+
+	. "github.com/uubk/gnxi-kit/v2/cli/conf" //nolint:staticcheck // the grammar reads as a table with the constructors unqualified
+)
+
+// The RA guard drops the router advertisements of IPv6 that a port must
+// not send. A policy tells what the device at a port is and what its
+// advertisements may say; a port without a policy lets them all pass.
+
+// raGuard is the policies of the RA guard by name, which the switch prints
+// in the order of their names, after the "ip" lines before the VTP mode.
+// It prints no line for the role "host", and a blank after a hop limit.
+func raGuard() *Node {
+	flag := Enum("on", "off")
+	return Container("ipv6", "",
+		Container("nd", "",
+			Container("raguard", "",
+				List("policy", "ipv6 nd raguard policy {name}", "name", Sorted(), Prompt("config-nd-raguard"),
+					Leaf("name", "", String),
+					Flag("trusted-port", "trusted-port"),
+					Leaf("device-role", "device-role {}", Enum("host", "monitor", "router", "switch"), Overwrites(),
+						Unprinted("host"), Remove("no device-role")),
+					Container("hop-limit", "",
+						Leaf("minimum", "hop-limit minimum {}", Uint(1, 255), Overwrites(), Remove("no hop-limit minimum")),
+						Leaf("maximum", "hop-limit maximum {}", Uint(1, 255), Overwrites(), Remove("no hop-limit maximum")),
+					),
+					Leaf("managed-config-flag", "managed-config-flag {}", flag, Overwrites(), Remove("no managed-config-flag")),
+					Leaf("other-config-flag", "other-config-flag {}", flag, Overwrites(), Remove("no other-config-flag")),
+					Leaf("router-preference-maximum", "router-preference maximum {}", Enum("high", "low", "medium"), Overwrites(),
+						Remove("no router-preference maximum")),
+				),
+			),
+		),
+	)
+}
+
+// portRAGuard is the RA guard of a port: on with the policy named, or
+// without a name with that of the switch, for a host. One line takes the
+// place of the other. The policy must be there: "% Policy x not configured
+// for feature RA guard".
+func portRAGuard() *Node {
+	return Container("ipv6", "",
+		Container("nd", "",
+			Container("raguard", "ipv6 nd raguard [attach-policy {policy}]", Overwrites(), Admits(guardOfPort),
+				Leaf("policy", "", String),
+			),
+		),
+	)
+}
+
+func guardOfPort(_ *Node, top, _ Tree, value any) error {
+	policy, ok := value.(Tree)["policy"]
+	if !ok {
+		return nil
+	}
+	ipv6, _ := top["ipv6"].(Tree)
+	nd, _ := ipv6["nd"].(Tree)
+	if !named(nd, "raguard", "policy", policy) {
+		return fmt.Errorf("RA guard policy %v is not configured", policy)
+	}
+	return nil
+}

@@ -4,6 +4,8 @@
 - Blanks around a line of a banner are dropped, as the engine holds a text of several lines.
 - A trunk that allows no VLAN or all but some (`switchport trunk allowed vlan none`, `except`) has no node; such a line counts as one without a command.
 - MACsec covers a link between two switches with pre-shared keys. The description and the lifetimes of a key chain, a policy without replay protection (`no replay-protection`), `macsec` for a host that signs in with 802.1X and `macsec replay-protection` of a port have no nodes.
+- The RA guard has no node for a policy of a VLAN (`vlan configuration`), which the switch prints for VLANs of equal content as one block, for `match` of a policy, nor for the VLANs of a port's policy.
+- IGMP snooping has nodes for the querier and the wait after a leave; the lines of one VLAN, the robustness, the query count, report suppression and `no ip igmp snooping` have none.
 - Routed ports (`no switchport`) and their addresses have no nodes.
 - `power inline auto` without a limit is how a port is without the line, so the model refuses it rather than hold a value the switch does not print.
 - The switch's rollback cannot take back `exec-timeout` of a line (it types `no exec-timeout`, which is `exec-timeout 0 0`); the gateway reads the configuration after a rollback and reports what differs.
