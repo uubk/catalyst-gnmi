@@ -409,6 +409,28 @@ module catalyst-ios {
       }
     }
     container vlan {
+      list configuration {
+        ios:cli "vlan configuration {id}";
+        key "id";
+        leaf id {
+          type uint16 { range "1..4094"; }
+        }
+        container ipv6 {
+          container nd {
+            container raguard {
+              ios:cli "ipv6 nd raguard [attach-policy {policy} [priority {priority}]]";
+              presence "The command is configured.";
+              leaf policy {
+                type string;
+              }
+              leaf priority {
+                type uint8 { range "0..0"; }
+                default "0";
+              }
+            }
+          }
+        }
+      }
       leaf internal-allocation-policy {
         ios:cli "vlan internal allocation policy {}";
         type enumeration { enum ascending; enum descending; }

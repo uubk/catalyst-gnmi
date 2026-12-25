@@ -24,6 +24,7 @@ const (
 // when its block is left. The switch takes the removal of a VLAN it lacks.
 func vlan() *Node {
 	return Container("vlan", "",
+		vlanConfiguration(),
 		// Printed always.
 		Leaf("internal-allocation-policy", "vlan internal allocation policy {}", Enum("ascending", "descending"), ReadOnly()),
 		List("vlan", "vlan {id}", "id", Runs(vlanRuns), Sorted(), Prompt("config-vlan"), Admits(configuredVLAN),

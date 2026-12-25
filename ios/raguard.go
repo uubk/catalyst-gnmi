@@ -51,6 +51,29 @@ func portRAGuard() *Node {
 	)
 }
 
+// vlanConfiguration is what a VLAN holds beside its name: the policy of
+// the RA guard for all its ports. The switch prints the VLANs of the same
+// content as one block, "vlan configuration 2-3,5,9", and none for a VLAN
+// without content.
+//
+// A second policy does not take the place of the first, as it does at a
+// port: the VLAN then has both, so the first is removed before. After a
+// policy was removed from a VLAN or typed again, the switch prints the
+// lines of others with "priority 0", which no line takes.
+func vlanConfiguration() *Node {
+	return List("configuration", "vlan configuration {id}", "id", Joined(vlanRuns), Sorted(), Content(), Prompt("config-vlan-config"),
+		Leaf("id", "", VlanID),
+		Container("ipv6", "",
+			Container("nd", "",
+				Container("raguard", "ipv6 nd raguard [attach-policy {policy} [priority {priority}]]", Admits(guardOfPort),
+					Leaf("policy", "", String),
+					Leaf("priority", "", Uint(0, 0), Unprinted("0"), ReadOnly()),
+				),
+			),
+		),
+	)
+}
+
 func guardOfPort(_ *Node, top, _ Tree, value any) error {
 	policy, ok := value.(Tree)["policy"]
 	if !ok {

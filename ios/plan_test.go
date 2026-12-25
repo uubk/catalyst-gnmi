@@ -228,3 +228,24 @@ func TestSNMPHostRefused(t *testing.T) {
 		t.Errorf("plan: %v, want an error with %q", err, reason)
 	}
 }
+
+// A VLAN takes a second policy of the RA guard beside the first, so the
+// first is removed before another is set.
+func TestVLANRAGuardChanges(t *testing.T) {
+	const (
+		capture = "testdata/c3560cx-vlan-raguard.conf"
+		held    = "vlan configuration 20\n ipv6 nd raguard attach-policy uplink\n"
+	)
+	text := read(t, capture)
+	if strings.Count(text, held) != 1 {
+		t.Fatalf("%q is not once in %s", held, capture)
+	}
+	want := parsed(t, strings.Replace(text, held, "vlan configuration 20\n ipv6 nd raguard attach-policy client\n", 1))
+	got := planned(t, parsed(t, text), want)
+	if lines := []string{"vlan configuration 20", "no ipv6 nd raguard attach-policy uplink", "ipv6 nd raguard attach-policy client", "exit"}; !slices.Equal(got, lines) {
+		t.Errorf("the lines of another policy for a VLAN: %q, want %q", got, lines)
+	}
+	if rendered := conf.Render(Grammar(), want); !strings.Contains(rendered, "vlan configuration 1,20,30\n ipv6 nd raguard attach-policy client\n") {
+		t.Errorf("the VLANs of one policy are not one block in\n%s", rendered)
+	}
+}

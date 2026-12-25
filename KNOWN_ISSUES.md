@@ -4,7 +4,7 @@
 - Blanks around a line of a banner are dropped, as the engine holds a text of several lines.
 - A trunk that allows no VLAN or all but some (`switchport trunk allowed vlan none`, `except`) has no node; such a line counts as one without a command.
 - MACsec covers a link between two switches with pre-shared keys. The description and the lifetimes of a key chain, a policy without replay protection (`no replay-protection`), `macsec` for a host that signs in with 802.1X and `macsec replay-protection` of a port have no nodes.
-- The RA guard has no node for a policy of a VLAN (`vlan configuration`), which the switch prints for VLANs of equal content as one block, for `match` of a policy, nor for the VLANs of a port's policy.
+- The RA guard has no node for `match` of a policy, nor for the VLANs of a port's policy; a VLAN has one policy, and of two the switch holds for it the grammar reads the last.
 - IGMP snooping has nodes for the querier and the wait after a leave; the lines of one VLAN, the robustness, the query count, report suppression and `no ip igmp snooping` have none.
 - The sizes of frames (`system mtu`) are the ones that hold from the next start; the state tree has no leaf for the sizes in use, and a size that waits for a reload when the gateway starts is not listed as waiting.
 - Nothing shows a key of a user of SNMP, so the gateway types the keys with a user that is new or whose group or protocols change: other keys alone change nothing, and a user that a change that failed removed is not made again. SNMP has nodes for version 3 alone: users, groups, views and hosts of traps; communities, informs, the location, the contact and users of another engine have none, and several hosts print in an order the grammar does not know.
