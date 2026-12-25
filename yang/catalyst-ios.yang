@@ -223,6 +223,16 @@ module catalyst-ios {
       }
     }
     container system {
+      leaf mtu {
+        ios:cli "system mtu {}";
+        type uint16 { range "1500..1998"; }
+        default "1500";
+      }
+      leaf mtu-jumbo {
+        ios:cli "system mtu jumbo {}";
+        type uint16 { range "1500..9198"; }
+        default "1500";
+      }
       leaf mtu-routing {
         ios:cli "system mtu routing {}";
         type uint16 { range "1500..9198"; }

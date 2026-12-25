@@ -56,25 +56,26 @@ const (
 
 // Commands the switch knows.
 const (
-	cmdEnable       = "enable"
-	cmdExit         = "exit"
-	cmdEnd          = "end"
-	cmdShowRunning  = "show running-config"
-	cmdShowStartup  = "show startup-config"
-	cmdShowVersion  = "show version"
-	cmdShowReload   = "show reload"
-	cmdShowClock    = "show clock"
-	cmdConfigure    = "configure terminal"
-	cmdTimed        = "configure terminal revert timer "
-	cmdConfirm      = "configure confirm"
-	cmdRevert       = "configure revert now"
-	cmdReplace      = "configure replace "
-	replaceOptions  = " list force"
-	cmdWriteMemory  = "write memory"
-	cmdReload       = "reload"
-	cmdReloadIn     = "reload in "
-	cmdReloadCancel = "reload cancel"
-	cmdTerminal     = "terminal "
+	cmdEnable        = "enable"
+	cmdExit          = "exit"
+	cmdEnd           = "end"
+	cmdShowRunning   = "show running-config"
+	cmdShowStartup   = "show startup-config"
+	cmdShowVersion   = "show version"
+	cmdShowReload    = "show reload"
+	cmdShowClock     = "show clock"
+	cmdShowSystemMTU = "show system mtu"
+	cmdConfigure     = "configure terminal"
+	cmdTimed         = "configure terminal revert timer "
+	cmdConfirm       = "configure confirm"
+	cmdRevert        = "configure revert now"
+	cmdReplace       = "configure replace "
+	replaceOptions   = " list force"
+	cmdWriteMemory   = "write memory"
+	cmdReload        = "reload"
+	cmdReloadIn      = "reload in "
+	cmdReloadCancel  = "reload cancel"
+	cmdTerminal      = "terminal "
 )
 
 // firstUptime is how long the switch has run when it is first used.
@@ -117,6 +118,9 @@ type Switch struct {
 	// cfg is the running configuration, set at first use.
 	cfg     *conf.Config
 	startup string
+	// sizes are the frames in use since the switch started: those of the
+	// slow ports, and those of the gigabit ports.
+	sizes [2]string
 	// modified tells that config mode was entered since the configuration
 	// was saved: a reload then asks whether to save.
 	modified bool
@@ -196,7 +200,7 @@ func (s *Switch) Boots() int {
 func (s *Switch) Running() string {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	return s.config().Text()
+	return s.printed()
 }
 
 // Pending tells whether a rollback is pending.
@@ -225,16 +229,48 @@ func (s *Switch) now() time.Time {
 func (s *Switch) config() *conf.Config {
 	if s.cfg == nil {
 		s.load(s.RunningConfig)
-		s.startup = s.cfg.Text()
+		s.start()
+		s.startup = s.printed()
 		s.booted = s.now().Add(-firstUptime)
 	}
 	return s.cfg
 }
 
-// load makes text the running configuration. Called with mu held.
+// load makes text the running configuration, with what the switch keeps
+// beside it as it is. Called with mu held.
 func (s *Switch) load(text string) {
 	tree, _ := conf.Parse(ios.Grammar(), text)
+	if s.cfg != nil {
+		tree = ios.WithBeside(tree, s.cfg.Tree())
+	}
 	s.cfg = conf.NewConfig(ios.Grammar(), tree)
+}
+
+// printed is the running configuration as the switch prints it: without
+// what it keeps beside it. Called with mu held.
+func (s *Switch) printed() string {
+	return conf.NewConfig(ios.Grammar(), ios.WithoutBeside(s.config().Tree())).Text()
+}
+
+// mtu is what "show system mtu" prints: the sizes in use since the switch
+// started, and those of the configuration where they differ. Called with
+// mu held.
+func (s *Switch) mtu() string {
+	mtu, jumbo := ios.FrameSizes(s.config().Tree())
+	var b strings.Builder
+	for i, size := range []struct{ name, due string }{{"System", mtu}, {"System Jumbo", jumbo}} {
+		fmt.Fprintf(&b, "%s MTU size is %s bytes\n", size.name, s.sizes[i])
+		if size.due != s.sizes[i] {
+			fmt.Fprintf(&b, "On next reload, %s MTU will be %s bytes\n", size.name, size.due)
+		}
+	}
+	return b.String() + "System Alternate MTU size is 1500 bytes\nRouting MTU size is 1500 bytes\n"
+}
+
+// start takes the sizes of the frames the configuration holds into use.
+// Called with mu held.
+func (s *Switch) start() {
+	s.sizes[0], s.sizes[1] = ios.FrameSizes(s.cfg.Tree())
 }
 
 // rollBack returns to the configuration kept, but for the sticky lines
@@ -505,7 +541,7 @@ func (c *conn) exec(cmd string) (quit bool, err error) {
 		return false, nil
 	case cmd == cmdShowRunning:
 		s.mu.Lock()
-		text := s.config().Text()
+		text := s.printed()
 		s.mu.Unlock()
 		return false, c.print(fmt.Sprintf(runningHeader, len(text)) + ended(text) + "\n")
 	case cmd == cmdShowStartup:
@@ -516,11 +552,16 @@ func (c *conn) exec(cmd string) (quit bool, err error) {
 		return false, c.print(fmt.Sprintf(startupHeader, len(text)) + ended(text) + "\n")
 	case cmd == cmdShowVersion:
 		return false, c.print(s.version())
+	case cmd == cmdShowSystemMTU:
+		s.mu.Lock()
+		text := s.mtu()
+		s.mu.Unlock()
+		return false, c.print(text)
 	case cmd == cmdShowClock:
 		return false, c.print(s.now().UTC().Format(clockLayout) + "\n")
 	case cmd == cmdWriteMemory:
 		s.mu.Lock()
-		s.startup, s.modified = s.config().Text(), false
+		s.startup, s.modified = s.printed(), false
 		s.saves++
 		s.mu.Unlock()
 		return false, c.print(writeDone)
@@ -530,7 +571,7 @@ func (c *conn) exec(cmd string) (quit bool, err error) {
 	case strings.HasPrefix(cmd, cmdTimed):
 		s.mu.Lock()
 		s.archives++
-		s.pending = &kept{file: fmt.Sprintf("flash:%s-%s-%d", s.name(), s.now().UTC().Format(archiveLayout), s.archives), text: s.config().Text()}
+		s.pending = &kept{file: fmt.Sprintf("flash:%s-%s-%d", s.name(), s.now().UTC().Format(archiveLayout), s.archives), text: s.printed()}
 		s.sticky = nil
 		file := s.pending.file
 		s.mu.Unlock()

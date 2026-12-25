@@ -4,6 +4,7 @@ go_library(
     name = "ios",
     srcs = [
         "aaa.go",
+        "beside.go",
         "clock.go",
         "dialect.go",
         "grammar.go",

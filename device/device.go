@@ -72,6 +72,7 @@ func New(root *conf.Node, opts Options) *Switch {
 	o := opts.Options
 	o.Timed = ios.RevertTimer
 	o.Admit = ios.Unmanaged
+	o.Beside = ios.Beside
 	o.Version = s.learnRunning
 	o.Image = label
 	o.Restarted = func() {

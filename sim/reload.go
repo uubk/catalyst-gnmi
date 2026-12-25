@@ -69,7 +69,7 @@ func (c *conn) reloadCommand(cmd string) (known, quit bool, err error) {
 		}
 		if strings.HasPrefix(strings.ToLower(strings.TrimSpace(answer)), "y") {
 			s.mu.Lock()
-			s.startup, s.modified = s.config().Text(), false
+			s.startup, s.modified = s.printed(), false
 			s.saves++
 			s.mu.Unlock()
 		}
@@ -112,6 +112,7 @@ func (s *Switch) Reload() {
 	s.mu.Lock()
 	s.config()
 	s.load(s.startup)
+	s.start()
 	s.pending, s.sticky, s.modified, s.reloadAt = nil, nil, false, time.Time{}
 	s.booted = s.now()
 	s.boots++

@@ -87,10 +87,10 @@ func grammar() *Node {
 		username(),
 		aaa(),
 		clock(),
-		Container("system", "",
+		Container(nodeSystem, "", join(systemMTU(), []any{
 			// Printed always; another value takes a reload.
 			Leaf("mtu-routing", "system mtu routing {}", Uint(1500, 9198), ReadOnly()),
-		),
+		})...),
 		raGuard(),
 		vtp(),
 		mkaPolicy(),

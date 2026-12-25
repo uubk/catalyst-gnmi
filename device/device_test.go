@@ -194,6 +194,47 @@ func TestChangeRollbackLeftovers(t *testing.T) {
 	}
 }
 
+// The switch keeps the size of jumbo frames beside its configuration: it
+// prints no line for it and its rollback leaves it. The gateway reads it
+// with the configuration, and takes it back itself after a change that
+// fails.
+func TestChangeBeside(t *testing.T) {
+	const jumbo, refused = "9198", "ip domain-name example.org"
+	size := func(tree conf.Tree) any {
+		system, _ := tree["system"].(conf.Tree)
+		return system["mtu-jumbo"]
+	}
+	b := newBench(t, capture(t), func(sw *sim.Switch) {
+		sw.Refuse = map[string]string{refused: "% Refused\n"}
+	})
+	before := b.sw.Running()
+	after, err := b.dev.Change(t.Context(), set(jumbo, "system", "mtu-jumbo"), done)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if size(after.Tree) != jumbo || b.sw.Running() != before {
+		t.Errorf("after the change the gateway reads %v, want %s, and the switch prints\n%s\nwant\n%s", size(after.Tree), jumbo, b.sw.Running(), before)
+	}
+
+	_, err = b.dev.Change(t.Context(), func(tree conf.Tree) (conf.Tree, error) {
+		tree, err := set("9000", "system", "mtu-jumbo")(tree)
+		if err != nil {
+			return nil, err
+		}
+		return set("example.org", "ip", "domain-name")(tree)
+	}, done)
+	if status.Code(err) != codes.Aborted {
+		t.Fatalf("Change: %v; want Aborted", err)
+	}
+	now, err := b.dev.Read(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if size(now.Tree) != jumbo {
+		t.Errorf("after the change that failed the switch holds %v, want %s", size(now.Tree), jumbo)
+	}
+}
+
 // A switch the rollback does not protect is not changed.
 func TestChangeUnmanaged(t *testing.T) {
 	b := newBench(t, edited(t, capture(t), "vtp mode transparent\n", ""), nil)

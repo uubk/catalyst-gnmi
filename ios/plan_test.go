@@ -126,3 +126,32 @@ func TestRefusal(t *testing.T) {
 		}
 	}
 }
+
+func TestMTULines(t *testing.T) {
+	const (
+		plain   = "System MTU size is 1500 bytes\nSystem Jumbo MTU size is 1500 bytes\nSystem Alternate MTU size is 1500 bytes\nRouting MTU size is 1500 bytes\n"
+		waiting = "System MTU size is 1500 bytes\nOn next reload, System MTU will be 1600 bytes\nSystem Jumbo MTU size is 1500 bytes\n" +
+			"On next reload, System Jumbo MTU will be 9198 bytes\nSystem Alternate MTU size is 1500 bytes\nRouting MTU size is 1500 bytes\n"
+		inUse     = "System MTU size is 1500 bytes\nSystem Jumbo MTU size is 9198 bytes\nSystem Alternate MTU size is 1500 bytes\nRouting MTU size is 1500 bytes\n"
+		returning = "System MTU size is 1500 bytes\nSystem Jumbo MTU size is 9198 bytes\nOn next reload, System Jumbo MTU will be 1500 bytes\n"
+	)
+	for _, tc := range []struct{ name, shown, want string }{
+		{"nothing set", plain, ""},
+		{"waiting for a reload", waiting, "system mtu 1600\nsystem mtu jumbo 9198\n"},
+		{"in use", inUse, "system mtu jumbo 9198\n"},
+		{"taken back, in use until a reload", returning, ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := mtuLines(tc.shown)
+			if err != nil || got != tc.want {
+				t.Errorf("mtuLines = %q, %v; want %q", got, err, tc.want)
+			}
+			if tree, unparsed := conf.Parse(Grammar(), got); len(unparsed) != 0 || len(tree) != min(len(got), 1) {
+				t.Errorf("the lines %q parse to %v, without a command %v", got, tree, unparsed)
+			}
+		})
+	}
+	if _, err := mtuLines("% Invalid input detected at '^' marker.\n"); err == nil {
+		t.Error("mtuLines takes what is no answer to show system mtu")
+	}
+}
