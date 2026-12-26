@@ -89,11 +89,12 @@ func policySuites(_, policy Tree) {
 	}
 }
 
-// keyChain is the key chains of MACsec by name. The switch prints a chain
-// with its keys only: one without a key stands in no configuration, and no
-// rollback takes it away. It prints the keys in the order they were made,
-// three blanks deep, each with its algorithm. The removal of the last key
-// removes the chain and leaves its mode.
+// keyChain is the key chains of MACsec by name, which the switch prints in
+// the order of their names. It prints a chain with its keys only: one
+// without a key stands in no configuration, and no rollback takes it away.
+// It prints the keys in the order they were made, three blanks deep, each
+// with its algorithm. The removal of the last key removes the chain and
+// leaves its mode.
 //
 // The algorithm decides the length of the key, 32 hex digits for AES-128
 // and 64 for AES-256, which the switch tells in its own words ("Rejecting:
@@ -104,7 +105,7 @@ func policySuites(_, policy Tree) {
 // configuration.
 func keyChain() *Node {
 	return Container("key", "",
-		List("chain", "key chain {name} macsec", "name", Content(), Prompt("config-keychain-macsec"),
+		List("chain", "key chain {name} macsec", "name", Sorted(), Content(), Prompt("config-keychain-macsec"),
 			Leaf("name", "", String),
 			Leaf("description", "description {}", Text, Overwrites()),
 			List("key", "key {id}", "id", Indent(2), Prompt("config-keychain-macsec-key"), Fills(keyAlgorithm),
@@ -114,6 +115,9 @@ func keyChain() *Node {
 					Admits(algorithmOfKey)),
 				Leaf("key-string", "key-string {}", key, Secret(keyMask), Overwrites(),
 					AdmitsRemoval(always("a key keeps its key-string: remove the key"))),
+				// From when to when the key holds by the clock of the
+				// switch: "00:00:00 Jan 1 2027 infinite".
+				Leaf("lifetime-local", "lifetime local {}", Text, Overwrites()),
 			),
 		),
 	)

@@ -57,13 +57,20 @@ func own(text string) map[int]bool {
 	return out
 }
 
+// denyPadded is how the switch prints "deny" in an access list, as wide
+// as "permit"; the grammar prints one blank after it.
+const denyPadded = " deny   "
+
 // significant is the lines of a configuration that carry content, without
-// the trailing blanks the switch prints after some lines and without the
-// lines in skip, numbered from 1.
+// the trailing blanks the switch prints after some lines, the blanks it
+// pads "deny" with, and without the lines in skip, numbered from 1.
 func significant(text string, skip map[int]bool) []string {
 	var out []string
 	for i, line := range strings.Split(text, "\n") {
 		line = strings.TrimRight(line, " \r")
+		if rest, ok := strings.CutPrefix(line, denyPadded); ok {
+			line = " deny " + rest
+		}
 		if line != "" && line != "!" && !skip[i+1] {
 			out = append(out, line)
 		}

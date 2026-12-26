@@ -42,7 +42,7 @@ var (
 // them for lines of its own rollback as well, whose last "no key" takes the
 // key chain away before its "no key chain" finds none: "% No such
 // key-chain".
-var notices = slices.Concat(policyOpenNote.Lines[:1], suiteNote.Lines, chainRemoveNote.Lines,
+var notices = slices.Concat(policyOpenNote.Lines[:1], suiteNote.Lines, chainRemoveNote.Lines, directionNote.Lines,
 	[]*regexp.Regexp{regexp.MustCompile(`^% No such key-chain$`)})
 
 // refusal reports whether the switch refuses a command with line.

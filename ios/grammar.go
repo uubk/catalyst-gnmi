@@ -96,6 +96,11 @@ func grammar() *Node {
 		})...),
 		raGuard(),
 		vtp(),
+		// A device that shows up at another port signs in there, and its
+		// session at the first port ends; without the line the switch
+		// takes that for a violation.
+		Container("authentication", "", Flag("mac-move-permit", "authentication mac-move permit")),
+		mab(),
 		mkaPolicy(),
 		keyChain(),
 		archive(),
@@ -139,8 +144,33 @@ func logging() *Node {
 		Leaf("buffered", "logging buffered {}", Uint(4096, 2147483647), Overwrites(), Remove("default logging buffered")),
 		Leaf("console", "logging console {}", levels, Overwrites(), Remove("default logging console")),
 		Leaf("trap", "logging trap {}", levels, Overwrites(), Remove("default logging trap"), PrintedAfter("ip")),
+		// The interface whose address the messages come from.
+		Leaf("source-interface", "logging source-interface {}", VlanName, Overwrites(), PrintedAfter("ip")),
 		LeafList("host", "logging host {}", IPv4, PerLine(), Sorted(), Repeats(RepeatTaken), PrintedAfter("ip")),
 	)
+}
+
+// mab is how the switch writes the address of a device as the user name
+// (attribute 1) of a request by MAB: the hex digits in groups, a separator
+// between them. It prints the case of the digits, "lowercase" where none
+// was typed.
+func mab() *Node {
+	return Container("mab", "",
+		Container("request-format-attribute-1", "mab request format attribute 1 groupsize {groupsize} separator {separator} [{case}]",
+			Overwrites(), Fills(mabCase),
+			Leaf("groupsize", "", Enum("1", "2", "4", "12")),
+			Leaf("separator", "", Enum("-", ":", ".")),
+			Leaf("case", "", Enum(lowerCase, "uppercase")),
+		),
+	)
+}
+
+const lowerCase = "lowercase"
+
+func mabCase(_, format Tree) {
+	if _, ok := format["case"]; !ok {
+		format["case"] = lowerCase
+	}
 }
 
 // clock is the time zone, "clock timezone CET 1 0", and the summer time,

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"reflect"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -18,6 +19,7 @@ const (
 	macsecCapture = "testdata/c3560cx-uplink-macsec.conf"
 	authorCapture = "testdata/c3560cx-author-snooping.conf"
 	deadCapture   = "testdata/c3560cx-dead-server.conf"
+	portCapture   = "testdata/c3560cx-port-lines.conf"
 )
 
 func parsed(t *testing.T, text string) conf.Tree {
@@ -518,5 +520,185 @@ func TestPrintedLines(t *testing.T) {
 		"no spanning-tree portfast edge bpdufilter default", "no spanning-tree loopguard default"}
 	if got := planned(t, parsed(t, text), parsed(t, bare)); !slices.Equal(got, cut) {
 		t.Errorf("taken back:\n%s\nwant:\n%s", strings.Join(got, "\n"), strings.Join(cut, "\n"))
+	}
+}
+
+// The lines typed are those a WS-C3560CX-8PC-S took, the lines taken back
+// those its own rollback typed, or the removal of the block where it
+// emptied the block first.
+func TestPortLines(t *testing.T) {
+	const (
+		port     = "interface GigabitEthernet0/8"
+		svi      = "interface Vlan901"
+		list     = "ip access-list standard mgmt"
+		lifetime = "lifetime local 00:00:00 Jan 1 2027 infinite"
+	)
+	in := func(block string, lines ...string) []string {
+		return slices.Concat([]string{block}, lines, []string{"exit"})
+	}
+	checkCaptured(t, portCapture, []captured{
+		{"group of servers", []string{"aaa group server radius nac-servers", " server name nac1"},
+			in("aaa group server radius nac-servers", "server name nac1"), []string{"no aaa group server radius nac-servers"}},
+		{"device at another port", []string{"authentication mac-move permit"},
+			[]string{"authentication mac-move permit"}, []string{"no authentication mac-move permit"}},
+		{"address as a name", []string{"mab request format attribute 1 groupsize 2 separator - lowercase"},
+			[]string{"mab request format attribute 1 groupsize 2 separator - lowercase"},
+			[]string{"no mab request format attribute 1 groupsize 2 separator - lowercase"}},
+		{"lifetime of a key", []string{"   " + lifetime},
+			[]string{"key chain spare macsec", "key 01", lifetime, "exit", "exit"},
+			[]string{"key chain spare macsec", "key 01", "no " + lifetime, "exit", "exit"}},
+		{"template of an access port", []string{" dot1x pae authenticator", " dot1x timeout tx-period 10", " spanning-tree portfast edge",
+			" spanning-tree bpdufilter enable", " spanning-tree bpduguard enable", " spanning-tree guard root", " switchport access vlan 6",
+			" switchport mode access", " switchport nonegotiate", " switchport voice vlan 6", " switchport port-security maximum 2",
+			" switchport port-security", " storm-control broadcast level 1.00", " mab", " authentication periodic",
+			" authentication timer reauthenticate server", " ip dhcp snooping trust", " description access template"},
+			in("template t3-access", "dot1x pae authenticator", "dot1x timeout tx-period 10", "spanning-tree portfast edge",
+				"spanning-tree bpdufilter enable", "spanning-tree bpduguard enable", "spanning-tree guard root", "switchport access vlan 6",
+				"switchport mode access", "switchport nonegotiate", "switchport voice vlan 6", "switchport port-security maximum 2",
+				"switchport port-security", "storm-control broadcast level 1.00", "mab", "authentication periodic",
+				"authentication timer reauthenticate server", "ip dhcp snooping trust", "description access template"),
+			in("template t3-access", "no description access template", "no ip dhcp snooping trust",
+				"no authentication timer reauthenticate server", "no authentication periodic", "no mab", "no storm-control broadcast level",
+				"no switchport port-security", "no switchport port-security maximum 2", "no switchport voice vlan 6",
+				"no switchport nonegotiate", "no switchport mode access", "no switchport access vlan 6", "no spanning-tree guard root",
+				"no spanning-tree bpduguard enable", "no spanning-tree bpdufilter enable", "no spanning-tree portfast",
+				"no dot1x timeout tx-period 10", "no dot1x pae authenticator")},
+		{"link one way", []string{" udld port aggressive"}, in(port, "udld port aggressive"), in(port, "no udld port aggressive")},
+		{"frames to a device", []string{" authentication control-direction in"},
+			in(port, "authentication control-direction in"), in(port, "no authentication control-direction in")},
+		{"VLAN without 802.1X", []string{" authentication event no-response action authorize vlan 6"},
+			in(port, "authentication event no-response action authorize vlan 6"),
+			in(port, "no authentication event no-response action authorize vlan 6")},
+		{"timers", []string{" authentication timer restart 30", " authentication timer inactivity 300",
+			" dot1x timeout quiet-period 10", " dot1x max-reauth-req 3"},
+			in(port, "authentication timer restart 30", "authentication timer inactivity 300", "dot1x timeout quiet-period 10",
+				"dot1x max-reauth-req 3"),
+			in(port, "no dot1x max-reauth-req 3", "no dot1x timeout quiet-period 10", "no authentication timer inactivity 300",
+				"no authentication timer restart 30")},
+		{"no keepalive", []string{" no keepalive"}, in(port, "no keepalive"), in(port, "default keepalive")},
+		{"DHCP rate", []string{" ip dhcp snooping limit rate 10"},
+			in(port, "ip dhcp snooping limit rate 10"), in(port, "no ip dhcp snooping limit rate 10")},
+		{"interface with IPv6", []string{svi + "\n no ip address", " ipv6 address 2001:DB8:901::3/64", " ipv6 address autoconfig", " ipv6 enable"},
+			in(svi, "ipv6 address 2001:DB8:901::3/64", "ipv6 address autoconfig", "ipv6 enable"), []string{"no " + svi}},
+		{"IPv6 of an interface", []string{" ipv6 address 2001:DB8:901::3/64", " ipv6 address autoconfig", " ipv6 enable"},
+			in(svi, "ipv6 address 2001:DB8:901::3/64", "ipv6 address autoconfig", "ipv6 enable"),
+			in(svi, "no ipv6 enable", "no ipv6 address autoconfig", "no ipv6 address 2001:DB8:901::3/64")},
+		{"access list", []string{list, " remark management hosts", " permit 192.0.2.7", " permit 192.0.2.0 0.0.0.255", " deny   any log"},
+			in(list, "remark management hosts", "permit 192.0.2.7", "permit 192.0.2.0 0.0.0.255", "deny any log"), []string{"no " + list}},
+		// An entry goes in at the end alone, so those after it go first.
+		{"entry of an access list", []string{" permit 192.0.2.0 0.0.0.255"},
+			in(list, "no deny any log", "permit 192.0.2.0 0.0.0.255", "deny any log"),
+			in(list, "no deny any log", "no permit 192.0.2.0 0.0.0.255", "deny any log")},
+		{"source interfaces", []string{"ip radius source-interface Vlan6 ", "logging source-interface Vlan6"},
+			[]string{"logging source-interface Vlan6", "ip radius source-interface Vlan6"},
+			[]string{"no ip radius source-interface Vlan6", "no logging source-interface Vlan6"}},
+		{"requests and dead servers", []string{"radius-server attribute 6 on-for-login-auth",
+			"radius-server attribute 25 access-request include", "radius-server dead-criteria time 5 tries 3", "radius-server deadtime 5"},
+			[]string{"radius-server attribute 6 on-for-login-auth", "radius-server attribute 25 access-request include",
+				"radius-server dead-criteria time 5 tries 3", "radius-server deadtime 5"},
+			[]string{"no radius-server deadtime 5", "no radius-server dead-criteria time 5 tries 3",
+				"no radius-server attribute 25 access-request include", "no radius-server attribute 6 on-for-login-auth"}},
+	})
+}
+
+// A port prints the template it takes on as one line, and warns of the
+// portfast the template holds.
+func TestSourceTemplate(t *testing.T) {
+	const (
+		port = "interface GigabitEthernet0/8"
+		bare = "template edge\n spanning-tree portfast edge\n switchport mode access\n" + port + "\n"
+		text = bare + " source template edge\n"
+	)
+	if rendered := conf.Render(Grammar(), parsed(t, text)); !strings.Contains(rendered, port+"\n source template edge\n!") {
+		t.Errorf("rendered:\n%s", rendered)
+	}
+	p, err := plan.New(Grammar(), parsed(t, bare), parsed(t, text))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(p.Steps) != 3 || p.Steps[1].Line != "source template edge" {
+		t.Fatalf("added: %v", p.Steps)
+	}
+	const warning = "%Portfast has been configured on GigabitEthernet0/8 but will only"
+	if !slices.ContainsFunc(p.Steps[1].Notes, func(n *regexp.Regexp) bool { return n.MatchString(warning) }) {
+		t.Errorf("%q is no note of the line", warning)
+	}
+	want := []string{port, "no source template edge", "exit"}
+	if got := planned(t, parsed(t, text), parsed(t, bare)); !slices.Equal(got, want) {
+		t.Errorf("taken back: %v, want %v", got, want)
+	}
+}
+
+// The switch answers "authentication control-direction in" on a port
+// without portfast with a line that starts like a refusal.
+func TestDirectionNote(t *testing.T) {
+	const (
+		note = "%Unidirectional control for authentication has no effect when portfast is disabled."
+		bare = "interface GigabitEthernet0/8\n"
+		text = bare + " authentication control-direction in\n authentication port-control auto\n spanning-tree portfast edge\n"
+	)
+	if refusal(note) {
+		t.Errorf("%q counts as a refusal", note)
+	}
+	if !refusal("%Unidirectional control is not supported") {
+		t.Error("another line with a percent sign counts as no refusal")
+	}
+	for _, steps := range [][2]string{{bare, text}, {text, bare}} {
+		p, err := plan.New(Grammar(), parsed(t, steps[0]), parsed(t, steps[1]))
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, st := range p.Steps[1 : len(p.Steps)-1] {
+			if !slices.ContainsFunc(st.Notes, func(n *regexp.Regexp) bool { return n.MatchString(note) }) {
+				t.Errorf("%q may not print the note", st.Line)
+			}
+		}
+	}
+}
+
+func TestAccessListEntries(t *testing.T) {
+	for _, tc := range []struct{ typed, held string }{
+		{"permit 192.0.2.7", "permit 192.0.2.7"},
+		{"permit 192.0.2.0 0.0.0.255", "permit 192.0.2.0 0.0.0.255"},
+		{"deny   any log", "deny any log"},
+		{"permit 192.0.2.0 0.0.0.255 log", "permit 192.0.2.0 0.0.0.255 log"},
+		{"permit host 192.0.2.7", ""},
+		{"permit any 0.0.0.255", ""},
+		{"permit 192.0.2.7 255", ""},
+		{"permit", ""},
+		{"allow any", ""},
+		{"remark management hosts", ""},
+	} {
+		got, err := aclEntry.Canonical(tc.typed)
+		if tc.held == "" {
+			if err == nil {
+				t.Errorf("%q is taken as %q", tc.typed, got)
+			}
+			continue
+		}
+		if err != nil || got != tc.held {
+			t.Errorf("%q: %q, %v; want %q", tc.typed, got, err, tc.held)
+		}
+	}
+}
+
+// The switch prints the case of the digits where none was typed, the
+// address of an interface in upper case, and the key chains by name.
+func TestFormsAsPrinted(t *testing.T) {
+	typed := parsed(t, "mab request format attribute 1 groupsize 2 separator -\n"+
+		"key chain uplink macsec\n key 02\n   key-string 0123456789ABCDEF0123456789ABCDEF\n"+
+		"key chain spare macsec\n key 01\n   key-string 0123456789ABCDEF0123456789ABCDEF\n")
+	rendered := conf.Render(Grammar(), conf.Normalize(Grammar(), typed))
+	if !strings.Contains(rendered, "mab request format attribute 1 groupsize 2 separator - lowercase\n") {
+		t.Errorf("no case of the digits:\n%s", rendered)
+	}
+	if spare, uplink := strings.Index(rendered, "key chain spare"), strings.Index(rendered, "key chain uplink"); spare < 0 || spare > uplink {
+		t.Errorf("key chains not by name:\n%s", rendered)
+	}
+	if got, err := ipv6Address.Canonical("2001:db8:0901::3/64"); err != nil || got != "2001:DB8:901::3/64" {
+		t.Errorf("address: %q, %v", got, err)
+	}
+	if got, err := ipv6Address.Canonical("192.0.2.1/24"); err == nil {
+		t.Errorf("an IPv4 address is taken as %q", got)
 	}
 }

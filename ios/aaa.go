@@ -40,6 +40,13 @@ func aaa() *Node {
 	return Container("aaa", "",
 		Flag("new-model", "aaa new-model", Unset("no aaa new-model"),
 			Admits(func(*Node, Tree, Tree, any) error { return errNewModel }), AdmitsRemoval(always(errNewModel.Error()))),
+		// A group of RADIUS servers by their names, asked in the order
+		// typed, which a method list names after "group". Printed before
+		// the lists.
+		List("group-server-radius", "aaa group server radius {name}", "name", Prompt("config-sg-radius"),
+			Leaf("name", "", String),
+			LeafList("server-name", "server name {}", String, PerLine(), Ordered()),
+		),
 		list("authentication", "aaa authentication {service} {list} {method*}", Enum("login", "enable", "dot1x")),
 		list("authorization", "aaa authorization {service} {list} {method*}", Enum("exec", "network")),
 		list("accounting", "aaa accounting {service} {list} {record} {method*}", Enum("exec", "network", "dot1x", "system"),
@@ -84,10 +91,26 @@ const dynamicAuthorPort = "1700"
 // print between the address and the key.
 func radius() *Node {
 	return Container("radius", "",
-		// The address of a device in the request to let it in.
+		// What the requests to let a device in hold beside its name: the
+		// kind of service asked for (6), the address of the device (8)
+		// and the class a server gave it before (25).
+		Container("attribute-6", "",
+			Flag("on-for-login-auth", "radius-server attribute 6 on-for-login-auth"),
+		),
 		Container("attribute-8", "",
 			Flag("include-in-access-req", "radius-server attribute 8 include-in-access-req"),
 		),
+		Container("attribute-25", "",
+			Flag("access-request-include", "radius-server attribute 25 access-request include"),
+		),
+		// A server counts as dead after so many seconds without an answer
+		// and so many tries in a row, and is then left out for the
+		// minutes of deadtime.
+		Container("dead-criteria", "radius-server dead-criteria [time {time}] [tries {tries}]", Overwrites(),
+			Leaf("time", "", Uint(1, 120)),
+			Leaf("tries", "", Uint(1, 100)),
+		),
+		Leaf("deadtime", "radius-server deadtime {}", Uint(1, 1440), Overwrites()),
 		List("server", "radius server {name}", "name", Prompt("config-radius-server"),
 			Leaf("name", "", String),
 			Container("address", "address ipv4 {host} [auth-port {auth-port}] [acct-port {acct-port}]", Overwrites(),

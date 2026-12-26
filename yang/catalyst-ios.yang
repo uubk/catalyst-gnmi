@@ -53,6 +53,10 @@ module catalyst-ios {
     type string { pattern '[0-9.]+/[0-9]+'; }
   }
 
+  typedef ipv6-interface-address {
+    type string { pattern '[0-9a-fA-F:]+/[0-9]+'; }
+  }
+
   typedef key-digest {
     type string { pattern '[0-9A-F]{32}'; }
   }
@@ -135,6 +139,10 @@ module catalyst-ios {
         ios:cli "logging trap {}";
         type enumeration { enum emergencies; enum alerts; enum critical; enum errors; enum warnings; enum notifications; enum informational; enum debugging; }
       }
+      leaf source-interface {
+        ios:cli "logging source-interface {}";
+        type vlan-interface-name;
+      }
       leaf-list host {
         ios:cli "logging host {}";
         type inet:ipv4-address-no-zone;
@@ -166,6 +174,19 @@ module catalyst-ios {
       leaf new-model {
         ios:cli "aaa new-model";
         type empty;
+      }
+      list group-server-radius {
+        ios:cli "aaa group server radius {name}";
+        key "name";
+        ordered-by user;
+        leaf name {
+          type string;
+        }
+        leaf-list server-name {
+          ios:cli "server name {}";
+          type string;
+          ordered-by user;
+        }
       }
       list authentication {
         ios:cli "aaa authentication {service} {list} {method*}";
@@ -325,6 +346,27 @@ module catalyst-ios {
         type enumeration { enum transparent; enum off; enum client; }
       }
     }
+    container authentication {
+      leaf mac-move-permit {
+        ios:cli "authentication mac-move permit";
+        type empty;
+      }
+    }
+    container mab {
+      container request-format-attribute-1 {
+        ios:cli "mab request format attribute 1 groupsize {groupsize} separator {separator} [{case}]";
+        presence "The command is configured.";
+        leaf groupsize {
+          type enumeration { enum 1; enum 2; enum 4; enum 12; }
+        }
+        leaf separator {
+          type enumeration { enum -; enum :; enum .; }
+        }
+        leaf case {
+          type enumeration { enum lowercase; enum uppercase; }
+        }
+      }
+    }
     container mka {
       list policy {
         ios:cli "mka policy {name}";
@@ -358,7 +400,6 @@ module catalyst-ios {
       list chain {
         ios:cli "key chain {name} macsec";
         key "name";
-        ordered-by user;
         leaf name {
           type string;
         }
@@ -380,6 +421,10 @@ module catalyst-ios {
           leaf key-string {
             ios:cli "key-string {}";
             type key-string;
+          }
+          leaf lifetime-local {
+            ios:cli "lifetime local {}";
+            type string { pattern '\S+( +\S+)*'; }
           }
         }
       }
@@ -514,13 +559,41 @@ module catalyst-ios {
       leaf name {
         type template-name;
       }
+      container dot1x {
+        leaf pae {
+          ios:cli "dot1x pae {}";
+          type enumeration { enum authenticator; enum supplicant; enum both; }
+        }
+        leaf timeout-tx-period {
+          ios:cli "dot1x timeout tx-period {}";
+          type uint16 { range "1..65535"; }
+          default "30";
+        }
+      }
       container spanning-tree {
         leaf portfast {
           ios:cli "spanning-tree portfast {}";
           type enumeration { enum edge; enum "edge trunk"; enum disable; enum network; }
         }
+        leaf bpdufilter {
+          ios:cli "spanning-tree bpdufilter {}";
+          type enumeration { enum enable; enum disable; }
+        }
+        leaf bpduguard {
+          ios:cli "spanning-tree bpduguard {}";
+          type enumeration { enum enable; enum disable; }
+        }
+        leaf guard {
+          ios:cli "spanning-tree guard {}";
+          type enumeration { enum root; enum loop; enum none; }
+        }
       }
       container switchport {
+        leaf access-vlan {
+          ios:cli "switchport access vlan {}";
+          type uint16 { range "1..4094"; }
+          default "1";
+        }
         leaf-list trunk-allowed-vlan {
           ios:cli "switchport trunk allowed vlan {*}";
           type uint16 { range "1..4094"; }
@@ -534,6 +607,66 @@ module catalyst-ios {
           ios:cli "switchport mode {}";
           type enumeration { enum access; enum trunk; }
         }
+        leaf nonegotiate {
+          ios:cli "switchport nonegotiate";
+          type empty;
+        }
+        leaf voice-vlan {
+          ios:cli "switchport voice vlan {}";
+          type union { type uint16 { range "1..4094"; } type enumeration { enum dot1p; enum none; enum untagged; } }
+        }
+        container port-security {
+          leaf maximum {
+            ios:cli "switchport port-security maximum {}";
+            type uint16 { range "1..5120"; }
+            default "1";
+          }
+          leaf enable {
+            ios:cli "switchport port-security";
+            type empty;
+          }
+        }
+      }
+      container storm-control {
+        list level {
+          ios:cli "storm-control {traffic} level {level}";
+          key "traffic";
+          leaf traffic {
+            type enumeration { enum broadcast; enum multicast; enum unicast; }
+          }
+          leaf level {
+            type decimal64 { fraction-digits 2; }
+          }
+        }
+        leaf action {
+          ios:cli "storm-control action {}";
+          type enumeration { enum shutdown; enum trap; }
+        }
+      }
+      leaf mab {
+        ios:cli "mab";
+        type empty;
+      }
+      container authentication {
+        leaf periodic {
+          ios:cli "authentication periodic";
+          type empty;
+        }
+        leaf timer-reauthenticate {
+          ios:cli "authentication timer reauthenticate {}";
+          type union { type uint16 { range "1..65535"; } type enumeration { enum server; } }
+          default "3600";
+        }
+      }
+      container dhcp-snooping {
+        leaf trust {
+          ios:cli "ip dhcp snooping trust";
+          type empty;
+        }
+      }
+      leaf description {
+        ios:cli "description {}";
+        type string { pattern '\S+( +\S+)*'; }
       }
     }
     container interface {
@@ -679,6 +812,12 @@ module catalyst-ios {
             }
           }
         }
+        container udld {
+          leaf port-aggressive {
+            ios:cli "udld port aggressive";
+            type empty;
+          }
+        }
         container macsec {
           leaf network-link {
             ios:cli "macsec network-link";
@@ -686,6 +825,10 @@ module catalyst-ios {
           }
         }
         container authentication {
+          leaf control-direction-in {
+            ios:cli "authentication control-direction in";
+            type empty;
+          }
           leaf event-fail-action {
             ios:cli "authentication event fail action {}";
             type string { pattern '\S+( +\S+)*'; }
@@ -697,6 +840,10 @@ module catalyst-ios {
           leaf event-server-dead-voice {
             ios:cli "authentication event server dead action authorize voice";
             type empty;
+          }
+          leaf event-no-response-vlan {
+            ios:cli "authentication event no-response action authorize vlan {}";
+            type uint16 { range "1..4094"; }
           }
           leaf event-server-alive-reinitialize {
             ios:cli "authentication event server alive action reinitialize";
@@ -734,6 +881,15 @@ module catalyst-ios {
             type union { type uint16 { range "1..65535"; } type enumeration { enum server; } }
             default "3600";
           }
+          leaf timer-restart {
+            ios:cli "authentication timer restart {}";
+            type uint16 { range "1..65535"; }
+            default "60";
+          }
+          leaf timer-inactivity {
+            ios:cli "authentication timer inactivity {}";
+            type uint16 { range "1..65535"; }
+          }
           leaf violation {
             ios:cli "authentication violation {}";
             type enumeration { enum protect; enum replace; enum restrict; enum shutdown; }
@@ -759,10 +915,20 @@ module catalyst-ios {
             ios:cli "dot1x pae {}";
             type enumeration { enum authenticator; enum supplicant; enum both; }
           }
+          leaf timeout-quiet-period {
+            ios:cli "dot1x timeout quiet-period {}";
+            type uint16 { range "1..65535"; }
+            default "60";
+          }
           leaf timeout-tx-period {
             ios:cli "dot1x timeout tx-period {}";
             type uint16 { range "1..65535"; }
             default "30";
+          }
+          leaf max-reauth-req {
+            ios:cli "dot1x max-reauth-req {}";
+            type uint8 { range "1..10"; }
+            default "2";
           }
         }
         container storm-control {
@@ -781,6 +947,12 @@ module catalyst-ios {
             type enumeration { enum shutdown; enum trap; }
           }
         }
+        container keepalive {
+          leaf disable {
+            ios:cli "no keepalive";
+            type empty;
+          }
+        }
         container channel-group {
           ios:cli "channel-group {id} mode {mode}";
           presence "The command is configured.";
@@ -790,6 +962,10 @@ module catalyst-ios {
           leaf mode {
             type enumeration { enum active; enum passive; enum on; enum auto; enum desirable; }
           }
+        }
+        leaf source-template {
+          ios:cli "source template {}";
+          type template-name;
         }
         container spanning-tree {
           leaf portfast {
@@ -810,6 +986,10 @@ module catalyst-ios {
           }
         }
         container dhcp-snooping {
+          leaf limit-rate {
+            ios:cli "ip dhcp snooping limit rate {}";
+            type uint16 { range "1..2048"; }
+          }
           leaf trust {
             ios:cli "ip dhcp snooping trust";
             type empty;
@@ -835,6 +1015,21 @@ module catalyst-ios {
         leaf shutdown {
           ios:cli "shutdown";
           type empty;
+        }
+        container ipv6 {
+          leaf-list address {
+            ios:cli "ipv6 address {}";
+            type ipv6-interface-address;
+            ordered-by user;
+          }
+          leaf address-autoconfig {
+            ios:cli "ipv6 address autoconfig";
+            type empty;
+          }
+          leaf enable {
+            ios:cli "ipv6 enable";
+            type empty;
+          }
         }
       }
     }
@@ -996,6 +1191,32 @@ module catalyst-ios {
           type empty;
         }
       }
+      container access-list {
+        list standard {
+          ios:cli "ip access-list standard {name}";
+          key "name";
+          ordered-by user;
+          leaf name {
+            type string;
+          }
+          leaf-list remark {
+            ios:cli "remark {}";
+            type string { pattern '\S+( +\S+)*'; }
+            ordered-by user;
+          }
+          leaf-list entry {
+            ios:cli "{}";
+            type union { type string { pattern '(permit|deny) [0-9.]+ [0-9.]+ log'; } type string { pattern '(permit|deny) ((any|[0-9.]+) log|[0-9.]+ [0-9.]+)'; } type string { pattern '(permit|deny) (any|[0-9.]+)'; } }
+            ordered-by user;
+          }
+        }
+      }
+      container radius {
+        leaf source-interface {
+          ios:cli "ip radius source-interface {}";
+          type vlan-interface-name;
+        }
+      }
     }
     container snmp-server {
       list user {
@@ -1076,11 +1297,37 @@ module catalyst-ios {
       }
     }
     container radius {
+      container attribute-6 {
+        leaf on-for-login-auth {
+          ios:cli "radius-server attribute 6 on-for-login-auth";
+          type empty;
+        }
+      }
       container attribute-8 {
         leaf include-in-access-req {
           ios:cli "radius-server attribute 8 include-in-access-req";
           type empty;
         }
+      }
+      container attribute-25 {
+        leaf access-request-include {
+          ios:cli "radius-server attribute 25 access-request include";
+          type empty;
+        }
+      }
+      container dead-criteria {
+        ios:cli "radius-server dead-criteria [time {time}] [tries {tries}]";
+        presence "The command is configured.";
+        leaf time {
+          type uint8 { range "1..120"; }
+        }
+        leaf tries {
+          type uint8 { range "1..100"; }
+        }
+      }
+      leaf deadtime {
+        ios:cli "radius-server deadtime {}";
+        type uint16 { range "1..1440"; }
       }
       list server {
         ios:cli "radius server {name}";

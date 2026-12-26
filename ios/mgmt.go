@@ -3,6 +3,7 @@ package ios
 import (
 	"crypto/md5"
 	"encoding/hex"
+	"fmt"
 	"regexp"
 	"strings"
 
@@ -58,7 +59,63 @@ func ip() *Node {
 			pubkeyChain(),
 		),
 		Container("scp", "", Flag("server-enable", "ip scp server enable")),
+		accessLists(),
+		// The interface whose address the requests to the RADIUS servers
+		// come from. The switch prints a blank after it.
+		Container("radius", "", Leaf("source-interface", "ip radius source-interface {}", VlanName, Overwrites())),
 	)
+}
+
+// accessLists is the standard access lists by name: addresses a login from
+// the network may come from, where the VTY lines name the list. The switch
+// prints the entries in the order typed, and "deny" with three blanks
+// after it, as wide as "permit". A remark stands where it was typed, before
+// the entry it is about; the grammar holds the remarks of a list apart from
+// its entries, each in their order.
+func accessLists() *Node {
+	return Container("access-list", "",
+		List("standard", "ip access-list standard {name}", "name", Prompt("config-std-nacl"),
+			Leaf("name", "", String),
+			LeafList("remark", "remark {}", Text, PerLine(), Ordered()),
+			LeafList("entry", "{}", aclEntry, PerLine(), Ordered()),
+		),
+	)
+}
+
+// aclEntry is an entry of a standard access list as the switch prints it:
+// "permit" or "deny" before "any", an address or an address with the bits
+// that may differ, and "log" for a match that is logged. A host typed as
+// "host 192.0.2.7" prints as its address alone.
+var aclEntry = Union(aclRule(4), aclRule(3), aclRule(2))
+
+func aclRule(words int) *Type {
+	pattern := map[int]string{
+		2: `(any|[0-9.]+)`,
+		3: `((any|[0-9.]+) log|[0-9.]+ [0-9.]+)`,
+		4: `[0-9.]+ [0-9.]+ log`,
+	}[words]
+	return Phrase("", fmt.Sprintf(`string { pattern '(permit|deny) %s'; }`, pattern), words, func(w []string) (string, error) {
+		line := strings.Join(w, " ")
+		if w[0] != "permit" && w[0] != "deny" {
+			return "", fmt.Errorf("%q is no permit or deny line", line)
+		}
+		rest := w[1:]
+		if rest[len(rest)-1] == "log" {
+			rest = rest[:len(rest)-1]
+		}
+		if len(rest) == 0 || len(rest) > 2 || len(rest) == 2 && rest[0] == "any" {
+			return "", fmt.Errorf(`%q is not "any", an address or an address with its wildcard bits, and "log" at most after it`, line)
+		}
+		for i, word := range rest {
+			if i == 0 && word == "any" {
+				continue
+			}
+			if _, err := IPv4.Canonical(word); err != nil {
+				return "", fmt.Errorf(`%q: %q is not "any" nor an address; the switch prints a host by its address alone`, line, word)
+			}
+		}
+		return line, nil
+	})
 }
 
 // Names of the nodes of the client keys.
