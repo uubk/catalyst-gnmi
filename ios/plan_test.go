@@ -289,3 +289,26 @@ func TestTemplateLines(t *testing.T) {
 		}
 	}
 }
+
+// The name of a key ends at the 32 hex digits the switch keeps of it.
+func TestMACsecKeyName(t *testing.T) {
+	const kept = "0123456789ABCDEF0123456789ABCDEF"
+	tree := parsed(t, "key chain uplink macsec\n key "+kept+"\n   cryptographic-algorithm aes-128-cmac\n   key-string "+kept+"\n")
+	data, err := conf.MarshalJSON(YANGModule(), Grammar(), tree)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		name  string
+		taken bool
+	}{
+		{kept, true},
+		{kept + "01", false},
+		{kept + kept, false},
+	} {
+		named := strings.Replace(string(data), `"id": "`+kept+`"`, `"id": "`+tc.name+`"`, 1)
+		if _, err := conf.UnmarshalJSON(YANGModule(), Grammar(), []byte(named)); (err == nil) != tc.taken {
+			t.Errorf("a name of %d digits: %v; taken %v is wanted", len(tc.name), err, tc.taken)
+		}
+	}
+}

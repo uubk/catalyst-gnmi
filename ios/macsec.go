@@ -22,15 +22,17 @@ const (
 
 // macsecKeyID names a key, the CKN of MKA: an even number of hex digits
 // ("key 1" is "% Invalid input"), which the switch prints in upper case.
-var macsecKeyID = Typedef("macsec-key-id", `string { pattern '([0-9A-Fa-f]{2}){1,32}'; }`, func(s string) (string, error) {
+// A WS-C3560CX-8PC-S on 15.2(7)E9 takes 64 digits without a word and keeps
+// the first 32, so the name ends there.
+var macsecKeyID = Typedef("macsec-key-id", `string { pattern '([0-9A-Fa-f]{2}){1,16}'; }`, func(s string) (string, error) {
 	if !keyIDRE.MatchString(s) {
-		return "", fmt.Errorf("%q is not an even number of hex digits, 64 at most", s)
+		return "", fmt.Errorf("%q is not an even number of hex digits, 32 at most", s)
 	}
 	return strings.ToUpper(s), nil
 })
 
 var (
-	keyIDRE = regexp.MustCompile(`^([0-9A-Fa-f]{2}){1,32}$`)
+	keyIDRE = regexp.MustCompile(`^([0-9A-Fa-f]{2}){1,16}$`)
 )
 
 // policyOpenNote is what the switch prints where a policy that exists is

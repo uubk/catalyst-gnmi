@@ -62,7 +62,7 @@ module catalyst-ios {
   }
 
   typedef macsec-key-id {
-    type string { pattern '([0-9A-Fa-f]{2}){1,32}'; }
+    type string { pattern '([0-9A-Fa-f]{2}){1,16}'; }
   }
 
   typedef port-channel-name {
