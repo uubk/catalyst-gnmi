@@ -3,7 +3,7 @@
 - The grammar leaves the `crypto pki` blocks out: the certificate of the web interface is the switch's own.
 - Blanks around a line of a banner are dropped, as the engine holds a text of several lines.
 - A trunk that allows no VLAN or all but some (`switchport trunk allowed vlan none`, `except`) has no node; such a line counts as one without a command.
-- MACsec covers a link between two switches with pre-shared keys. The description and the lifetimes of a key chain, a policy without replay protection (`no replay-protection`), `macsec` for a host that signs in with 802.1X and `macsec replay-protection` of a port have no nodes.
+- MACsec covers a link between two switches with pre-shared keys. The lifetimes of a key and `macsec` for a host that signs in with 802.1X have no nodes. Nor has a policy without replay protection (`no replay-protection`): the one line that brings the check back is that of a window of 0, which the engine cannot tell from a window. `macsec replay-protection` of a port is for CTS alone, as the switch says when it is typed.
 - The RA guard has no node for `match` of a policy, nor for the VLANs of a port's policy; a VLAN has one policy, and of two the switch holds for it the grammar reads the last.
 - IGMP snooping has nodes for the querier and the wait after a leave; the lines of one VLAN, the robustness, the query count, report suppression and `no ip igmp snooping` have none.
 - The sizes of frames (`system mtu`) are the ones that hold from the next start; the state tree has no leaf for the sizes in use, and a size that waits for a reload when the gateway starts is not listed as waiting.

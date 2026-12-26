@@ -362,6 +362,10 @@ module catalyst-ios {
         leaf name {
           type string;
         }
+        leaf description {
+          ios:cli "description {}";
+          type string { pattern '\S+( +\S+)*'; }
+        }
         list key {
           ios:cli "key {id}";
           key "id";

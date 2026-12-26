@@ -106,6 +106,7 @@ func keyChain() *Node {
 	return Container("key", "",
 		List("chain", "key chain {name} macsec", "name", Content(), Prompt("config-keychain-macsec"),
 			Leaf("name", "", String),
+			Leaf("description", "description {}", Text, Overwrites()),
 			List("key", "key {id}", "id", Indent(2), Prompt("config-keychain-macsec-key"), Fills(keyAlgorithm),
 				RemoveLeaves(noKeysLeft),
 				Leaf("id", "", macsecKeyID),

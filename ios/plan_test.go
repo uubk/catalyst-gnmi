@@ -472,3 +472,25 @@ func TestSNMPLocationLines(t *testing.T) {
 		t.Errorf("taken back: %q, want %q", got, want)
 	}
 }
+
+// A key chain prints its description before its keys, as a
+// WS-C3560CX-8PC-S on 15.2(7)E9 does, whose rollback takes it back with
+// "no" and the line.
+func TestKeyChainDescription(t *testing.T) {
+	const (
+		keys    = " key 01\n   cryptographic-algorithm aes-128-cmac\n   key-string 12345678901234567890123456789012\n"
+		inChain = "key chain uplink macsec"
+		note    = " description to the core\n"
+		unnamed = inChain + "\n" + keys
+		named   = inChain + "\n" + note + keys
+	)
+	if got := conf.Render(Grammar(), parsed(t, named)); !strings.Contains(got, "!\n"+named+"!\n") {
+		t.Errorf("rendered:\n%s\nswitch:\n%s", got, named)
+	}
+	if got, want := planned(t, parsed(t, unnamed), parsed(t, named)), []string{inChain, "description to the core", "exit"}; !slices.Equal(got, want) {
+		t.Errorf("added: %q, want %q", got, want)
+	}
+	if got, want := planned(t, parsed(t, named), parsed(t, unnamed)), []string{inChain, "no description to the core", "exit"}; !slices.Equal(got, want) {
+		t.Errorf("taken back: %q, want %q", got, want)
+	}
+}
