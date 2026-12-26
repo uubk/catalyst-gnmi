@@ -31,6 +31,9 @@ func YANGModule() Module {
 
 var (
 	typed = Evidenced(Typed)
+	// printed marks a line known from Cisco's manuals alone: no probe was
+	// allowed to type it on a switch in service.
+	printed = Evidenced(Printed)
 	// hostname is one word without the characters that end it in a prompt,
 	// by which the session reads the mode, and without "?", which asks for
 	// help.
@@ -100,6 +103,9 @@ func grammar() *Node {
 		spanningTree(),
 		errdisable(),
 		vlan(),
+		// A switch runs CDP unless told not to; "cdp run" stands between
+		// the VLANs and "lldp run" where the switch prints its defaults.
+		Container("cdp", "", Bool("run", "cdp run", true, printed)),
 		Container("lldp", "", Flag("run", "lldp run")),
 		template(),
 		interfaces(),

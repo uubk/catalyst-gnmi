@@ -494,3 +494,29 @@ func TestKeyChainDescription(t *testing.T) {
 		t.Errorf("taken back: %q, want %q", got, want)
 	}
 }
+
+// The lines no probe typed on a switch in service, as Cisco's manuals
+// print them, where the switch prints its defaults.
+func TestPrintedLines(t *testing.T) {
+	const text = "ip device tracking\n" +
+		"spanning-tree mode rapid-pvst\nspanning-tree loopguard default\nspanning-tree portfast edge bpdufilter default\n" +
+		"no cdp run\n" +
+		"line vty 0 4\n access-class mgmt in\n transport input ssh\n"
+	bare := "spanning-tree mode rapid-pvst\nline vty 0 4\n transport input ssh\n"
+	rendered := conf.Render(Grammar(), parsed(t, text))
+	for _, line := range strings.Split(strings.TrimSuffix(text, "\n"), "\n") {
+		if !strings.Contains(rendered, line+"\n") {
+			t.Errorf("rendered lacks %q:\n%s", line, rendered)
+		}
+	}
+	add := []string{"spanning-tree loopguard default", "spanning-tree portfast edge bpdufilter default", "no cdp run", "ip device tracking",
+		"line vty 0 4", "access-class mgmt in", "exit"}
+	if got := planned(t, parsed(t, bare), parsed(t, text)); !slices.Equal(got, add) {
+		t.Errorf("added:\n%s\nwant:\n%s", strings.Join(got, "\n"), strings.Join(add, "\n"))
+	}
+	cut := []string{"line vty 0 4", "no access-class mgmt in", "exit", "no ip device tracking", "cdp run",
+		"no spanning-tree portfast edge bpdufilter default", "no spanning-tree loopguard default"}
+	if got := planned(t, parsed(t, text), parsed(t, bare)); !slices.Equal(got, cut) {
+		t.Errorf("taken back:\n%s\nwant:\n%s", strings.Join(got, "\n"), strings.Join(cut, "\n"))
+	}
+}

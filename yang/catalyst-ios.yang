@@ -408,6 +408,11 @@ module catalyst-ios {
         ios:cli "spanning-tree mode {}";
         type enumeration { enum pvst; enum rapid-pvst; enum mst; }
       }
+      leaf loopguard-default {
+        ios:cli "spanning-tree loopguard default";
+        ios:evidence printed;
+        type empty;
+      }
       container portfast {
         leaf edge-default {
           ios:cli "spanning-tree portfast edge default";
@@ -415,6 +420,11 @@ module catalyst-ios {
         }
         leaf edge-bpduguard-default {
           ios:cli "spanning-tree portfast edge bpduguard default";
+          type empty;
+        }
+        leaf edge-bpdufilter-default {
+          ios:cli "spanning-tree portfast edge bpdufilter default";
+          ios:evidence printed;
           type empty;
         }
       }
@@ -482,6 +492,14 @@ module catalyst-ios {
           ios:cli "name {}";
           type string;
         }
+      }
+    }
+    container cdp {
+      leaf run {
+        ios:cli "cdp run";
+        ios:evidence printed;
+        type boolean;
+        default true;
       }
     }
     container lldp {
@@ -857,6 +875,11 @@ module catalyst-ios {
           ios:cli "ip device tracking probe delay {}";
           type uint8 { range "1..120"; }
         }
+        leaf enable {
+          ios:cli "ip device tracking";
+          ios:evidence printed;
+          type empty;
+        }
       }
       container igmp {
         container snooping {
@@ -1145,6 +1168,13 @@ module catalyst-ios {
         }
         leaf last {
           type uint8 { range "0..15"; }
+        }
+        container access-class {
+          leaf in {
+            ios:cli "access-class {} in";
+            ios:evidence printed;
+            type string;
+          }
         }
         container login {
           ios:cli "login [local {local}]";

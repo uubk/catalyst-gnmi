@@ -33,6 +33,9 @@ func ip() *Node {
 		// asks the device on it for its address; none without a line.
 		Container("device-tracking", "", PrintedAfter("system"),
 			Leaf("probe-delay", "ip device tracking probe delay {}", Uint(1, 120), Overwrites()),
+			// Off on a WS-C3560CX-8PC-S as built; on, the switch keeps
+			// the addresses of the devices on all its ports.
+			Flag("enable", "ip device tracking", printed),
 		),
 		igmp(),
 		Leaf("default-gateway", "ip default-gateway {}", IPv4, Overwrites()),
@@ -147,6 +150,8 @@ func lines() *Node {
 		List("vty", "line vty {first} {last}", "first last", join([]any{Fixed(), Sorted(), Prompt(promptLine),
 			Leaf("first", "", Uint(0, 15)),
 			Leaf("last", "", Uint(0, 15)),
+			// The access list a login from the network has to pass.
+			Container("access-class", "", Leaf("in", "access-class {} in", String, Overwrites(), printed)),
 		}, content())...),
 	)
 }

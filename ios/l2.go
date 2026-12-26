@@ -79,9 +79,11 @@ func spanningTree() *Node {
 	return Container("spanning-tree", "",
 		Leaf("mode", "spanning-tree mode {}", Enum("pvst", "rapid-pvst", "mst"), Overwrites(),
 			AdmitsRemoval(always("the switch always runs a spanning tree mode"))),
+		Flag("loopguard-default", "spanning-tree loopguard default", printed),
 		Container("portfast", "",
 			Flag("edge-default", "spanning-tree portfast edge default", Notes(portfastNotes)),
 			Flag("edge-bpduguard-default", "spanning-tree portfast edge bpduguard default"),
+			Flag("edge-bpdufilter-default", "spanning-tree portfast edge bpdufilter default", printed),
 		),
 		Flag("extend-system-id", "spanning-tree extend system-id", ReadOnly()),
 		// The VLANs of one priority print on one line.
