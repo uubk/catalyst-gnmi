@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.2.0](https://github.com/uubk/catalyst-gnmi/compare/v1.1.0...v1.2.0) (2026-12-26)
+
+
+### Features
+
+* interface templates ([4de6a60](https://github.com/uubk/catalyst-gnmi/commit/4de6a60be0228af7d5520035e4bdd76cacb3d356))
+
+
+### Bug Fixes
+
+* name of a MACsec key ends at 32 hex digits ([11453a8](https://github.com/uubk/catalyst-gnmi/commit/11453a8ce5074d9fcbb834e672f3c5ef85b9abaa))
+
 ## [1.1.0](https://github.com/uubk/catalyst-gnmi/compare/v1.0.0...v1.1.0) (2026-12-25)
 
 
