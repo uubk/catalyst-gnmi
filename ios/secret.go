@@ -59,6 +59,16 @@ func sameSecret(a, b string) bool {
 	return false
 }
 
+// SamePassword reports whether typed, a password in clear text, is the one
+// the configuration holds as held.
+func SamePassword(held, typed string) bool {
+	clear, ok := clearText(held)
+	if ok {
+		return subtle.ConstantTimeCompare([]byte(clear), []byte(typed)) == 1
+	}
+	return digestOf(typed, held)
+}
+
 // ClearText is the password or key value states, where it is in clear text
 // or encrypted so that the switch reads it back: no digest.
 func ClearText(value string) (string, bool) {

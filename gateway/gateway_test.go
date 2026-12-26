@@ -61,14 +61,27 @@ type served struct {
 // answers one ping.
 func serve(t *testing.T) served {
 	t.Helper()
+	return serveSwitch(t, managed(t), false)
+}
+
+// managed is the capture as a switch the gateway manages holds it.
+func managed(t *testing.T) string {
+	t.Helper()
 	text, err := os.ReadFile(captureFile)
 	if err != nil {
 		t.Fatal(err)
 	}
-	running := strings.NewReplacer(
+	return strings.NewReplacer(
 		"ip ssh version 2\n", "ip ssh version 2\nip scp server enable\n",
 		"no aaa new-model\n", "aaa new-model\n!\n!\naaa authentication login default local\naaa authorization exec default local\n",
 	).Replace(string(text))
+}
+
+// serveSwitch serves a fake switch that holds running. With targets, the
+// gateway reads its switch from the targets of its settings, as it does for
+// several, and keeps the passwords of the switch itself.
+func serveSwitch(t *testing.T, running string, targets bool) served {
+	t.Helper()
 	sw := &sim.Switch{Hostname: "sw", RunningConfig: running,
 		Responses: map[string]sim.Response{pingCommand: {Output: pingOutput}},
 		Flash:     &sim.Flash{Files: map[string][]byte{e9: sim.Image(e9)}, Total: 1 << 20, Boot: []string{e9}, Running: e9}}
@@ -78,31 +91,39 @@ func serve(t *testing.T) served {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = srv.Close() })
-	dir, secrets := t.TempDir(), t.TempDir()
+	dir, secrets, settings := t.TempDir(), t.TempDir(), t.TempDir()
 	host, port, _ := net.SplitHostPort(srv.Addr())
 	knownHosts := filepath.Join(dir, "known_hosts")
 	for file, data := range map[string]string{
 		knownHosts:                          "[" + host + "]:" + port + " " + string(ssh.MarshalAuthorizedKey(srv.HostKey())),
 		filepath.Join(secrets, passwordKey): password + "\n",
+		filepath.Join(secrets, passwordKey+"."+targetName): password,
+		filepath.Join(settings, "gateway.json"): `{"gateway":{"target":[{"name":"` + targetName + `","switch":"` + srv.Addr() +
+			`","user":"` + user + `","known-hosts":"` + knownHosts + `","save":true,"state":"none"}]}}`,
 	} {
 		if err := os.WriteFile(file, []byte(data), 0o600); err != nil {
 			t.Fatal(err)
 		}
 	}
 	p := testkit.NewPKI(t)
-	o, err := kit.Options{
-		Kind:   Kind(),
-		Name:   targetName,
-		Places: kitaccess.Flags{TLS: p.TLS, Secrets: secrets, Settings: t.TempDir()},
-		Reach: reach.Flags{
-			Target:         reach.Hop{Addr: srv.Addr(), User: user, Password: passwordKey, KnownHosts: knownHosts},
-			CommandTimeout: 5 * time.Second,
-		},
-		Reread:       time.Hour,
-		Save:         true,
-		State:        kit.AllAreas(Kind()),
-		StateTimeout: 5 * time.Second,
-	}.Alone(targetName)
+	var o kit.Options
+	if targets {
+		o, err = kit.ParseFlags(t.Context(), Kind(), []string{"-settings", settings, "-secrets", secrets, "-tls", p.TLS}, io.Discard)
+	} else {
+		o, err = kit.Options{
+			Kind:   Kind(),
+			Name:   targetName,
+			Places: kitaccess.Flags{TLS: p.TLS, Secrets: secrets, Settings: t.TempDir()},
+			Reach: reach.Flags{
+				Target:         reach.Hop{Addr: srv.Addr(), User: user, Password: passwordKey, KnownHosts: knownHosts},
+				CommandTimeout: 5 * time.Second,
+			},
+			Reread:       time.Hour,
+			Save:         true,
+			State:        kit.AllAreas(Kind()),
+			StateTimeout: 5 * time.Second,
+		}.Alone(targetName)
+	}
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -364,5 +385,50 @@ func TestCredentialz(t *testing.T) {
 	can, err := g.creds.CanGenerateKey(t.Context(), &crpb.CanGenerateKeyRequest{KeyParams: crpb.KeyGen_KEY_GEN_SSH_KEY_TYPE_RSA_2048})
 	if err != nil || can.GetCanGenerate() {
 		t.Errorf("CanGenerateKey = %v, %v; want false", can, err)
+	}
+}
+
+// A password the switch holds already is no new password, in whatever form
+// a Set states it; a new enable password is proven with a fresh login that
+// leaves privileged EXEC and enters it again, before the change is
+// confirmed.
+func TestSetConfirmsPasswords(t *testing.T) {
+	// What a 3560-CX on 15.2(7)E9 printed for the password "probe-pw-2".
+	const (
+		held   = "probe-pw-2"
+		digest = "9 $9$yTZgOhSfihfi6H$ZpjrG0de/Ffg5KOrOLOSq2FDXcTnd4JGCXvHoCsZQCY"
+		leave  = "disable"
+	)
+	running := managed(t)
+	start := strings.Index(running, "enable secret ")
+	running = running[:start] + "enable secret " + digest + running[start+strings.Index(running[start:], "\n"):]
+	for _, tc := range []struct {
+		name, secret string
+		proven       bool
+	}{
+		{"the password the switch holds, in clear text", held, false},
+		{"the password the switch holds, after the digit of clear text", "0 " + held, false},
+		{"the digest the switch holds", digest, false},
+		{"a new password", "0 another-enable-pw", true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			g := serveSwitch(t, running, true)
+			g.get(t, "/ios/hostname")
+			if _, err := g.gnmi.Set(t.Context(), &gpb.SetRequest{Update: []*gpb.Update{
+				setString("/ios/hostname", "core-1").Update[0], setString("/ios/enable/secret", tc.secret).Update[0]}}); err != nil {
+				t.Fatal(err)
+			}
+			if !strings.Contains(g.sw.Running(), "hostname core-1\n") || g.sw.Saves() != 1 || g.sw.Pending() {
+				t.Errorf("after the Set: %d saves, pending %v, running\n%s", g.sw.Saves(), g.sw.Pending(), g.sw.Running())
+			}
+			if kept := strings.Contains(g.sw.Running(), "enable secret "+digest+"\n"); kept == tc.proven {
+				t.Errorf("the switch keeps its enable secret: %v", kept)
+			}
+			commands := g.sw.Commands()
+			left, confirmed := slices.Index(commands, leave), slices.Index(commands, "configure confirm")
+			if proven := left >= 0 && left < confirmed; proven != tc.proven || confirmed < 0 {
+				t.Errorf("the password proven before the change is confirmed: %v; commands %q", proven, commands)
+			}
+		})
 	}
 }

@@ -58,6 +58,7 @@ const (
 const (
 	cmdEnable        = "enable"
 	cmdExit          = "exit"
+	cmdDisable       = "disable"
 	cmdEnd           = "end"
 	cmdShowRunning   = "show running-config"
 	cmdShowStartup   = "show startup-config"
@@ -94,9 +95,6 @@ const (
 type Switch struct {
 	// Hostname is the name in the prompt where the configuration sets none.
 	Hostname string
-	// EnablePassword is asked for by "enable" on a switch whose
-	// configuration does not start a login in privileged EXEC.
-	EnablePassword string
 	// RunningConfig is the configuration the switch starts with, running
 	// and saved.
 	RunningConfig string
@@ -509,8 +507,13 @@ func (c *conn) do(cmd string) (quit bool, err error) {
 	return false, c.unknown(cmd)
 }
 
+// enable asks for the password of "enable secret" where the configuration
+// holds one.
 func (c *conn) enable() error {
-	if c.sw.EnablePassword != "" {
+	c.sw.mu.Lock()
+	held := ios.EnablePassword(c.sw.config().Tree())
+	c.sw.mu.Unlock()
+	if held != "" {
 		if err := c.print(passwordPrompt); err != nil {
 			return err
 		}
@@ -518,7 +521,7 @@ func (c *conn) enable() error {
 		if err != nil {
 			return err
 		}
-		if got != c.sw.EnablePassword {
+		if !ios.SamePassword(held, got) {
 			return c.print(badPassword)
 		}
 	}
@@ -538,6 +541,9 @@ func (c *conn) exec(cmd string) (quit bool, err error) {
 	switch {
 	case cmd == cmdExit:
 		return true, nil
+	case cmd == cmdDisable:
+		c.enabled = false
+		return false, nil
 	case cmd == cmdEnable, strings.HasPrefix(cmd, cmdTerminal):
 		return false, nil
 	case cmd == cmdShowRunning:

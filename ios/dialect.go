@@ -51,8 +51,11 @@ func refusal(line string) bool {
 }
 
 var dialect = &session.Dialect{
-	Enable:    "enable",
-	Exit:      "exit",
+	Enable: "enable",
+	Exit:   "exit",
+	// "exit" in privileged EXEC ends the session; "disable" leaves it for
+	// user EXEC, where "enable" asks "Password: ".
+	Disable:   "disable",
 	Configure: "configure terminal",
 	End:       "end",
 	// At the width of a terminal the switch scrolls the echo of a long
