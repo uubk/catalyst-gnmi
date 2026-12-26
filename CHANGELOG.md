@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.3.0](https://github.com/uubk/catalyst-gnmi/compare/v1.2.0...v1.3.0) (2026-12-26)
+
+
+### Features
+
+* a port that is open before a device signs in ([fa31bdc](https://github.com/uubk/catalyst-gnmi/commit/fa31bdc39ea5c7d69f29a54b5fb18ad61164b5d2))
+* a port that sends no CDP ([7aa30f2](https://github.com/uubk/catalyst-gnmi/commit/7aa30f2438f69f5e917db76be703b7463147786d))
+* CDP of the switch, device tracking, loop guard, access class of the VTY lines ([c44b19f](https://github.com/uubk/catalyst-gnmi/commit/c44b19fb32e71ecaac16f0b29c99148e60401c8a))
+* ports while no RADIUS server answers, option 82, attribute 8 ([fd334f6](https://github.com/uubk/catalyst-gnmi/commit/fd334f6465e9fa4434ef03520b36c5bcabea2d7b))
+* session end by RADIUS, accounting updates, DHCP snooping, BPDU filter ([78a8d2d](https://github.com/uubk/catalyst-gnmi/commit/78a8d2d147d93f55b9998d69c7fee6e74dd924ed))
+* the description of a MACsec key chain ([9558919](https://github.com/uubk/catalyst-gnmi/commit/9558919b9651ef0f36f9a1c9c726d685c06356dd))
+* the lines of an access port, templates in full, access lists, server groups ([8e2f038](https://github.com/uubk/catalyst-gnmi/commit/8e2f038d187d40346828a479d8a9d0349cfcb5c0))
+* the location and the contact of SNMP ([5c78d6f](https://github.com/uubk/catalyst-gnmi/commit/5c78d6f578c6fd181501070a786f1cc73b2cf993))
+
 ## [1.2.0](https://github.com/uubk/catalyst-gnmi/compare/v1.1.0...v1.2.0) (2026-12-26)
 
 
