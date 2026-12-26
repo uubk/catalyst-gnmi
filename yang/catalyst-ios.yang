@@ -73,6 +73,10 @@ module catalyst-ios {
     type string { pattern '\S+'; }
   }
 
+  typedef template-name {
+    type string { pattern '[^?\s]+'; }
+  }
+
   typedef vlan-interface-name {
     type string { pattern 'Vlan[0-9]+'; }
   }
@@ -451,6 +455,28 @@ module catalyst-ios {
       leaf run {
         ios:cli "lldp run";
         type empty;
+      }
+    }
+    list template {
+      ios:cli "template {name}";
+      key "name";
+      leaf name {
+        type template-name;
+      }
+      container switchport {
+        leaf-list trunk-allowed-vlan {
+          ios:cli "switchport trunk allowed vlan {*}";
+          type uint16 { range "1..4094"; }
+        }
+        leaf trunk-native-vlan {
+          ios:cli "switchport trunk native vlan {}";
+          type uint16 { range "1..4094"; }
+          default "1";
+        }
+        leaf mode {
+          ios:cli "switchport mode {}";
+          type enumeration { enum access; enum trunk; }
+        }
       }
     }
     container interface {

@@ -101,6 +101,7 @@ func grammar() *Node {
 		errdisable(),
 		vlan(),
 		Container("lldp", "", Flag("run", "lldp run")),
+		template(),
 		interfaces(),
 		ip(),
 		snmpServer(),

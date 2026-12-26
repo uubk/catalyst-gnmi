@@ -16,6 +16,8 @@ var (
 	PortChannelName = Pattern("port-channel-name", `Port-channel[0-9]+`).OrderedBy(byNumbers)
 	// VlanName names the interface of the switch in a VLAN: "Vlan30".
 	VlanName = Pattern("vlan-interface-name", `Vlan[0-9]+`).OrderedBy(byNumbers)
+	// templateName is one word; "?" asks for help.
+	templateName = Pattern("template-name", `[^?\s]+`)
 )
 
 var numbersRE = regexp.MustCompile(`[0-9]+`)
@@ -112,23 +114,51 @@ func description() *Node {
 // the mode "dynamic auto". It prints a list of allowed VLANs of more than
 // 79 characters a line on lines that go on with "add".
 func switchport() []any {
-	return []any{Container("switchport", "",
-		Leaf("access-vlan", "switchport access vlan {}", VlanID, Overwrites(), Unprinted(defaultVLAN), Admits(knownVLAN)),
+	return []any{Container("switchport", "", join(
+		[]any{Leaf("access-vlan", "switchport access vlan {}", VlanID, Overwrites(), Unprinted(defaultVLAN), Admits(knownVLAN))},
+		trunkVLANs(),
+		[]any{
+			Leaf("mode", "switchport mode {}", Enum("access", modeTrunk, "dynamic auto", "dynamic desirable"), Overwrites(),
+				Unprinted("dynamic auto")),
+			Flag("nonegotiate", "switchport nonegotiate"),
+			Leaf("voice-vlan", "switchport voice vlan {}", Union(VlanID, Enum("dot1p", "none", "untagged")), Overwrites(),
+				Admits(knownVLAN)),
+			// The switch prints no line for one address, the most a port
+			// learns by default.
+			Container("port-security", "",
+				Leaf("maximum", "switchport port-security maximum {}", Uint(1, 5120), Overwrites(), Unprinted("1")),
+				Flag("enable", "switchport port-security"),
+			),
+		},
+	)...)}
+}
+
+// modeTrunk is the mode of a port that carries VLANs with their tags.
+const modeTrunk = "trunk"
+
+// trunkVLANs is the VLANs of a trunk, which a port and an interface
+// template print alike.
+func trunkVLANs() []any {
+	return []any{
 		LeafList("trunk-allowed-vlan", "switchport trunk allowed vlan {*}", VlanID, Ranged(vlans), Overwrites(),
 			Remove("no switchport trunk allowed vlan"), Wrapped(trunkWidth, "switchport trunk allowed vlan add {*}")),
 		Leaf("trunk-native-vlan", "switchport trunk native vlan {}", VlanID, Overwrites(), Unprinted(defaultVLAN)),
-		Leaf("mode", "switchport mode {}", Enum("access", "trunk", "dynamic auto", "dynamic desirable"), Overwrites(),
-			Unprinted("dynamic auto")),
-		Flag("nonegotiate", "switchport nonegotiate"),
-		Leaf("voice-vlan", "switchport voice vlan {}", Union(VlanID, Enum("dot1p", "none", "untagged")), Overwrites(),
-			Admits(knownVLAN)),
-		// The switch prints no line for one address, the most a port
-		// learns by default.
-		Container("port-security", "",
-			Leaf("maximum", "switchport port-security maximum {}", Uint(1, 5120), Overwrites(), Unprinted("1")),
-			Flag("enable", "switchport port-security"),
-		),
-	)}
+	}
+}
+
+// template is the interface templates by name: lines of a port under a
+// name, which a port takes on where a RADIUS server names the template for
+// the device on it ("Cisco-AVPair = interface-template-name=<name>"). The
+// switch prints a template after "lldp run" and before the interfaces, its
+// lines as a port prints them, and keeps one without lines. The templates
+// it is built with stand in no configuration.
+func template() *Node {
+	return List("template", "template {name}", "name", Sorted(), Prompt("config-template"),
+		Leaf("name", "", templateName),
+		Container("switchport", "", join(trunkVLANs(), []any{
+			Leaf("mode", "switchport mode {}", Enum("access", modeTrunk), Overwrites()),
+		})...),
+	)
 }
 
 // trunkWidth is the longest line of allowed VLANs the switch prints, the

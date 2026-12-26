@@ -249,3 +249,43 @@ func TestVLANRAGuardChanges(t *testing.T) {
 		t.Errorf("the VLANs of one policy are not one block in\n%s", rendered)
 	}
 }
+
+// The lines of a template as a WS-C3560CX-8PC-S on 15.2(7)E9 took and
+// printed them: it keeps a template without lines, and wraps the VLANs of
+// one as it wraps those of a port.
+func TestTemplateLines(t *testing.T) {
+	const (
+		trunk   = "template AP\n switchport trunk allowed vlan 2,3,6\n switchport trunk native vlan 6\n switchport mode trunk\n"
+		bare    = "template AP\n"
+		wrapped = "template AP\n switchport trunk allowed vlan 2-5,7,9,11,13,15,17,19,21,23,25,27,29,31,33,35\n" +
+			" switchport trunk allowed vlan add 37,39,41,43,45,47,49,51,53,55,57,59,61,63,65\n" +
+			" switchport trunk allowed vlan add 67,69\n switchport mode trunk\n"
+	)
+	for _, tc := range []struct {
+		name, from, to string
+		want           []string
+	}{
+		{"made", "", trunk, []string{
+			"template AP", "switchport trunk allowed vlan 2,3,6", "switchport trunk native vlan 6", "switchport mode trunk", "exit",
+		}},
+		{"emptied", trunk, bare, []string{
+			"template AP", "no switchport mode trunk", "no switchport trunk native vlan 6", "no switchport trunk allowed vlan", "exit",
+		}},
+		{"changed", trunk, "template AP\n switchport trunk allowed vlan 2,3\n switchport mode access\n", []string{
+			"template AP", "no switchport trunk native vlan 6", "switchport trunk allowed vlan 2,3", "switchport mode access", "exit",
+		}},
+		{"removed", trunk, "", []string{"no template AP"}},
+		{"removed without lines", bare, "", []string{"no template AP"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := planned(t, parsed(t, tc.from), parsed(t, tc.to)); !slices.Equal(got, tc.want) {
+				t.Errorf("lines:\n%s\nwant:\n%s", strings.Join(got, "\n"), strings.Join(tc.want, "\n"))
+			}
+		})
+	}
+	for _, text := range []string{bare, wrapped} {
+		if got := conf.Render(Grammar(), parsed(t, text)); !strings.Contains(got, "!\n"+text+"!\n") {
+			t.Errorf("rendered:\n%s\nswitch:\n%s", got, text)
+		}
+	}
+}
