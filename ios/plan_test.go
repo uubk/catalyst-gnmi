@@ -16,6 +16,7 @@ import (
 const (
 	nacCapture    = "testdata/c3560cx-access-nac.conf"
 	macsecCapture = "testdata/c3560cx-uplink-macsec.conf"
+	authorCapture = "testdata/c3560cx-author-snooping.conf"
 )
 
 func parsed(t *testing.T, text string) conf.Tree {
@@ -363,6 +364,59 @@ func TestAuthenticationOpenLines(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			if got := planned(t, parsed(t, tc.from), parsed(t, tc.to)); !slices.Equal(got, tc.want) {
 				t.Errorf("lines:\n%s\nwant:\n%s", strings.Join(got, "\n"), strings.Join(tc.want, "\n"))
+			}
+		})
+	}
+}
+
+// The lines of authorCapture, as a WS-C3560CX-8PC-S on 15.2(7)E9 took them
+// and as its own rollback took them back.
+func TestAuthorSnoopingLines(t *testing.T) {
+	full := read(t, authorCapture)
+	without := func(lines ...string) string {
+		text := full
+		for _, line := range lines {
+			if !strings.Contains(text, line+"\n") {
+				t.Fatalf("capture lacks %q", line)
+			}
+			text = strings.Replace(text, line+"\n", "", 1)
+		}
+		return text
+	}
+	for _, tc := range []struct {
+		name     string
+		lines    []string
+		add, cut []string
+	}{
+		{"records of a session that goes on", []string{"aaa accounting update newinfo periodic 15"},
+			[]string{"aaa accounting update newinfo periodic 15"}, []string{"no aaa accounting update"}},
+		{"servers that end a session",
+			[]string{"aaa server radius dynamic-author", " client 192.0.2.7 server-key example-key", " port 3799"},
+			[]string{"aaa server radius dynamic-author", "client 192.0.2.7 server-key example-key", "port 3799", "exit"},
+			[]string{"no aaa server radius dynamic-author"}},
+		{"port of those servers", []string{" port 3799"},
+			[]string{"aaa server radius dynamic-author", "port 3799", "exit"},
+			[]string{"aaa server radius dynamic-author", "no port", "exit"}},
+		{"snooping", []string{"ip dhcp snooping vlan 900-901", "ip dhcp snooping"},
+			[]string{"ip dhcp snooping vlan 900-901", "ip dhcp snooping"},
+			[]string{"no ip dhcp snooping", "no ip dhcp snooping vlan 900-901"}},
+		{"portfast of a template", []string{" spanning-tree portfast edge trunk"},
+			[]string{"template AP", "spanning-tree portfast edge trunk", "exit"},
+			[]string{"template AP", "no spanning-tree portfast", "exit"}},
+		{"filter of a port", []string{" spanning-tree bpdufilter enable"},
+			[]string{"interface GigabitEthernet0/8", "spanning-tree bpdufilter enable", "exit"},
+			[]string{"interface GigabitEthernet0/8", "no spanning-tree bpdufilter enable", "exit"}},
+		{"patience with a server", []string{" timeout 7", " retransmit 4"},
+			[]string{"radius server nac", "timeout 7", "retransmit 4", "exit"},
+			[]string{"radius server nac", "no retransmit", "no timeout", "exit"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			with, lacking := parsed(t, full), parsed(t, without(tc.lines...))
+			if got := planned(t, lacking, with); !slices.Equal(got, tc.add) {
+				t.Errorf("added:\n%s\nwant:\n%s", strings.Join(got, "\n"), strings.Join(tc.add, "\n"))
+			}
+			if got := planned(t, with, lacking); !slices.Equal(got, tc.cut) {
+				t.Errorf("taken back:\n%s\nwant:\n%s", strings.Join(got, "\n"), strings.Join(tc.cut, "\n"))
 			}
 		})
 	}

@@ -45,16 +45,43 @@ func aaa() *Node {
 		list("accounting", "aaa accounting {service} {list} {record} {method*}", Enum("exec", "network", "dot1x", "system"),
 			Leaf("record", "", Enum("start-stop", "stop-only", "none")),
 		),
+		// The records of a session that goes on: with what is new about
+		// it, every so many minutes, or both. Printed after the lists.
+		Container("accounting-update", "aaa accounting update [newinfo {newinfo}] [periodic {periodic}]", Overwrites(),
+			Remove("no aaa accounting update"),
+			Flag("newinfo", ""),
+			Leaf("periodic", "", Uint(1, 71582)),
+		),
+		dynamicAuthor(),
 		// Printed with "aaa new-model", whatever is typed.
 		Leaf("session-id", "aaa session-id {}", Enum("common", "unique"), ReadOnly()),
 	)
 }
 
+// dynamicAuthor is the RADIUS servers that may end or change a session of
+// a device (RFC 5176), each with the key it signs with, and the port the
+// switch listens on, 1700 without a line. The switch prints the clients
+// before the port, a key as radius prints one, and keeps the block
+// without lines.
+func dynamicAuthor() *Node {
+	return Container("dynamic-author", "aaa server radius dynamic-author", Prompt("config-locsvr-da-radius"),
+		List("client", "client {address} server-key {server-key}", "address", Sorted(), Overwrites(), Remove("no client {address}"),
+			Leaf("address", "", IPv4),
+			Leaf("server-key", "", key, Secret(keyMask)),
+		),
+		Leaf("port", "port {}", uint16Type, Overwrites(), Unprinted(dynamicAuthorPort), Remove("no port")),
+	)
+}
+
+// dynamicAuthorPort is the port of dynamicAuthor without a line.
+const dynamicAuthorPort = "1700"
+
 // radius is the RADIUS servers by name. A server typed without ports
 // prints the old ones, 1645 and 1646. The switch prints a key as it was
 // typed, or encrypted after the digit 7 with "service password-encryption";
 // it warns of a key typed in clear text, and of a server left without an
-// address.
+// address. The wait for an answer in seconds and the tries after the first
+// print between the address and the key.
 func radius() *Node {
 	return Container("radius", "",
 		List("server", "radius server {name}", "name", Prompt("config-radius-server"),
@@ -65,6 +92,8 @@ func radius() *Node {
 				Leaf("auth-port", "", uint16Type),
 				Leaf("acct-port", "", uint16Type),
 			),
+			Leaf("timeout", "timeout {}", Uint(1, 1000), Overwrites(), Remove("no timeout")),
+			Leaf("retransmit", "retransmit {}", Uint(0, 100), Overwrites(), Remove("no retransmit")),
 			Leaf("key", "key {}", key, Secret(keyMask), Overwrites(), Remove("no key")),
 		),
 	)

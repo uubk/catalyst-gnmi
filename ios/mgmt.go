@@ -14,6 +14,15 @@ import (
 // interface, on or off.
 func ip() *Node {
 	return Container("ip", "",
+		// DHCP snooping holds for the VLANs named, once it is on for the
+		// switch; a port of them passes the answers of a server where it
+		// is trusted. The switch prints the VLANs first, in runs.
+		Container("dhcp", "", PrintedAfter("system"),
+			Container("snooping", "",
+				LeafList("vlan", "ip dhcp snooping vlan {*}", VlanID, Ranged(vlanRuns)),
+				Flag("enable", "ip dhcp snooping"),
+			),
+		),
 		Bool("domain-lookup", "ip domain-lookup", true, PrintedAfter("system")),
 		Leaf("domain-name", "ip domain-name {}", String, Overwrites(), PrintedAfter("system")),
 		LeafList("name-server", "ip name-server {}", IPv4, PerLine(), Ordered(), PrintedAfter("system")),

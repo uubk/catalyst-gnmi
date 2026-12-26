@@ -215,6 +215,35 @@ module catalyst-ios {
           type enumeration { enum start-stop; enum stop-only; enum none; }
         }
       }
+      container accounting-update {
+        ios:cli "aaa accounting update [newinfo {newinfo}] [periodic {periodic}]";
+        presence "The command is configured.";
+        leaf newinfo {
+          type empty;
+        }
+        leaf periodic {
+          type uint32 { range "1..71582"; }
+        }
+      }
+      container dynamic-author {
+        ios:cli "aaa server radius dynamic-author";
+        presence "The command is configured.";
+        list client {
+          ios:cli "client {address} server-key {server-key}";
+          key "address";
+          leaf address {
+            type inet:ipv4-address-no-zone;
+          }
+          leaf server-key {
+            type key-string;
+          }
+        }
+        leaf port {
+          ios:cli "port {}";
+          type uint16 { range "1..65535"; }
+          default "1700";
+        }
+      }
       leaf session-id {
         ios:cli "aaa session-id {}";
         type enumeration { enum common; enum unique; }
@@ -462,6 +491,12 @@ module catalyst-ios {
       key "name";
       leaf name {
         type template-name;
+      }
+      container spanning-tree {
+        leaf portfast {
+          ios:cli "spanning-tree portfast {}";
+          type enumeration { enum edge; enum "edge trunk"; enum disable; enum network; }
+        }
       }
       container switchport {
         leaf-list trunk-allowed-vlan {
@@ -727,6 +762,10 @@ module catalyst-ios {
             ios:cli "spanning-tree portfast {}";
             type enumeration { enum edge; enum "edge trunk"; enum disable; enum network; }
           }
+          leaf bpdufilter {
+            ios:cli "spanning-tree bpdufilter {}";
+            type enumeration { enum enable; enum disable; }
+          }
           leaf bpduguard {
             ios:cli "spanning-tree bpduguard {}";
             type enumeration { enum enable; enum disable; }
@@ -766,6 +805,18 @@ module catalyst-ios {
       }
     }
     container ip {
+      container dhcp {
+        container snooping {
+          leaf-list vlan {
+            ios:cli "ip dhcp snooping vlan {*}";
+            type uint16 { range "1..4094"; }
+          }
+          leaf enable {
+            ios:cli "ip dhcp snooping";
+            type empty;
+          }
+        }
+      }
       leaf domain-lookup {
         ios:cli "ip domain-lookup";
         type boolean;
@@ -986,6 +1037,14 @@ module catalyst-ios {
           leaf acct-port {
             type uint16 { range "1..65535"; }
           }
+        }
+        leaf timeout {
+          ios:cli "timeout {}";
+          type uint16 { range "1..1000"; }
+        }
+        leaf retransmit {
+          ios:cli "retransmit {}";
+          type uint8 { range "0..100"; }
         }
         leaf key {
           ios:cli "key {}";

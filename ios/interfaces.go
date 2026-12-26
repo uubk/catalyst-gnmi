@@ -155,10 +155,15 @@ func trunkVLANs() []any {
 // the device on it ("Cisco-AVPair = interface-template-name=<name>"). The
 // switch prints a template after "lldp run" and before the interfaces, its
 // lines as a port prints them, and keeps one without lines. The templates
-// it is built with stand in no configuration.
+// it is built with stand in no configuration. Unlike a port, a template
+// prints its spanning tree line before those of its VLANs, and warns of
+// nothing where it sets portfast.
 func template() *Node {
 	return List("template", "template {name}", "name", Sorted(), Prompt("config-template"),
 		Leaf("name", "", templateName),
+		Container("spanning-tree", "",
+			Leaf("portfast", "spanning-tree portfast {}", portfast, Overwrites(), Remove("no spanning-tree portfast")),
+		),
 		Container("switchport", "", join(trunkVLANs(), []any{
 			Leaf("mode", "switchport mode {}", Enum("access", modeTrunk), Overwrites()),
 		})...),
@@ -225,12 +230,19 @@ func stormControl() *Node {
 	)
 }
 
+// portfast is how a port or a template takes part in the spanning tree from
+// the moment its link comes up.
+var portfast = Enum("edge", "edge trunk", "disable", "network")
+
 // portSpanningTree: the switch prints "portfast" typed alone as "portfast
 // edge", and answers it with a warning of several lines.
 func portSpanningTree() *Node {
 	return Container("spanning-tree", "",
-		Leaf("portfast", "spanning-tree portfast {}", Enum("edge", "edge trunk", "disable", "network"), Overwrites(),
+		Leaf("portfast", "spanning-tree portfast {}", portfast, Overwrites(),
 			Remove("no spanning-tree portfast"), Notes(portfastNotes)),
+		// A port that filters sends no BPDU and drops the ones it gets:
+		// it takes no part in the spanning tree.
+		Leaf("bpdufilter", "spanning-tree bpdufilter {}", Enum("enable", "disable"), Overwrites()),
 		Leaf("bpduguard", "spanning-tree bpduguard {}", Enum("enable", "disable"), Overwrites()),
 		Leaf("guard", "spanning-tree guard {}", Enum("root", "loop", "none"), Overwrites()),
 	)
