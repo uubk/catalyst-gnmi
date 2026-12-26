@@ -605,6 +605,12 @@ module catalyst-ios {
           type enumeration { enum full; enum half; enum auto; }
           default "auto";
         }
+        container cdp {
+          leaf disable {
+            ios:cli "no cdp enable";
+            type empty;
+          }
+        }
         container ipv6 {
           container nd {
             container raguard {

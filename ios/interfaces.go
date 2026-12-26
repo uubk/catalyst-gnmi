@@ -62,6 +62,10 @@ func interfaces() *Node {
 				powerInline(),
 				Leaf("speed", "speed {}", Enum("10", "100", "1000", "auto"), Overwrites(), Unprinted("auto")),
 				Leaf("duplex", "duplex {}", Enum("full", "half", "auto"), Overwrites(), Unprinted("auto")),
+				// A port sends CDP unless told not to, and the switch
+				// prints the line for the one that does not, after the
+				// lines of its VLANs and before those of MACsec.
+				Container("cdp", "", Flag("disable", "no cdp enable", Remove("cdp enable"))),
 				portRAGuard(),
 				portMACsec(),
 				authentication(),

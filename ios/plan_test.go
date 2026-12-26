@@ -312,3 +312,30 @@ func TestMACsecKeyName(t *testing.T) {
 		}
 	}
 }
+
+// A port that sends no CDP prints its line between the lines of its VLANs
+// and those of MACsec, as Gi0/10 of a WS-C3560CX-8PC-S on 15.2(7)E9 does.
+func TestCDPLines(t *testing.T) {
+	const (
+		quiet = "interface GigabitEthernet0/10\n switchport trunk allowed vlan 2-6\n switchport trunk native vlan 6\n switchport mode trunk\n" +
+			" no cdp enable\n macsec network-link\n mka policy HOME\n mka pre-shared-key key-chain HOME\n"
+		line = " no cdp enable\n"
+	)
+	speaking := strings.Replace(quiet, line, "", 1)
+	if got := conf.Render(Grammar(), parsed(t, quiet)); !strings.Contains(got, "!\n"+quiet+"!\n") {
+		t.Errorf("rendered:\n%s\nswitch:\n%s", got, quiet)
+	}
+	for _, tc := range []struct {
+		name, from, to string
+		want           []string
+	}{
+		{"silenced", speaking, quiet, []string{"interface GigabitEthernet0/10", "no cdp enable", "exit"}},
+		{"speaking again", quiet, speaking, []string{"interface GigabitEthernet0/10", "cdp enable", "exit"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := planned(t, parsed(t, tc.from), parsed(t, tc.to)); !slices.Equal(got, tc.want) {
+				t.Errorf("lines:\n%s\nwant:\n%s", strings.Join(got, "\n"), strings.Join(tc.want, "\n"))
+			}
+		})
+	}
+}

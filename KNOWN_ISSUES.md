@@ -9,7 +9,7 @@
 - The sizes of frames (`system mtu`) are the ones that hold from the next start; the state tree has no leaf for the sizes in use, and a size that waits for a reload when the gateway starts is not listed as waiting.
 - Nothing shows a key of a user of SNMP, so the gateway types the keys with a user that is new or whose group or protocols change: other keys alone change nothing, and a user that a change that failed removed is not made again. SNMP has nodes for version 3 alone: users, groups, views and hosts of traps; communities, informs, the location, the contact and users of another engine have none, and several hosts print in an order the grammar does not know.
 - An interface template has nodes for the VLANs of a trunk and the modes `access` and `trunk`; its other lines (`authentication`, `dot1x`, `mab`, `spanning-tree`, `description` and the rest) have none. No capture shows two templates, which the grammar prints by name, nor a change of a template a port has taken on.
-- CDP has no nodes; `no cdp enable` of a port counts as a line without a command.
+- CDP has a node for a port that sends none (`no cdp enable`) alone; `no cdp run`, the timers and the TLVs have none. No capture shows the line beside `speed`, `duplex` or the RA guard of a port, and none shows `cdp enable` typed, the way back.
 - Routed ports (`no switchport`) and their addresses have no nodes.
 - `power inline auto` without a limit is how a port is without the line, so the model refuses it rather than hold a value the switch does not print.
 - The switch's rollback cannot take back `exec-timeout` of a line (it types `no exec-timeout`, which is `exec-timeout 0 0`); the gateway reads the configuration after a rollback and reports what differs.
