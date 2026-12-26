@@ -200,6 +200,8 @@ func authentication() *Node {
 		Leaf("event-fail-action", "authentication event fail action {}", Text, Overwrites()),
 		Leaf("host-mode", "authentication host-mode {}", Enum("single-host", "multi-auth", "multi-domain", "multi-host"),
 			Overwrites(), Unprinted("single-host")),
+		// A port that is open forwards before a device has signed in.
+		Flag("open", "authentication open"),
 		LeafList("order", "authentication order {*}", methods, Overwrites(), Remove("no authentication order")),
 		LeafList("priority", "authentication priority {*}", methods, Overwrites(), Remove("no authentication priority")),
 		Leaf("port-control", "authentication port-control {}", Enum("auto", "force-authorized", "force-unauthorized"), Overwrites()),

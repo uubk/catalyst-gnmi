@@ -339,3 +339,31 @@ func TestCDPLines(t *testing.T) {
 		})
 	}
 }
+
+// A port that is open prints its line before the one of its control, as
+// Gi0/9 of a WS-C3560CX-8PC-S on 15.2(7)E9 did with a device signed in by
+// its address; the switch's rollback takes it back with "no".
+func TestAuthenticationOpenLines(t *testing.T) {
+	const (
+		opened = "interface GigabitEthernet0/9\n switchport access vlan 6\n switchport mode access\n" +
+			" authentication open\n authentication port-control auto\n mab\n"
+		line = " authentication open\n"
+	)
+	closed := strings.Replace(opened, line, "", 1)
+	if got := conf.Render(Grammar(), parsed(t, opened)); !strings.Contains(got, "!\n"+opened+"!\n") {
+		t.Errorf("rendered:\n%s\nswitch:\n%s", got, opened)
+	}
+	for _, tc := range []struct {
+		name, from, to string
+		want           []string
+	}{
+		{"opened", closed, opened, []string{"interface GigabitEthernet0/9", "authentication open", "exit"}},
+		{"closed", opened, closed, []string{"interface GigabitEthernet0/9", "no authentication open", "exit"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := planned(t, parsed(t, tc.from), parsed(t, tc.to)); !slices.Equal(got, tc.want) {
+				t.Errorf("lines:\n%s\nwant:\n%s", strings.Join(got, "\n"), strings.Join(tc.want, "\n"))
+			}
+		})
+	}
+}
