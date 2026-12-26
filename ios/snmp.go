@@ -83,6 +83,10 @@ func snmpServer() *Node {
 			Leaf("oid", "", String),
 			Leaf("match", "", Enum("included", "excluded")),
 		),
+		// Where the switch stands and whom to ask about it, each the rest
+		// of its line; printed after the views.
+		Leaf("location", "snmp-server location {}", Text, Overwrites()),
+		Leaf("contact", "snmp-server contact {}", Text, Overwrites()),
 		// A host of a user the switch lacks makes a group of that name:
 		// "snmp-server group reader v3 priv".
 		List("host", "snmp-server host {address} version 3 {level} {user}", "address user", Overwrites(), Admits(userOfHost),

@@ -421,3 +421,22 @@ func TestAuthorSnoopingLines(t *testing.T) {
 		})
 	}
 }
+
+// The place and the contact of a switch print after its views and before
+// its hosts, as a WS-C3560CX-8PC-S on 15.2(7)E9 does, whose rollback takes
+// each back with "no" and the line.
+func TestSNMPLocationLines(t *testing.T) {
+	const (
+		placed = "snmp-server view all iso included\nsnmp-server location rack 1\nsnmp-server contact ops\n"
+		bare   = "snmp-server view all iso included\n"
+	)
+	if got := conf.Render(Grammar(), parsed(t, placed)); !strings.Contains(got, "!\n"+placed+"!\n") {
+		t.Errorf("rendered:\n%s\nswitch:\n%s", got, placed)
+	}
+	if got, want := planned(t, parsed(t, bare), parsed(t, placed)), []string{"snmp-server location rack 1", "snmp-server contact ops"}; !slices.Equal(got, want) {
+		t.Errorf("added: %q, want %q", got, want)
+	}
+	if got, want := planned(t, parsed(t, placed), parsed(t, bare)), []string{"no snmp-server contact ops", "no snmp-server location rack 1"}; !slices.Equal(got, want) {
+		t.Errorf("taken back: %q, want %q", got, want)
+	}
+}

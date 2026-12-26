@@ -1002,6 +1002,14 @@ module catalyst-ios {
           type enumeration { enum included; enum excluded; }
         }
       }
+      leaf location {
+        ios:cli "snmp-server location {}";
+        type string { pattern '\S+( +\S+)*'; }
+      }
+      leaf contact {
+        ios:cli "snmp-server contact {}";
+        type string { pattern '\S+( +\S+)*'; }
+      }
       list host {
         ios:cli "snmp-server host {address} version 3 {level} {user}";
         key "address user";
