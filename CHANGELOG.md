@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.3.1](https://github.com/uubk/catalyst-gnmi/compare/v1.3.0...v1.3.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* **deps:** update gnxi-kit to v2.2.1 ([17c5e8d](https://github.com/uubk/catalyst-gnmi/commit/17c5e8d1a83ee69e48d88d31bb07ac680a69b057))
+* leave privileged EXEC with disable to prove a new enable password ([6f78c6f](https://github.com/uubk/catalyst-gnmi/commit/6f78c6fa6aef36606ca02fcfb9dc016f084ebca0))
+
 ## [1.3.0](https://github.com/uubk/catalyst-gnmi/compare/v1.2.0...v1.3.0) (2026-12-26)
 
 
