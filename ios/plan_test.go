@@ -17,6 +17,7 @@ const (
 	nacCapture    = "testdata/c3560cx-access-nac.conf"
 	macsecCapture = "testdata/c3560cx-uplink-macsec.conf"
 	authorCapture = "testdata/c3560cx-author-snooping.conf"
+	deadCapture   = "testdata/c3560cx-dead-server.conf"
 )
 
 func parsed(t *testing.T, text string) conf.Tree {
@@ -369,25 +370,42 @@ func TestAuthenticationOpenLines(t *testing.T) {
 	}
 }
 
+// captured is lines of a capture with what the plan types to add them to a
+// switch that lacks them, and to take them back.
+type captured struct {
+	name     string
+	lines    []string
+	add, cut []string
+}
+
+// checkCaptured plans each case of a capture both ways.
+func checkCaptured(t *testing.T, capture string, cases []captured) {
+	t.Helper()
+	full := read(t, capture)
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			text := full
+			for _, line := range tc.lines {
+				if !strings.Contains(text, line+"\n") {
+					t.Fatalf("capture lacks %q", line)
+				}
+				text = strings.Replace(text, line+"\n", "", 1)
+			}
+			with, lacking := parsed(t, full), parsed(t, text)
+			if got := planned(t, lacking, with); !slices.Equal(got, tc.add) {
+				t.Errorf("added:\n%s\nwant:\n%s", strings.Join(got, "\n"), strings.Join(tc.add, "\n"))
+			}
+			if got := planned(t, with, lacking); !slices.Equal(got, tc.cut) {
+				t.Errorf("taken back:\n%s\nwant:\n%s", strings.Join(got, "\n"), strings.Join(tc.cut, "\n"))
+			}
+		})
+	}
+}
+
 // The lines of authorCapture, as a WS-C3560CX-8PC-S on 15.2(7)E9 took them
 // and as its own rollback took them back.
 func TestAuthorSnoopingLines(t *testing.T) {
-	full := read(t, authorCapture)
-	without := func(lines ...string) string {
-		text := full
-		for _, line := range lines {
-			if !strings.Contains(text, line+"\n") {
-				t.Fatalf("capture lacks %q", line)
-			}
-			text = strings.Replace(text, line+"\n", "", 1)
-		}
-		return text
-	}
-	for _, tc := range []struct {
-		name     string
-		lines    []string
-		add, cut []string
-	}{
+	checkCaptured(t, authorCapture, []captured{
 		{"records of a session that goes on", []string{"aaa accounting update newinfo periodic 15"},
 			[]string{"aaa accounting update newinfo periodic 15"}, []string{"no aaa accounting update"}},
 		{"servers that end a session",
@@ -409,17 +427,31 @@ func TestAuthorSnoopingLines(t *testing.T) {
 		{"patience with a server", []string{" timeout 7", " retransmit 4"},
 			[]string{"radius server nac", "timeout 7", "retransmit 4", "exit"},
 			[]string{"radius server nac", "no retransmit", "no timeout", "exit"}},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			with, lacking := parsed(t, full), parsed(t, without(tc.lines...))
-			if got := planned(t, lacking, with); !slices.Equal(got, tc.add) {
-				t.Errorf("added:\n%s\nwant:\n%s", strings.Join(got, "\n"), strings.Join(tc.add, "\n"))
-			}
-			if got := planned(t, with, lacking); !slices.Equal(got, tc.cut) {
-				t.Errorf("taken back:\n%s\nwant:\n%s", strings.Join(got, "\n"), strings.Join(tc.cut, "\n"))
-			}
-		})
-	}
+	})
+}
+
+// The lines of deadCapture: what a port does while no RADIUS server
+// answers, option 82, the address of a device in a request, and the wait
+// before the switch asks a device for its address.
+func TestDeadServerLines(t *testing.T) {
+	const port = "interface GigabitEthernet0/8"
+	checkCaptured(t, deadCapture, []captured{
+		{"VLAN while no server answers", []string{" authentication event server dead action authorize vlan 6"},
+			[]string{port, "authentication event server dead action authorize vlan 6", "exit"},
+			[]string{port, "no authentication event server dead action authorize vlan 6", "exit"}},
+		{"phones while no server answers", []string{" authentication event server dead action authorize voice"},
+			[]string{port, "authentication event server dead action authorize voice", "exit"},
+			[]string{port, "no authentication event server dead action authorize voice", "exit"}},
+		{"anew once a server answers", []string{" authentication event server alive action reinitialize "},
+			[]string{port, "authentication event server alive action reinitialize", "exit"},
+			[]string{port, "no authentication event server alive action reinitialize", "exit"}},
+		{"option 82", []string{"no ip dhcp snooping information option"},
+			[]string{"no ip dhcp snooping information option"}, []string{"ip dhcp snooping information option"}},
+		{"address in a request", []string{"radius-server attribute 8 include-in-access-req"},
+			[]string{"radius-server attribute 8 include-in-access-req"}, []string{"no radius-server attribute 8 include-in-access-req"}},
+		{"wait before asking", []string{"ip device tracking probe delay 10"},
+			[]string{"ip device tracking probe delay 10"}, []string{"no ip device tracking probe delay 10"}},
+	})
 }
 
 // The place and the contact of a switch print after its views and before

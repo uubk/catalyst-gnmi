@@ -668,6 +668,18 @@ module catalyst-ios {
             ios:cli "authentication event fail action {}";
             type string { pattern '\S+( +\S+)*'; }
           }
+          leaf event-server-dead-vlan {
+            ios:cli "authentication event server dead action authorize vlan {}";
+            type uint16 { range "1..4094"; }
+          }
+          leaf event-server-dead-voice {
+            ios:cli "authentication event server dead action authorize voice";
+            type empty;
+          }
+          leaf event-server-alive-reinitialize {
+            ios:cli "authentication event server alive action reinitialize";
+            type empty;
+          }
           leaf host-mode {
             ios:cli "authentication host-mode {}";
             type enumeration { enum single-host; enum multi-auth; enum multi-domain; enum multi-host; }
@@ -811,6 +823,11 @@ module catalyst-ios {
             ios:cli "ip dhcp snooping vlan {*}";
             type uint16 { range "1..4094"; }
           }
+          leaf information-option {
+            ios:cli "ip dhcp snooping information option";
+            type boolean;
+            default true;
+          }
           leaf enable {
             ios:cli "ip dhcp snooping";
             type empty;
@@ -830,6 +847,12 @@ module catalyst-ios {
         ios:cli "ip name-server {}";
         type inet:ipv4-address-no-zone;
         ordered-by user;
+      }
+      container device-tracking {
+        leaf probe-delay {
+          ios:cli "ip device tracking probe delay {}";
+          type uint8 { range "1..120"; }
+        }
       }
       container igmp {
         container snooping {
@@ -1026,6 +1049,12 @@ module catalyst-ios {
       }
     }
     container radius {
+      container attribute-8 {
+        leaf include-in-access-req {
+          ios:cli "radius-server attribute 8 include-in-access-req";
+          type empty;
+        }
+      }
       list server {
         ios:cli "radius server {name}";
         key "name";

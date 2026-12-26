@@ -203,6 +203,12 @@ func authentication() *Node {
 	methods := Enum("dot1x", "mab", "webauth")
 	return Container("authentication", "",
 		Leaf("event-fail-action", "authentication event fail action {}", Text, Overwrites()),
+		// While no RADIUS server answers, a port lets devices into a VLAN
+		// and phones into the voice VLAN; once one answers again, it has
+		// them sign in anew. The switch prints a blank after the last.
+		Leaf("event-server-dead-vlan", "authentication event server dead action authorize vlan {}", VlanID, Overwrites()),
+		Flag("event-server-dead-voice", "authentication event server dead action authorize voice"),
+		Flag("event-server-alive-reinitialize", "authentication event server alive action reinitialize"),
 		Leaf("host-mode", "authentication host-mode {}", Enum("single-host", "multi-auth", "multi-domain", "multi-host"),
 			Overwrites(), Unprinted("single-host")),
 		// A port that is open forwards before a device has signed in.

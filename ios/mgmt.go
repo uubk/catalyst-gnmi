@@ -20,12 +20,20 @@ func ip() *Node {
 		Container("dhcp", "", PrintedAfter("system"),
 			Container("snooping", "",
 				LeafList("vlan", "ip dhcp snooping vlan {*}", VlanID, Ranged(vlanRuns)),
+				// The switch adds option 82 to what a device asks a
+				// server, unless told not to.
+				Bool("information-option", "ip dhcp snooping information option", true),
 				Flag("enable", "ip dhcp snooping"),
 			),
 		),
 		Bool("domain-lookup", "ip domain-lookup", true, PrintedAfter("system")),
 		Leaf("domain-name", "ip domain-name {}", String, Overwrites(), PrintedAfter("system")),
 		LeafList("name-server", "ip name-server {}", IPv4, PerLine(), Ordered(), PrintedAfter("system")),
+		// The seconds the switch waits after a link comes up before it
+		// asks the device on it for its address; none without a line.
+		Container("device-tracking", "", PrintedAfter("system"),
+			Leaf("probe-delay", "ip device tracking probe delay {}", Uint(1, 120), Overwrites()),
+		),
 		igmp(),
 		Leaf("default-gateway", "ip default-gateway {}", IPv4, Overwrites()),
 		// Printed always.

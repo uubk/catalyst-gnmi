@@ -84,6 +84,10 @@ const dynamicAuthorPort = "1700"
 // print between the address and the key.
 func radius() *Node {
 	return Container("radius", "",
+		// The address of a device in the request to let it in.
+		Container("attribute-8", "",
+			Flag("include-in-access-req", "radius-server attribute 8 include-in-access-req"),
+		),
 		List("server", "radius server {name}", "name", Prompt("config-radius-server"),
 			Leaf("name", "", String),
 			Container("address", "address ipv4 {host} [auth-port {auth-port}] [acct-port {acct-port}]", Overwrites(),
