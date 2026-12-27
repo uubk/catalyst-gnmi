@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.4.1](https://github.com/uubk/catalyst-gnmi/compare/v1.4.0...v1.4.1) (2026-12-27)
+
+
+### Bug Fixes
+
+* delete the kept configuration once a change is confirmed or rolled back ([76bb74c](https://github.com/uubk/catalyst-gnmi/commit/76bb74c7472a58aacba36595932bea743ac8d87d))
+* **deps:** update gnxi-kit to v2.5.0 ([8756d90](https://github.com/uubk/catalyst-gnmi/commit/8756d900f92d3c1dd13cadb3a72c9fea29a6488a))
+
 ## [1.4.0](https://github.com/uubk/catalyst-gnmi/compare/v1.3.2...v1.4.0) (2026-12-27)
 
 
