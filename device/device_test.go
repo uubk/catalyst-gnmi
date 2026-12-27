@@ -194,44 +194,55 @@ func TestChangeRollbackLeftovers(t *testing.T) {
 	}
 }
 
-// The switch keeps the size of jumbo frames beside its configuration: it
-// prints no line for it and its rollback leaves it. The gateway reads it
-// with the configuration, and takes it back itself after a change that
-// fails.
+// The switch keeps the size of jumbo frames and password recovery beside
+// its configuration: it prints no line for them and its rollback leaves
+// them. The gateway reads them with the configuration, and takes them back
+// itself after a change that fails.
 func TestChangeBeside(t *testing.T) {
-	const jumbo, refused = "9198", "ip domain-name example.org"
-	size := func(tree conf.Tree) any {
-		system, _ := tree["system"].(conf.Tree)
-		return system["mtu-jumbo"]
-	}
-	b := newBench(t, capture(t), func(sw *sim.Switch) {
-		sw.Refuse = map[string]string{refused: "% Refused\n"}
-	})
-	before := b.sw.Running()
-	after, err := b.dev.Change(t.Context(), set(jumbo, "system", "mtu-jumbo"), done)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if size(after.Tree) != jumbo || b.sw.Running() != before {
-		t.Errorf("after the change the gateway reads %v, want %s, and the switch prints\n%s\nwant\n%s", size(after.Tree), jumbo, b.sw.Running(), before)
-	}
+	const refused = "ip domain-name example.org"
+	for _, tc := range []struct {
+		name          string
+		path          []string
+		value, failed any
+	}{
+		{"jumbo frames", []string{"system", "mtu-jumbo"}, "9198", "9000"},
+		{"password recovery", []string{"service", "password-recovery"}, false, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			held := func(tree conf.Tree) any {
+				block, _ := tree[tc.path[0]].(conf.Tree)
+				return block[tc.path[1]]
+			}
+			b := newBench(t, capture(t), func(sw *sim.Switch) {
+				sw.Refuse = map[string]string{refused: "% Refused\n"}
+			})
+			before := b.sw.Running()
+			after, err := b.dev.Change(t.Context(), set(tc.value, tc.path...), done)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if held(after.Tree) != tc.value || b.sw.Running() != before {
+				t.Errorf("after the change the gateway reads %v, want %v, and the switch prints\n%s\nwant\n%s", held(after.Tree), tc.value, b.sw.Running(), before)
+			}
 
-	_, err = b.dev.Change(t.Context(), func(tree conf.Tree) (conf.Tree, error) {
-		tree, err := set("9000", "system", "mtu-jumbo")(tree)
-		if err != nil {
-			return nil, err
-		}
-		return set("example.org", "ip", "domain-name")(tree)
-	}, done)
-	if status.Code(err) != codes.Aborted {
-		t.Fatalf("Change: %v; want Aborted", err)
-	}
-	now, err := b.dev.Read(t.Context())
-	if err != nil {
-		t.Fatal(err)
-	}
-	if size(now.Tree) != jumbo {
-		t.Errorf("after the change that failed the switch holds %v, want %s", size(now.Tree), jumbo)
+			_, err = b.dev.Change(t.Context(), func(tree conf.Tree) (conf.Tree, error) {
+				tree, err := set(tc.failed, tc.path...)(tree)
+				if err != nil {
+					return nil, err
+				}
+				return set("example.org", "ip", "domain-name")(tree)
+			}, done)
+			if status.Code(err) != codes.Aborted {
+				t.Fatalf("Change: %v; want Aborted", err)
+			}
+			now, err := b.dev.Read(t.Context())
+			if err != nil {
+				t.Fatal(err)
+			}
+			if held(now.Tree) != tc.value {
+				t.Errorf("after the change that failed the switch holds %v, want %v", held(now.Tree), tc.value)
+			}
+		})
 	}
 }
 

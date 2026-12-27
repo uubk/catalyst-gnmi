@@ -31,11 +31,26 @@ const (
 	DefaultMTU = "1500"
 )
 
+// The switch keeps whether its boot loader lets a password be recovered
+// beside its configuration as well: "no service password-recovery" prints
+// no line, not even in "show running-config all", its rollback leaves it,
+// and "show version" tells it (15.2(7)E9):
+//
+//	The password-recovery mechanism is disabled.
+const (
+	cmdShowVersion       = "show version"
+	linePasswordRecovery = "service password-recovery"
+)
+
+var recoveryRE = regexp.MustCompile(`(?m)^The password-recovery mechanism is (enabled|disabled)\.\s*$`)
+
 // The names of the nodes the switch keeps beside its configuration.
 const (
-	nodeSystem   = "system"
-	nodeMTU      = "mtu"
-	nodeJumboMTU = "mtu-jumbo"
+	nodeSystem           = "system"
+	nodeMTU              = "mtu"
+	nodeJumboMTU         = "mtu-jumbo"
+	nodeService          = "service"
+	nodePasswordRecovery = "password-recovery"
 )
 
 var (
@@ -75,8 +90,36 @@ func Beside(ctx context.Context, sess *session.Session) (string, error) {
 	if err != nil {
 		return "", err
 	}
+	if text, err = sess.Exec(ctx, cmdShowVersion); err != nil {
+		return "", err
+	}
+	recovery, err := recoveryLine(text)
+	if err != nil {
+		return "", err
+	}
 	users, err := snmpUsers(sess.Exec(ctx, cmdShowSNMPUser))
-	return sizes + users, err
+	return sizes + recovery + users, err
+}
+
+// recoveryLine is what "show version" prints of password recovery as the
+// line that sets it, none where it is on, as without a line.
+func recoveryLine(text string) (string, error) {
+	m := recoveryRE.FindStringSubmatch(text)
+	switch {
+	case m == nil:
+		return "", fmt.Errorf("%q: %w: no state of password recovery in %q", cmdShowVersion, session.ErrUnknownOutput, text)
+	case m[1] == "disabled":
+		return "no " + linePasswordRecovery + "\n", nil
+	}
+	return "", nil
+}
+
+// PasswordRecovery tells whether tree lets the boot loader recover a
+// password.
+func PasswordRecovery(tree conf.Tree) bool {
+	service, _ := tree[nodeService].(conf.Tree)
+	on, ok := service[nodePasswordRecovery].(bool)
+	return !ok || on
 }
 
 // mtuLines is what "show system mtu" prints as lines: the sizes that hold
@@ -107,21 +150,26 @@ func mtuLines(text string) (string, error) {
 func WithoutBeside(tree conf.Tree) conf.Tree { return WithBeside(tree, nil) }
 
 // WithBeside is tree with, of what the switch keeps beside its
-// configuration, what from holds: the sizes of frames, and the users of
-// SNMP with authentication.
+// configuration, what from holds: the sizes of frames, password recovery,
+// and the users of SNMP with authentication.
 func WithBeside(tree, from conf.Tree) conf.Tree {
 	out := conf.Clone(tree)
-	system, _ := out[nodeSystem].(conf.Tree)
-	if system == nil {
-		system = conf.Tree{}
-		out[nodeSystem] = system
-	}
-	held, _ := from[nodeSystem].(conf.Tree)
-	for _, leaf := range []string{nodeMTU, nodeJumboMTU} {
-		if value, ok := held[leaf]; ok {
-			system[leaf] = value
-		} else {
-			delete(system, leaf)
+	for _, beside := range []struct {
+		container string
+		leaves    []string
+	}{{nodeSystem, []string{nodeMTU, nodeJumboMTU}}, {nodeService, []string{nodePasswordRecovery}}} {
+		block, _ := out[beside.container].(conf.Tree)
+		if block == nil {
+			block = conf.Tree{}
+			out[beside.container] = block
+		}
+		held, _ := from[beside.container].(conf.Tree)
+		for _, leaf := range beside.leaves {
+			if value, ok := held[leaf]; ok {
+				block[leaf] = value
+			} else {
+				delete(block, leaf)
+			}
 		}
 	}
 	var users []conf.Tree

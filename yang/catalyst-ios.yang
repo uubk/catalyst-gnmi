@@ -111,6 +111,19 @@ module catalyst-ios {
         ios:cli "service password-encryption";
         type empty;
       }
+      leaf password-recovery {
+        ios:cli "service password-recovery";
+        type boolean;
+        default true;
+      }
+    }
+    container password {
+      container encryption {
+        leaf aes {
+          ios:cli "password encryption aes";
+          type empty;
+        }
+      }
     }
     leaf hostname {
       ios:cli "hostname {}";
@@ -1160,6 +1173,15 @@ module catalyst-ios {
         leaf version {
           ios:cli "ip ssh version {}";
           type enumeration { enum 1; enum 2; }
+        }
+        container server {
+          container algorithm {
+            leaf-list authentication {
+              ios:cli "ip ssh server algorithm authentication {*}";
+              type enumeration { enum publickey; enum keyboard; enum password; }
+              ordered-by user;
+            }
+          }
         }
         container pubkey-chain {
           ios:cli "ip ssh pubkey-chain";

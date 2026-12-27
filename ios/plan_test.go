@@ -345,6 +345,33 @@ func TestCDPLines(t *testing.T) {
 	}
 }
 
+// A WS-C3560CX-8PC-S on 15.2(7)E9 takes logins by key alone with the line
+// of its methods, and takes "default" of it, not "no", back to all three.
+func TestSSHAuthenticationLines(t *testing.T) {
+	const (
+		all    = "ip ssh version 2\n"
+		keyed  = all + "ip ssh server algorithm authentication publickey\n"
+		typed  = "ip ssh server algorithm authentication publickey"
+		remove = "default ip ssh server algorithm authentication"
+	)
+	if got := conf.Render(Grammar(), parsed(t, keyed)); !strings.Contains(got, keyed) {
+		t.Errorf("rendered:\n%s\nswitch:\n%s", got, keyed)
+	}
+	for _, tc := range []struct {
+		name, from, to string
+		want           []string
+	}{
+		{"keys alone", all, keyed, []string{typed}},
+		{"every method", keyed, all, []string{remove}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := planned(t, parsed(t, tc.from), parsed(t, tc.to)); !slices.Equal(got, tc.want) {
+				t.Errorf("lines:\n%s\nwant:\n%s", strings.Join(got, "\n"), strings.Join(tc.want, "\n"))
+			}
+		})
+	}
+}
+
 // A port that is open prints its line before the one of its control, as
 // Gi0/9 of a WS-C3560CX-8PC-S on 15.2(7)E9 did with a device signed in by
 // its address; the switch's rollback takes it back with "no".

@@ -690,12 +690,17 @@ func (s *Switch) version() string {
 		file, version = s.Flash.Running, s.Flash.version(s.Flash.Running)
 	}
 	up := max(s.now().Sub(s.booted), 0)
+	recovery := "enabled"
+	if !ios.PasswordRecovery(s.config().Tree()) {
+		recovery = "disabled"
+	}
 	return fmt.Sprintf("Cisco IOS Software, C3560CX Software (C3560CX-UNIVERSALK9-M), Version %s, RELEASE SOFTWARE (fc1)\n"+
 		"ROM: Bootstrap program is C3560CX boot loader\n\n"+
 		"%s uptime is %d hours, %d minutes\n"+
 		"System returned to ROM by power-on\n"+
 		"System image file is \"flash:/%s\"\n\n"+
 		"cisco WS-C3560CX-8PC-S (APM86XXX) processor (revision Q0) with 524288K bytes of memory.\n"+
-		"Model number                    : WS-C3560CX-8PC-S\n",
-		version, s.name(), int(up.Hours()), int(up.Minutes())%60, file)
+		"Model number                    : WS-C3560CX-8PC-S\n\n"+
+		"The password-recovery mechanism is %s.\n",
+		version, s.name(), int(up.Hours()), int(up.Minutes())%60, file, recovery)
 }
