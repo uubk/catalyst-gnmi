@@ -138,29 +138,3 @@ func snmpUsers(shown string, err error) (string, error) {
 	}
 	return b.String(), nil
 }
-
-// HeldSNMPKeys is desired with the keys of each user of SNMP that before
-// holds with the same group and protocols as before holds them: masked.
-// Nothing tells a key of the switch from the one desired, so a plan types
-// the keys with the line of a user that is new or changes otherwise, and
-// leaves a user alone whose keys alone may differ.
-func HeldSNMPKeys(desired, before Tree) Tree {
-	snmp, _ := before[nodeSNMP].(Tree)
-	held, _ := snmp[nodeUser].([]Tree)
-	out := Clone(desired)
-	snmp, _ = out[nodeSNMP].(Tree)
-	users, _ := snmp[nodeUser].([]Tree)
-	for _, user := range users {
-		for _, h := range held {
-			if h[nodeUserName] != user[nodeUserName] || h[nodeGroup] != user[nodeGroup] || h[nodeAuth] != user[nodeAuth] || h[nodePriv] != user[nodePriv] {
-				continue
-			}
-			for _, key := range []string{nodeAuthKey, nodePrivKey} {
-				if _, ok := user[key]; ok {
-					user[key] = h[key]
-				}
-			}
-		}
-	}
-	return out
-}

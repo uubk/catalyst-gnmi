@@ -56,6 +56,12 @@ func ip() *Node {
 			// The key pair of the SSH server, made on the console.
 			Leaf("rsa-keypair-name", "ip ssh rsa keypair-name {}", String, Overwrites()),
 			Leaf("version", "ip ssh version {}", Enum("1", "2"), Overwrites()),
+			// The ways a client may log in, all three without a line. The
+			// switch refuses "no" of the last one, as a server needs one.
+			Container("server", "", Container("algorithm", "",
+				LeafList("authentication", "ip ssh server algorithm authentication {*}", Enum("publickey", "keyboard", "password"),
+					Overwrites(), Remove("default ip ssh server algorithm authentication")),
+			)),
 			pubkeyChain(),
 		),
 		Container("scp", "", Flag("server-enable", "ip scp server enable")),

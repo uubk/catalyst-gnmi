@@ -13,6 +13,8 @@ package sim
 
 import (
 	"bufio"
+	"crypto/rand"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"io"
@@ -660,6 +662,9 @@ func (c *conn) apply(cmd string) error {
 	case after < depth:
 		c.block = c.block[:after]
 	}
+	if err == nil {
+		s.encrypt(ios.Grammar(), s.cfg.Tree())
+	}
 	if err == nil && slices.Contains(s.Sticky, cmd) {
 		s.sticky = append(s.sticky, stuck{block: slices.Clone(c.block), line: cmd})
 	}
@@ -681,6 +686,38 @@ func (c *conn) apply(cmd string) error {
 	return c.print(note)
 }
 
+// encrypt holds each key below n in tree that is in clear text in type 6,
+// as the switch does under "password encryption aes": encrypted with a
+// salt of its own each time it is typed, so that no clear text compares
+// with it. Called with mu held.
+func (s *Switch) encrypt(n *conf.Node, tree conf.Tree) {
+	if !ios.AESEncryption(s.cfg.Tree()) {
+		return
+	}
+	for _, c := range n.Children {
+		switch v := tree[c.Name].(type) {
+		case conf.Tree:
+			s.encrypt(c, v)
+		case []conf.Tree:
+			for _, e := range v {
+				s.encrypt(c, e)
+			}
+		case string:
+			if c.Secret && strings.HasPrefix(c.Mask, type7) && !c.Type.Encrypted(v) {
+				salt := make([]byte, 8)
+				_, _ = rand.Read(salt)
+				tree[c.Name] = type6 + hex.EncodeToString(salt) + hex.EncodeToString([]byte(v))
+			}
+		}
+	}
+}
+
+// The prefixes of a key in type 7, as the masks of keys start, and in type 6.
+const (
+	type7 = "7 "
+	type6 = "6 "
+)
+
 // version is what "show version" prints, in the lines the gateway reads.
 func (s *Switch) version() string {
 	s.mu.Lock()
@@ -690,12 +727,17 @@ func (s *Switch) version() string {
 		file, version = s.Flash.Running, s.Flash.version(s.Flash.Running)
 	}
 	up := max(s.now().Sub(s.booted), 0)
+	recovery := "enabled"
+	if !ios.PasswordRecovery(s.config().Tree()) {
+		recovery = "disabled"
+	}
 	return fmt.Sprintf("Cisco IOS Software, C3560CX Software (C3560CX-UNIVERSALK9-M), Version %s, RELEASE SOFTWARE (fc1)\n"+
 		"ROM: Bootstrap program is C3560CX boot loader\n\n"+
 		"%s uptime is %d hours, %d minutes\n"+
 		"System returned to ROM by power-on\n"+
 		"System image file is \"flash:/%s\"\n\n"+
 		"cisco WS-C3560CX-8PC-S (APM86XXX) processor (revision Q0) with 524288K bytes of memory.\n"+
-		"Model number                    : WS-C3560CX-8PC-S\n",
-		version, s.name(), int(up.Hours()), int(up.Minutes())%60, file)
+		"Model number                    : WS-C3560CX-8PC-S\n\n"+
+		"The password-recovery mechanism is %s.\n",
+		version, s.name(), int(up.Hours()), int(up.Minutes())%60, file, recovery)
 }

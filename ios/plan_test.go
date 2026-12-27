@@ -1,10 +1,8 @@
 package ios
 
 import (
-	"cmp"
 	"errors"
 	"fmt"
-	"reflect"
 	"regexp"
 	"slices"
 	"strings"
@@ -206,26 +204,6 @@ func TestSNMPUsers(t *testing.T) {
 	}
 }
 
-// The keys of a user nothing shows are typed with a user that is new or
-// whose group or protocols change, and taken as held otherwise.
-func TestHeldSNMPKeys(t *testing.T) {
-	const held = "snmp-server user reader default v3 auth sha ..... priv aes 128 .....\n"
-	before := parsed(t, held)
-	for _, tc := range []struct{ name, desired, want string }{
-		{"same user", "snmp-server user reader default v3 auth sha one priv aes 128 two\n", held},
-		{"another protocol", "snmp-server user reader default v3 auth sha one priv aes 256 two\n", ""},
-		{"another group", "snmp-server user reader other v3 auth sha one priv aes 128 two\n", ""},
-		{"new user", "snmp-server user writer default v3 auth sha one\n", ""},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			want := parsed(t, cmp.Or(tc.want, tc.desired))
-			if got := HeldSNMPKeys(parsed(t, tc.desired), before); !reflect.DeepEqual(got, want) {
-				t.Errorf("HeldSNMPKeys = %v, want %v", got, want)
-			}
-		})
-	}
-}
-
 func TestSNMPHostRefused(t *testing.T) {
 	const reason = "SNMP user reader is not configured"
 	_, err := plan.New(Grammar(), conf.Tree{}, parsed(t, "snmp-server host 192.0.2.9 version 3 priv reader\n"))
@@ -336,6 +314,33 @@ func TestCDPLines(t *testing.T) {
 	}{
 		{"silenced", speaking, quiet, []string{"interface GigabitEthernet0/10", "no cdp enable", "exit"}},
 		{"speaking again", quiet, speaking, []string{"interface GigabitEthernet0/10", "cdp enable", "exit"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := planned(t, parsed(t, tc.from), parsed(t, tc.to)); !slices.Equal(got, tc.want) {
+				t.Errorf("lines:\n%s\nwant:\n%s", strings.Join(got, "\n"), strings.Join(tc.want, "\n"))
+			}
+		})
+	}
+}
+
+// A WS-C3560CX-8PC-S on 15.2(7)E9 takes logins by key alone with the line
+// of its methods, and takes "default" of it, not "no", back to all three.
+func TestSSHAuthenticationLines(t *testing.T) {
+	const (
+		all    = "ip ssh version 2\n"
+		keyed  = all + "ip ssh server algorithm authentication publickey\n"
+		typed  = "ip ssh server algorithm authentication publickey"
+		remove = "default ip ssh server algorithm authentication"
+	)
+	if got := conf.Render(Grammar(), parsed(t, keyed)); !strings.Contains(got, keyed) {
+		t.Errorf("rendered:\n%s\nswitch:\n%s", got, keyed)
+	}
+	for _, tc := range []struct {
+		name, from, to string
+		want           []string
+	}{
+		{"keys alone", all, keyed, []string{typed}},
+		{"every method", keyed, all, []string{remove}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			if got := planned(t, parsed(t, tc.from), parsed(t, tc.to)); !slices.Equal(got, tc.want) {

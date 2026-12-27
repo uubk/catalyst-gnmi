@@ -74,6 +74,15 @@ func grammar() *Node {
 				timestamps("log"),
 			),
 			Flag("password-encryption", "service password-encryption", Unset("no service password-encryption")),
+			// Beside the configuration (Beside).
+			Bool(nodePasswordRecovery, linePasswordRecovery, true),
+		),
+		// Keys in type 6, under a master key typed on the console, which
+		// the switch never prints.
+		Container(nodePassword, "",
+			Container(nodeEncryption, "",
+				Flag(nodeAES, "password encryption aes", ReadOnly()),
+			),
 		),
 		// Without a name the switch calls itself "Switch", and prints that.
 		Leaf("hostname", "hostname {}", hostname, Overwrites(), Host(), AdmitsRemoval(always("a switch has a host name"))),
