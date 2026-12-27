@@ -64,6 +64,7 @@ type bench struct {
 	sw      *sim.Switch
 	dev     *device.Switch
 	written *written
+	opts    device.Options
 }
 
 // written keeps core.Written in memory.
@@ -86,6 +87,24 @@ func (w *written) Save(_ context.Context, data []byte) error {
 	defer w.mu.Unlock()
 	w.data = data
 	return nil
+}
+
+// start runs a gateway's device.Switch on the bench's switch until the
+// test ends, as a gateway does after a restart.
+func (b *bench) start(t *testing.T) *device.Switch {
+	t.Helper()
+	d := device.New(ios.Grammar(), b.opts)
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		d.Run(ctx)
+	}()
+	t.Cleanup(func() {
+		cancel()
+		<-done
+	})
+	return d
 }
 
 // newBench starts a bench on a switch that prints running and runs the E9
@@ -116,17 +135,8 @@ func newBench(t *testing.T, running string, setup func(*sim.Switch)) *bench {
 		return session.SCP(ctx, session.SSH{Addr: srv.Addr(), User: "infra", Auth: session.PasswordAuth("pw"), HostKey: ssh.FixedHostKey(srv.HostKey()),
 			KeyExchanges: ios.Dialect().KeyExchanges, HostKeyAlgorithms: ios.Dialect().HostKeyAlgorithms}, u)
 	}
-	b.dev = device.New(ios.Grammar(), opts)
-	ctx, cancel := context.WithCancel(context.Background())
-	done := make(chan struct{})
-	go func() {
-		defer close(done)
-		b.dev.Run(ctx)
-	}()
-	t.Cleanup(func() {
-		cancel()
-		<-done
-	})
+	b.opts = opts
+	b.dev = b.start(t)
 	if _, err := b.dev.Read(t.Context()); err != nil {
 		t.Fatalf("reading the switch: %v", err)
 	}
@@ -361,6 +371,37 @@ func TestChangeType6Key(t *testing.T) {
 	}
 	if n, c := typed(b), changed(b); n != 2 || len(c) != 0 {
 		t.Errorf("after the key is stated again it was typed %d times in all, and the changed secrets are %v; want twice and none", n, c)
+	}
+}
+
+// A gateway that starts again takes what the switch printed of the secrets
+// written from the record before it publishes its first read, so a type 6
+// key it wrote does not show as one a change types again.
+func TestType6KeyAfterRestart(t *testing.T) {
+	b := newBench(t, edited(t, capture(t), "hostname ", "password encryption aes\nhostname "), nil)
+	if _, err := b.dev.Change(t.Context(), func(tree conf.Tree) (conf.Tree, error) {
+		return conf.Replace(ios.Grammar(), tree, []conf.PathElem{{Name: "radius"}, {Name: "server", Keys: map[string]string{"name": "nac"}}},
+			conf.Tree{"name": "nac", "address": conf.Tree{"host": "192.0.2.9", "auth-port": "1812", "acct-port": "1813"}, "key": "s3cret-key"})
+	}, done); err != nil {
+		t.Fatal(err)
+	}
+	again := b.start(t)
+	deadline := time.Now().Add(5 * time.Second)
+	for {
+		snap, _ := again.State().Current()
+		if snap != nil {
+			if cache, _ := snap.Tree["cache"].(conf.Tree); cache["read-time"] != nil {
+				secrets, _ := snap.Tree["secrets"].(conf.Tree)
+				if c, _ := secrets["changed"].([]string); len(c) != 0 {
+					t.Fatalf("changed secrets %v after a restart; want none", c)
+				}
+				return
+			}
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("the gateway did not read the switch after its start")
+		}
+		time.Sleep(10 * time.Millisecond)
 	}
 }
 
