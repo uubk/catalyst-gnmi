@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.3](https://github.com/uubk/catalyst-gnmi/compare/v1.4.2...v1.4.3) (2026-12-27)
+
+
+### Bug Fixes
+
+* **deps:** update gnxi-kit to v2.6.1 ([0e4c5a6](https://github.com/uubk/catalyst-gnmi/commit/0e4c5a6a7bdae119a5042f138ac86f9aab84c86d))
+
 ## [1.4.2](https://github.com/uubk/catalyst-gnmi/compare/v1.4.1...v1.4.2) (2026-12-27)
 
 
