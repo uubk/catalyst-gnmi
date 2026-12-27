@@ -30,6 +30,7 @@ const (
 
 	clearForm     = "0 "
 	encryptedForm = "7 "
+	aesForm       = "6 "
 	md5Form       = "5 $1$"
 	pbkdf2Form    = "8 $8$"
 	scryptForm    = "9 $9$"
@@ -38,8 +39,10 @@ const (
 var (
 	// secret is the password of an account or of enable.
 	secret = conf.Key.SameAs(sameSecret)
-	// key is a key shared with a server.
-	key = conf.Key.SameAs(sameSecret)
+	// key is a key shared with a server. Under "password encryption aes"
+	// the switch prints it after the digit 6, encrypted under a master key
+	// it never prints, so no key in clear text compares with it.
+	key = conf.Key.SameAs(sameSecret).Sealed(func(v string) bool { return strings.HasPrefix(v, aesForm) })
 )
 
 // sameSecret reports whether a and b, which differ, are one password or
