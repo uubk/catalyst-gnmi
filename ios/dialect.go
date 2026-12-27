@@ -113,7 +113,12 @@ var dialect = &session.Dialect{
 		},
 		// "force" before "list" is "% Invalid input".
 		Restore: func(kept string) string { return "configure replace " + kept + " list force" },
-		None:    func(output string) bool { return strings.Contains(output, "%No Rollback Confirmed Change pending") },
+		// The kept file holds the keys as the change found them, and
+		// outlasts the reset that a switch without password recovery
+		// offers. On a WS-C3560CX-8PC-S on 15.2(7)E9, "delete /force
+		// flash:infra--Dec-27-14-01-45.770-88" prints nothing.
+		Delete: func(kept string) string { return "delete /force " + kept },
+		None:   func(output string) bool { return strings.Contains(output, "%No Rollback Confirmed Change pending") },
 		// A rollback gives up with "Rollback aborted after 5 passes" and
 		// lists what it could not type under "The following commands are
 		// failed to apply to the IOS image."
