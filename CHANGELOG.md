@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.4.0](https://github.com/uubk/catalyst-gnmi/compare/v1.3.2...v1.4.0) (2026-12-27)
+
+
+### Features
+
+* Catalyst hardening: password recovery, type 6 keys, key login, SNMP key changes ([980fff5](https://github.com/uubk/catalyst-gnmi/commit/980fff5cfc9cf574bf9829acd669c50ab95d325a))
+* keep type 6 keys from being typed again and show keys changed beside the gateway ([fbe1a5b](https://github.com/uubk/catalyst-gnmi/commit/fbe1a5b9658e3775d1f20427b4ee849a38df8889))
+* model password recovery, AES password encryption and SSH login methods ([763b0ea](https://github.com/uubk/catalyst-gnmi/commit/763b0ea8ebfe804bcc52de6bf6394790af933275))
+
+
+### Bug Fixes
+
+* **deps:** update gnxi-kit to v2.3.0 ([231aa6a](https://github.com/uubk/catalyst-gnmi/commit/231aa6a73912b7982b1ddb56edf48ad69150902d))
+* type a user of SNMP again when its keys change ([9725f0a](https://github.com/uubk/catalyst-gnmi/commit/9725f0a47ea5465337856f11fd21295d833a7be6))
+
 ## [1.3.2](https://github.com/uubk/catalyst-gnmi/compare/v1.3.1...v1.3.2) (2026-12-27)
 
 
