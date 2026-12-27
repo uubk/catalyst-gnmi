@@ -16,7 +16,9 @@ import (
 // SSHOptions configure a Server.
 type SSHOptions struct {
 	// User and Password are the one account. Once the configuration holds
-	// a clear text password for the account, that one logs in.
+	// a clear text password for the account, that one logs in. The account
+	// also logs in with a key of its pubkey-chain, and with no password
+	// where "ip ssh server algorithm authentication" leaves passwords out.
 	User     string
 	Password string
 }
@@ -35,6 +37,7 @@ func (s *Switch) ListenSSH(opts SSHOptions) (*fake.Server, error) {
 	}
 	return fake.Listen(fake.Options{
 		Login:        func(user, password string) error { return s.check(opts, user, password) },
+		PublicKey:    func(user string, key ssh.PublicKey) error { return s.checkKey(opts, user, key) },
 		Shell:        func(rw io.ReadWriteCloser) error { return s.serve(rw) },
 		Exec:         s.exec,
 		HostKey:      signer,
@@ -48,12 +51,26 @@ func (s *Switch) check(opts SSHOptions, user, password string) error {
 	}
 	want := opts.Password
 	s.mu.Lock()
-	held := ios.LoginPassword(s.config().Tree(), user)
+	tree := s.config().Tree()
 	s.mu.Unlock()
+	if !ios.PasswordLogin(tree) {
+		return fake.ErrBadLogin
+	}
+	held := ios.LoginPassword(tree, user)
 	if clear, ok := ios.ClearText(held); ok && held != "" {
 		want = clear
 	}
 	if password != want {
+		return fake.ErrBadLogin
+	}
+	return nil
+}
+
+func (s *Switch) checkKey(opts SSHOptions, user string, key ssh.PublicKey) error {
+	s.mu.Lock()
+	tree := s.config().Tree()
+	s.mu.Unlock()
+	if user != opts.User || !ios.KeyLogin(tree, user, key.Marshal()) {
 		return fake.ErrBadLogin
 	}
 	return nil
