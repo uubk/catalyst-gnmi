@@ -1,10 +1,8 @@
 package ios
 
 import (
-	"cmp"
 	"errors"
 	"fmt"
-	"reflect"
 	"regexp"
 	"slices"
 	"strings"
@@ -201,26 +199,6 @@ func TestSNMPUsers(t *testing.T) {
 			}
 			if _, unparsed := conf.Parse(Grammar(), got); len(unparsed) != 0 {
 				t.Errorf("lines without a command: %v", unparsed)
-			}
-		})
-	}
-}
-
-// The keys of a user nothing shows are typed with a user that is new or
-// whose group or protocols change, and taken as held otherwise.
-func TestHeldSNMPKeys(t *testing.T) {
-	const held = "snmp-server user reader default v3 auth sha ..... priv aes 128 .....\n"
-	before := parsed(t, held)
-	for _, tc := range []struct{ name, desired, want string }{
-		{"same user", "snmp-server user reader default v3 auth sha one priv aes 128 two\n", held},
-		{"another protocol", "snmp-server user reader default v3 auth sha one priv aes 256 two\n", ""},
-		{"another group", "snmp-server user reader other v3 auth sha one priv aes 128 two\n", ""},
-		{"new user", "snmp-server user writer default v3 auth sha one\n", ""},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			want := parsed(t, cmp.Or(tc.want, tc.desired))
-			if got := HeldSNMPKeys(parsed(t, tc.desired), before); !reflect.DeepEqual(got, want) {
-				t.Errorf("HeldSNMPKeys = %v, want %v", got, want)
 			}
 		})
 	}

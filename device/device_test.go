@@ -359,19 +359,20 @@ func TestChangeType6Key(t *testing.T) {
 
 // The switch keeps a user of SNMP with authentication beside its
 // configuration, with keys nothing shows. The gateway types the keys with
-// a user that is new, leaves a user alone that it holds, and removes one
-// that a change that failed made.
+// a user that is new or whose key differs from the one it wrote, leaves a
+// user alone that it holds, and removes one that a change that failed made.
 func TestChangeSNMPUser(t *testing.T) {
 	const (
 		refused = "ntp server 192.0.2.7"
 		typed   = "snmp-server user reader default v3 auth sha one priv aes 128 two"
 	)
-	user := func(name string) func(conf.Tree) (conf.Tree, error) {
+	userKey := func(name, priv string) func(conf.Tree) (conf.Tree, error) {
 		return func(tree conf.Tree) (conf.Tree, error) {
 			return conf.Replace(ios.Grammar(), tree, []conf.PathElem{{Name: "snmp-server"}, {Name: "user", Keys: map[string]string{"name": name}}},
-				conf.Tree{"name": name, "group": "default", "auth": "sha", "auth-key": "one", "priv": "aes 128", "priv-key": "two"})
+				conf.Tree{"name": name, "group": "default", "auth": "sha", "auth-key": "one", "priv": "aes 128", "priv-key": priv})
 		}
 	}
+	user := func(name string) func(conf.Tree) (conf.Tree, error) { return userKey(name, "two") }
 	users := func(tree conf.Tree) []conf.Tree {
 		snmp, _ := tree["snmp-server"].(conf.Tree)
 		list, _ := snmp["user"].([]conf.Tree)
@@ -402,6 +403,14 @@ func TestChangeSNMPUser(t *testing.T) {
 	if got := b.sw.Lines(); lines(b) != 1 || !slices.ContainsFunc(got, func(l sim.Line) bool { return l.Text == typed }) {
 		t.Errorf("the lines typed for one user, set twice: %v; want %q once", got, typed)
 	}
+	if _, err := b.dev.Change(t.Context(), userKey("reader", "three"), done); err != nil {
+		t.Fatal(err)
+	}
+	if got := b.sw.Lines(); lines(b) != 2 || !slices.ContainsFunc(got, func(l sim.Line) bool {
+		return l.Text == "snmp-server user reader default v3 auth sha one priv aes 128 three"
+	}) {
+		t.Errorf("the lines typed after the user's priv key changed: %v; want the user again with the new key", got)
+	}
 
 	_, err := b.dev.Change(t.Context(), func(tree conf.Tree) (conf.Tree, error) {
 		tree, err := user("writer")(tree)
@@ -411,7 +420,7 @@ func TestChangeSNMPUser(t *testing.T) {
 		return conf.Replace(ios.Grammar(), tree, []conf.PathElem{{Name: "ntp"}, {Name: "server", Keys: map[string]string{"address": "192.0.2.7"}}},
 			conf.Tree{"address": "192.0.2.7"})
 	}, done)
-	if status.Code(err) != codes.Aborted || lines(b) != 3 {
+	if status.Code(err) != codes.Aborted || lines(b) != 4 {
 		t.Fatalf("Change: %v after %d lines of users; want Aborted after the line of the user and that of its removal", err, lines(b))
 	}
 	now, err := b.dev.Read(t.Context())
