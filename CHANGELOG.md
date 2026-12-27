@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.2](https://github.com/uubk/catalyst-gnmi/compare/v1.3.1...v1.3.2) (2026-12-27)
+
+
+### Bug Fixes
+
+* take the wrapped last line of a port's portfast warning as a note ([bed1b95](https://github.com/uubk/catalyst-gnmi/commit/bed1b954429696a4ea3f62991f294f0a8d488639))
+
 ## [1.3.1](https://github.com/uubk/catalyst-gnmi/compare/v1.3.0...v1.3.1) (2026-12-26)
 
 
