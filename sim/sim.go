@@ -18,6 +18,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"slices"
 	"strings"
 	"sync"
@@ -44,6 +45,7 @@ const (
 	backingUp       = "Rollback Confirmed Change: Backing up current running config to %s\n\n"
 	rollingBack     = "Rollback Confirmed Change: rolling to:%s\n\n!Pass 1\n!List of Rollback Commands:\nend\n\n\nTotal number of passes: 1\nRollback Done\n\n"
 	noRollback      = "%No Rollback Confirmed Change pending\n\n"
+	noSuchFile      = "%%Error deleting %s (No such file or directory)\n"
 	saveQuestion    = "\nSystem configuration has been modified. Save? [yes/no]: "
 	reloadQuestion  = "Proceed with reload? [confirm]"
 	noReload        = "No reload is scheduled.\n"
@@ -74,6 +76,7 @@ const (
 	cmdConfirm       = "configure confirm"
 	cmdRevert        = "configure revert now"
 	cmdReplace       = "configure replace "
+	cmdDeleteForce   = "delete /force "
 	replaceOptions   = " list force"
 	cmdWriteMemory   = "write memory"
 	cmdReload        = "reload"
@@ -129,6 +132,9 @@ type Switch struct {
 	// the file it is kept in; archives counts the files.
 	pending  *kept
 	archives int
+	// archived are the files that configurations were kept in, which
+	// stay on the switch until deleted.
+	archived map[string]bool
 	sticky   []stuck
 	lines    []Line
 	execs    []string
@@ -209,6 +215,14 @@ func (s *Switch) Pending() bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	return s.pending != nil
+}
+
+// Archived are the files that configurations were kept in and that are
+// not deleted, sorted.
+func (s *Switch) Archived() []string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return slices.Sorted(maps.Keys(s.archived))
 }
 
 // Expire runs the pending rollback, as the switch does when its timer runs
@@ -588,6 +602,10 @@ func (c *conn) exec(cmd string) (quit bool, err error) {
 		s.pending = &kept{file: fmt.Sprintf("flash:%s-%s-%d", s.name(), s.now().UTC().Format(archiveLayout), s.archives), text: s.printed()}
 		s.sticky = nil
 		file := s.pending.file
+		if s.archived == nil {
+			s.archived = map[string]bool{}
+		}
+		s.archived[file] = true
 		s.mu.Unlock()
 		c.enter()
 		return false, c.print(fmt.Sprintf(backingUp, file) + enterConfig)
@@ -612,6 +630,16 @@ func (c *conn) exec(cmd string) (quit bool, err error) {
 			return false, c.print(noRollback)
 		}
 		return false, c.print(fmt.Sprintf(rollingBack, file))
+	case strings.HasPrefix(cmd, cmdDeleteForce):
+		file := strings.TrimPrefix(cmd, cmdDeleteForce)
+		s.mu.Lock()
+		was := s.archived[file]
+		delete(s.archived, file)
+		s.mu.Unlock()
+		if !was {
+			return false, c.print(fmt.Sprintf(noSuchFile, file))
+		}
+		return false, nil
 	case strings.HasPrefix(cmd, cmdReplace):
 		return false, c.unknown(cmd)
 	}

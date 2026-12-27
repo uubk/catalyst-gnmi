@@ -151,7 +151,8 @@ func from(commands []string, start string) []string {
 
 // A change runs under the rollback of the switch: it is typed after
 // "configure terminal revert timer", confirmed once the switch holds it,
-// and saved after that.
+// and saved after that. The file the switch kept the configuration from
+// before in is deleted.
 func TestChangeConfirms(t *testing.T) {
 	b := newBench(t, capture(t), nil)
 	if _, err := b.dev.Change(t.Context(), set("core-1", "hostname"), done); err != nil {
@@ -169,6 +170,9 @@ func TestChangeConfirms(t *testing.T) {
 	}
 	if want := []string{"configure terminal revert timer 5", "configure confirm", "write memory"}; !slices.Equal(order, want) {
 		t.Errorf("the commands of the change: %q; want %q among them, in this order", typed, want)
+	}
+	if got := b.sw.Archived(); len(got) != 0 {
+		t.Errorf("after the change the switch keeps %q", got)
 	}
 }
 
@@ -195,6 +199,9 @@ func TestChangeRefused(t *testing.T) {
 	}
 	if !slices.Contains(b.sw.Commands(), "configure revert now") {
 		t.Errorf("the switch was not told to roll back: %q", b.sw.Commands())
+	}
+	if got := b.sw.Archived(); len(got) != 0 {
+		t.Errorf("after the rollback the switch keeps %q", got)
 	}
 }
 
