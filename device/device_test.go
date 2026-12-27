@@ -364,6 +364,57 @@ func TestChangeType6Key(t *testing.T) {
 	}
 }
 
+// A key typed beside the gateway under "password encryption aes", which
+// the gateway never wrote, prints in type 6, which no key in clear text
+// compares with: it shows in the state tree as one a change types again,
+// until a change states it.
+func TestUnwrittenType6Key(t *testing.T) {
+	const (
+		key  = "s3cret-key"
+		path = "/ios/radius/server[name=nac]/key"
+	)
+	b := newBench(t, edited(t, capture(t), "hostname ", "password encryption aes\nhostname "), nil)
+	sess, err := session.New(t.Context(), b.sw.Conn(), fast)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := sess.EnterConfig(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	lines := []session.Line{{Text: "radius server nac"}, {Text: "address ipv4 192.0.2.9 auth-port 1812 acct-port 1813"}, {Text: "key " + key}, {Text: "exit"}}
+	if _, err := sess.Configure(t.Context(), lines); err != nil {
+		t.Fatal(err)
+	}
+	if err := sess.ExitConfig(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	_ = sess.Close()
+	changed := func() []string {
+		snap, _ := b.dev.State().Current()
+		secrets, _ := snap.Tree["secrets"].(conf.Tree)
+		c, _ := secrets["changed"].([]string)
+		return c
+	}
+	if _, err := b.dev.Reread(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	if c := changed(); !slices.Equal(c, []string{path}) {
+		t.Errorf("changed secrets %v with a type 6 key the gateway did not write; want %s", c, path)
+	}
+	before := len(b.sw.Lines())
+	if _, err := b.dev.Change(t.Context(), func(tree conf.Tree) (conf.Tree, error) {
+		return conf.Replace(ios.Grammar(), tree, []conf.PathElem{{Name: "radius"}, {Name: "server", Keys: map[string]string{"name": "nac"}}, {Name: "key"}}, key)
+	}, done); err != nil {
+		t.Fatal(err)
+	}
+	if !slices.ContainsFunc(b.sw.Lines()[before:], func(l sim.Line) bool { return l.Text == "key "+key }) {
+		t.Errorf("the key stated in clear text was not typed again: %v", b.sw.Lines()[before:])
+	}
+	if c := changed(); len(c) != 0 {
+		t.Errorf("changed secrets %v after a change stated the key; want none", c)
+	}
+}
+
 // The switch keeps a user of SNMP with authentication beside its
 // configuration, with keys nothing shows. The gateway types the keys with
 // a user that is new or whose key differs from the one it wrote, leaves a
