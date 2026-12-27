@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.4.2](https://github.com/uubk/catalyst-gnmi/compare/v1.4.1...v1.4.2) (2026-12-27)
+
+
+### Bug Fixes
+
+* **deps:** update gnxi-kit to v2.6.0 ([6df8327](https://github.com/uubk/catalyst-gnmi/commit/6df832772d046379a357a4513c5466fe8ef4affb))
+* list type 6 keys the gateway did not write as typed again ([a53739a](https://github.com/uubk/catalyst-gnmi/commit/a53739a1a21fb43ed347b6485093817623ae9523))
+
 ## [1.4.1](https://github.com/uubk/catalyst-gnmi/compare/v1.4.0...v1.4.1) (2026-12-27)
 
 
