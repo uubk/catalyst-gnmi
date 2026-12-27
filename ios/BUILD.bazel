@@ -42,6 +42,7 @@ go_test(
     deps = [
         "@gnxi_kit//cli/conf",
         "@gnxi_kit//cli/plan",
+        "@gnxi_kit//cli/session",
     ],
 )
 

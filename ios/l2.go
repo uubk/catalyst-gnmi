@@ -63,13 +63,16 @@ func knownVLAN(_ *Node, top, _ Tree, value any) error {
 
 // portfastNotes are what the switch prints where portfast is set for all
 // ports: "%Warning: this command enables portfast by default on all
-// interfaces. You", and two lines more.
+// interfaces. You", and two lines more. A port warns of the hosts it may
+// face and, in 15.2(7)E on a WS-C3560CX-8PC-S, ends with "%Portfast has
+// been configured on GigabitEthernet0/1 but will only" and "have effect when
+// the interface is in a non-trunking mode.".
 var portfastNotes = Note{
 	Lines: []*regexp.Regexp{
 		regexp.MustCompile(`^%Warning: (this command enables portfast|portfast should only be enabled)`),
 		regexp.MustCompile(`^(should now disable portfast|switches and bridges as they|host\. Connecting hubs|interface +when portfast is enabled|Use with CAUTION)`),
 		regexp.MustCompile(`^%Portfast has been configured on `),
-		regexp.MustCompile(`^but will only have effect when the interface is in a non-trunking mode\.$`),
+		regexp.MustCompile(`^(but will only )?have effect when the interface is in a non-trunking mode\.$`),
 	},
 	Print: func(string, Tree) string { return "" },
 }

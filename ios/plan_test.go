@@ -12,6 +12,7 @@ import (
 
 	"github.com/uubk/gnxi-kit/v2/cli/conf"
 	"github.com/uubk/gnxi-kit/v2/cli/plan"
+	"github.com/uubk/gnxi-kit/v2/cli/session"
 )
 
 const (
@@ -626,6 +627,31 @@ func TestSourceTemplate(t *testing.T) {
 	want := []string{port, "no source template edge", "exit"}
 	if got := planned(t, parsed(t, text), parsed(t, bare)); !slices.Equal(got, want) {
 		t.Errorf("taken back: %v, want %v", got, want)
+	}
+}
+
+// A port answers portfast with a warning of eight lines and takes it.
+func TestPortPortfastNotes(t *testing.T) {
+	const bare = "interface GigabitEthernet0/1\n switchport mode access\n"
+	p, err := plan.New(Grammar(), parsed(t, bare), parsed(t, bare+" spanning-tree portfast edge\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	i := slices.IndexFunc(p.Steps, func(s plan.Step) bool { return s.Line == "spanning-tree portfast edge" })
+	if i < 0 {
+		t.Fatalf("steps: %v", p.Steps)
+	}
+	out := []string{
+		"%Warning: portfast should only be enabled on ports connected to a single",
+		" host. Connecting hubs, concentrators, switches, bridges, etc... to this",
+		" interface  when portfast is enabled, can cause temporary bridging loops.",
+		" Use with CAUTION",
+		"",
+		"%Portfast has been configured on GigabitEthernet0/1 but will only",
+		" have effect when the interface is in a non-trunking mode.",
+	}
+	if got := dialect.Classify(out, p.Steps[i].Notes); got == session.StatusError {
+		t.Errorf("the switch's answer to portfast counts as a refusal")
 	}
 }
 
