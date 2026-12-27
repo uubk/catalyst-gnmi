@@ -79,9 +79,9 @@ func grammar() *Node {
 		),
 		// Keys in type 6, under a master key typed on the console, which
 		// the switch never prints.
-		Container("password", "",
-			Container("encryption", "",
-				Flag("aes", "password encryption aes", ReadOnly()),
+		Container(nodePassword, "",
+			Container(nodeEncryption, "",
+				Flag(nodeAES, "password encryption aes", ReadOnly()),
 			),
 		),
 		// Without a name the switch calls itself "Switch", and prints that.

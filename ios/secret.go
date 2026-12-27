@@ -207,3 +207,17 @@ func md5Crypt(password, salt string) string {
 	write(uint(sum[11]), 2)
 	return out.String()
 }
+
+// Names of the nodes of password encryption.
+const (
+	nodePassword   = "password"
+	nodeEncryption = "encryption"
+	nodeAES        = "aes"
+)
+
+// AESEncryption tells whether tree holds keys in type 6.
+func AESEncryption(tree conf.Tree) bool {
+	password, _ := tree[nodePassword].(conf.Tree)
+	encryption, _ := password[nodeEncryption].(conf.Tree)
+	return encryption[nodeAES] == true
+}

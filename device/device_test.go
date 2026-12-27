@@ -5,10 +5,12 @@ import (
 	"context"
 	"errors"
 	"io"
+	"io/fs"
 	"log/slog"
 	"os"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -56,17 +58,41 @@ func edited(t *testing.T, text string, pairs ...string) string {
 	return text
 }
 
-// bench is a fake switch and a device.Switch on it.
+// bench is a fake switch and a device.Switch on it, which keeps what the
+// switch printed of the secrets written as a gateway does.
 type bench struct {
-	sw  *sim.Switch
-	dev *device.Switch
+	sw      *sim.Switch
+	dev     *device.Switch
+	written *written
+}
+
+// written keeps core.Written in memory.
+type written struct {
+	mu   sync.Mutex
+	data []byte
+}
+
+func (w *written) Load(context.Context) ([]byte, error) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	if w.data == nil {
+		return nil, fs.ErrNotExist
+	}
+	return w.data, nil
+}
+
+func (w *written) Save(_ context.Context, data []byte) error {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	w.data = data
+	return nil
 }
 
 // newBench starts a bench on a switch that prints running and runs the E9
 // image of the two its flash holds, after setup.
 func newBench(t *testing.T, running string, setup func(*sim.Switch)) *bench {
 	t.Helper()
-	b := &bench{sw: &sim.Switch{Hostname: "sw", RunningConfig: running, Flash: &sim.Flash{
+	b := &bench{written: &written{}, sw: &sim.Switch{Hostname: "sw", RunningConfig: running, Flash: &sim.Flash{
 		Files: map[string][]byte{e5: sim.Image(e5), e9: sim.Image(e9), "config.text": []byte("!\n")},
 		Total: 1 << 20, Boot: []string{e9}, Running: e9,
 	}}}
@@ -83,7 +109,8 @@ func newBench(t *testing.T, running string, setup func(*sim.Switch)) *bench {
 		Session:    fast,
 		Save:       true,
 		MinBackoff: 5 * time.Millisecond, MaxBackoff: 20 * time.Millisecond,
-		Logger: slog.New(slog.DiscardHandler),
+		Logger:  slog.New(slog.DiscardHandler),
+		Written: b.written,
 	}}
 	opts.Upload = func(ctx context.Context, u session.Upload) error {
 		return session.SCP(ctx, session.SSH{Addr: srv.Addr(), User: "infra", Auth: session.PasswordAuth("pw"), HostKey: ssh.FixedHostKey(srv.HostKey()),
@@ -243,6 +270,90 @@ func TestChangeBeside(t *testing.T) {
 				t.Errorf("after the change that failed the switch holds %v, want %v", held(now.Tree), tc.value)
 			}
 		})
+	}
+}
+
+// Under "password encryption aes" the switch prints a key in type 6, with a
+// salt of its own each time it is typed, so no key in clear text compares
+// with it. The gateway keeps what the switch printed after writing a key:
+// the key stated again is not typed again, and a key changed beside the
+// gateway shows in the state tree until a change states it again.
+func TestChangeType6Key(t *testing.T) {
+	const (
+		key, other = "s3cret-key", "other-key"
+		path       = "/ios/radius/server[name=nac]/key"
+	)
+	server := func(k string) func(conf.Tree) (conf.Tree, error) {
+		return func(tree conf.Tree) (conf.Tree, error) {
+			return conf.Replace(ios.Grammar(), tree, []conf.PathElem{{Name: "radius"}, {Name: "server", Keys: map[string]string{"name": "nac"}}},
+				conf.Tree{"name": "nac", "address": conf.Tree{"host": "192.0.2.9", "auth-port": "1812", "acct-port": "1813"}, "key": k})
+		}
+	}
+	held := func(tree conf.Tree) string {
+		r, err := conf.Resolve(ios.Grammar(), tree, []conf.PathElem{{Name: "radius"}, {Name: "server", Keys: map[string]string{"name": "nac"}}, {Name: "key"}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		v, _ := r.Value.(string)
+		return v
+	}
+	typed := func(b *bench) int {
+		n := 0
+		for _, l := range b.sw.Lines() {
+			if l.Text == "key "+key {
+				n++
+			}
+		}
+		return n
+	}
+	changed := func(b *bench) []string {
+		snap, _ := b.dev.State().Current()
+		secrets, _ := snap.Tree["secrets"].(conf.Tree)
+		c, _ := secrets["changed"].([]string)
+		return c
+	}
+	b := newBench(t, edited(t, capture(t), "hostname ", "password encryption aes\nhostname "), nil)
+	for range 2 {
+		after, err := b.dev.Change(t.Context(), server(key), done)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := held(after.Tree); !strings.HasPrefix(got, "6 ") {
+			t.Fatalf("the switch holds the key as %q; want type 6", got)
+		}
+	}
+	if n := typed(b); n != 1 {
+		t.Errorf("the key, stated twice, was typed %d times; want once", n)
+	}
+	if c := changed(b); len(c) != 0 {
+		t.Errorf("changed secrets %v after the gateway wrote them; want none", c)
+	}
+
+	sess, err := session.New(t.Context(), b.sw.Conn(), fast)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := sess.EnterConfig(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := sess.Configure(t.Context(), []session.Line{{Text: "radius server nac"}, {Text: "key " + other}, {Text: "exit"}}); err != nil {
+		t.Fatal(err)
+	}
+	if err := sess.ExitConfig(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	_ = sess.Close()
+	if _, err := b.dev.Change(t.Context(), func(tree conf.Tree) (conf.Tree, error) { return tree, nil }, done); err != nil {
+		t.Fatal(err)
+	}
+	if c := changed(b); !slices.Equal(c, []string{path}) {
+		t.Errorf("changed secrets %v after a key was typed beside the gateway; want %s", c, path)
+	}
+	if _, err := b.dev.Change(t.Context(), server(key), done); err != nil {
+		t.Fatal(err)
+	}
+	if n, c := typed(b), changed(b); n != 2 || len(c) != 0 {
+		t.Errorf("after the key is stated again it was typed %d times in all, and the changed secrets are %v; want twice and none", n, c)
 	}
 }
 
