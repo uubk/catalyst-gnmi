@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"crypto/rsa"
 	"encoding/base64"
+	"encoding/pem"
 	"errors"
 	"io"
 	"log/slog"
@@ -54,6 +55,8 @@ type served struct {
 	system spb.SystemClient
 	os     ospb.OSClient
 	creds  crpb.CredentialzClient
+	// own reaches the gateway's own model.
+	own gpb.GNMIClient
 }
 
 // serve serves a fake switch that holds the capture as a switch the
@@ -151,7 +154,13 @@ func serveSwitch(t *testing.T, running string, targets bool) served {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { conn.Close() })
-	return served{sw: sw, gnmi: gpb.NewGNMIClient(conn), system: spb.NewSystemClient(conn), os: ospb.NewOSClient(conn), creds: crpb.NewCredentialzClient(conn)}
+	own, err := grpc.NewClient(lis.Addr().String(), testkit.TLSDial(p.CA.Pool()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { own.Close() })
+	return served{sw: sw, gnmi: gpb.NewGNMIClient(conn), system: spb.NewSystemClient(conn), os: ospb.NewOSClient(conn), creds: crpb.NewCredentialzClient(conn),
+		own: gpb.NewGNMIClient(own)}
 }
 
 // get waits for the configuration to be served and returns the JSON at
@@ -430,5 +439,66 @@ func TestSetConfirmsPasswords(t *testing.T) {
 				t.Errorf("the password proven before the change is confirmed: %v; commands %q", proven, commands)
 			}
 		})
+	}
+}
+
+// The gateway keeps a new private key only once the switch takes a login
+// by that key alone, and confirms a change that leaves the switch refusing
+// passwords only with such a login; one that would lock it out is not kept.
+func TestKeyLogin(t *testing.T) {
+	newKey := func() (string, string) {
+		private, err := rsa.GenerateKey(rand.Reader, 2048)
+		if err != nil {
+			t.Fatal(err)
+		}
+		block, err := ssh.MarshalPrivateKey(private, "")
+		if err != nil {
+			t.Fatal(err)
+		}
+		pub, err := ssh.NewPublicKey(&private.PublicKey)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(pem.EncodeToMemory(block)), ios.KeyDigest(pub.Marshal())
+	}
+	taken, digest := newKey()
+	refused, _ := newKey()
+	chain := "ip ssh pubkey-chain\n  username " + user + "\n   key-hash ssh-rsa " + digest + " infra\n"
+	keyOnly := &gpb.SetRequest{Update: []*gpb.Update{{Path: gnmitest.Path("/ios/ip/ssh/server/algorithm/authentication"),
+		Val: &gpb.TypedValue{Value: &gpb.TypedValue_JsonIetfVal{JsonIetfVal: []byte(`["publickey"]`)}}}}}
+	const line = "ip ssh server algorithm authentication publickey\n"
+	setKey := func(g served, key string) error {
+		_, err := g.own.Set(t.Context(), setString("/gateway/target[name="+targetName+"]/private-key", key))
+		return err
+	}
+
+	g := serveSwitch(t, strings.Replace(managed(t), "ip ssh version 2\n", "ip ssh version 2\n"+chain, 1), true)
+	g.get(t, "/ios/hostname")
+	if err := setKey(g, refused); status.Code(err) != codes.FailedPrecondition || !strings.Contains(err.Error(), "new private key alone") {
+		t.Fatalf("a key the switch refuses: %v; want FailedPrecondition", err)
+	}
+	if err := setKey(g, taken); err != nil {
+		t.Fatalf("a key the switch takes: %v", err)
+	}
+	g.get(t, "/ios/hostname")
+	if _, err := g.gnmi.Set(t.Context(), keyOnly); err != nil {
+		t.Fatalf("public-key only with the key on the switch: %v", err)
+	}
+	if !strings.Contains(g.sw.Running(), line) || g.sw.Pending() {
+		t.Errorf("after public-key only: pending %v, running\n%s", g.sw.Pending(), g.sw.Running())
+	}
+
+	locked := serveSwitch(t, managed(t), true)
+	locked.get(t, "/ios/hostname")
+	before := locked.sw.Running()
+	if _, err := locked.gnmi.Set(t.Context(), keyOnly); status.Code(err) != codes.FailedPrecondition {
+		t.Fatalf("public-key only without a key: %v; want FailedPrecondition", err)
+	}
+	if !locked.sw.Pending() || slices.Contains(locked.sw.Commands(), "configure confirm") {
+		t.Fatalf("the lockout is confirmed: pending %v, commands %q", locked.sw.Pending(), locked.sw.Commands())
+	}
+	locked.sw.Expire()
+	if got := locked.sw.Running(); got != before {
+		t.Errorf("after the switch's rollback:\n%s\nwant\n%s", got, before)
 	}
 }

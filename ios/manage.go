@@ -71,6 +71,44 @@ func LoginPassword(tree conf.Tree, user string) string {
 	return ""
 }
 
+// PasswordLogin says whether the configuration lets an SSH login use a
+// password: without "ip ssh server algorithm authentication" the switch
+// offers all three ways, and keyboard-interactive asks for the password too.
+func PasswordLogin(tree conf.Tree) bool {
+	ways := sshWays(tree)
+	return len(ways) == 0 || slices.Contains(ways, "password") || slices.Contains(ways, "keyboard")
+}
+
+// KeyLogin says whether the configuration lets user log in over SSH with
+// the public key whose wire format of SSH is wire.
+func KeyLogin(tree conf.Tree, user string, wire []byte) bool {
+	if ways := sshWays(tree); len(ways) > 0 && !slices.Contains(ways, "publickey") {
+		return false
+	}
+	ssh := sub(sub(tree, "ip"), "ssh")
+	accounts, _ := sub(ssh, PubkeyChain)[PubkeyUser].([]conf.Tree)
+	for _, a := range accounts {
+		if a[PubkeyName] == user {
+			keys, _ := a[PubkeyHash].([]conf.Tree)
+			return slices.ContainsFunc(keys, func(k conf.Tree) bool { return k[PubkeyDigest] == KeyDigest(wire) })
+		}
+	}
+	return false
+}
+
+// sshWays are the ways "ip ssh server algorithm authentication" lets a
+// client log in, none where the configuration holds no such line.
+func sshWays(tree conf.Tree) []string {
+	ways, _ := sub(sub(sub(sub(tree, "ip"), "ssh"), "server"), "algorithm")["authentication"].([]string)
+	return ways
+}
+
+// sub is the container of name in tree, nil where it holds none.
+func sub(tree conf.Tree, name string) conf.Tree {
+	t, _ := tree[name].(conf.Tree)
+	return t
+}
+
 // EnablePassword is what the configuration holds as the password of
 // privileged EXEC; empty where it holds none.
 func EnablePassword(tree conf.Tree) string {

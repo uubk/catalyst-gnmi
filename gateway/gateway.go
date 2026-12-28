@@ -45,6 +45,7 @@ var Kind = sync.OnceValue(func() *kit.Kind {
 		LoginPassword:  ios.LoginPassword,
 		EnablePassword: ios.EnablePassword,
 		ClearPassword:  ios.ClearText,
+		PasswordLogin:  ios.PasswordLogin,
 		Device:         newDevice,
 	}
 })
