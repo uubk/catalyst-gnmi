@@ -28,6 +28,7 @@
 - No capture shows a fan, a second power supply, a spanning tree port in another role or state than designated and forwarding, or a switch without a spanning tree; `state` reads those as Cisco documents them.
 - The gateway deletes the file a change's configuration was kept in once it confirms the change or the switch's rollback runs on its word. When the switch's timer runs the rollback, as when the gateway loses the switch, the file stays on flash with the keys it held.
 - `password encryption aes` and its master key are typed on the console: the switch never prints the key, and typing it again asks for the old one. The grammar reads the line and types it not. Where the switch prints it, and where it prints `ip ssh server algorithm authentication`, no capture shows; a place that differs shows as a line without a command.
+- `no ip igmp snooping vlan <id>` is typed from the command reference; no capture shows where the switch prints it among the `ip igmp snooping` lines.
 - The gateway generates no host key: `crypto key generate rsa modulus 2048 label <name>` and `ip ssh rsa keypair-name <name>` replace it without ending a session, but the gateway would have to learn the key it then checks the switch against.
 - `traceroute` takes nothing but its destination on one line, so a request for other TTLs, another wait, a source or no names is refused, and a trace nobody answers takes 270 s.
 - `ping` prints no line per reply; the one response is its summary.

@@ -1091,6 +1091,12 @@ module catalyst-ios {
       }
       container igmp {
         container snooping {
+          leaf-list off-vlan {
+            ios:cli "no ip igmp snooping vlan {}";
+            ios:evidence typed;
+            type uint16 { range "1..4094"; }
+            ordered-by user;
+          }
           leaf last-member-query-interval {
             ios:cli "ip igmp snooping last-member-query-interval {}";
             type uint16 { range "100..32767"; }

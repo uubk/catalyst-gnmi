@@ -3,6 +3,7 @@ package ios
 import (
 	"errors"
 	"fmt"
+	"reflect"
 	"regexp"
 	"slices"
 	"strings"
@@ -95,6 +96,33 @@ func TestMACsecRefused(t *testing.T) {
 				t.Errorf("plan: %v, want an error with %q", err, tc.want)
 			}
 		})
+	}
+}
+
+// Snooping goes off in a VLAN with a "no" line and on again without it.
+func TestIGMPSnoopingPerVLAN(t *testing.T) {
+	text := read(t, nacCapture)
+	on, off := parsed(t, text), parsed(t, strings.Replace(text, "\nline con 0\n", "\nno ip igmp snooping vlan 6\nline con 0\n", 1))
+	if reflect.DeepEqual(on, off) {
+		t.Fatal("the line parses to nothing")
+	}
+	for _, tc := range []struct {
+		name     string
+		from, to conf.Tree
+		want     string
+	}{
+		{"off", on, off, "no ip igmp snooping vlan 6"},
+		{"on again", off, on, "ip igmp snooping vlan 6"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if lines := planned(t, tc.from, tc.to); !slices.Contains(lines, tc.want) {
+				t.Errorf("planned %q, want %q among them", lines, tc.want)
+			}
+		})
+	}
+	rendered := conf.Render(Grammar(), off)
+	if again := parsed(t, rendered); !strings.Contains(conf.Render(Grammar(), again), "no ip igmp snooping vlan 6\n") {
+		t.Errorf("the line does not survive parsing:\n%s", rendered)
 	}
 }
 

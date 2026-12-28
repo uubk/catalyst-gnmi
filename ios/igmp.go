@@ -20,9 +20,11 @@ var querierNote = Note{
 // after the names of "ip", the querier itself last, and no line for 1000
 // ms, version 2, a query every 60 s, 10 s to answer and 120 s without
 // another querier. It prints the address with blanks up to 15 characters.
+// Snooping is on in every VLAN unless a line turns it off for one.
 func igmp() *Node {
 	return Container("igmp", "", PrintedAfter("system"),
 		Container("snooping", "",
+			LeafList("off-vlan", "no ip igmp snooping vlan {}", VlanID, PerLine(), Sorted(), Remove("ip igmp snooping vlan {}"), Evidenced(Typed)),
 			Leaf("last-member-query-interval", "ip igmp snooping last-member-query-interval {}", Uint(100, 32767), Overwrites(),
 				Unprinted("1000"), Remove("no ip igmp snooping last-member-query-interval")),
 			Container("querier", "",
