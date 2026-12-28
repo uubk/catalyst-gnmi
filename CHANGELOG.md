@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.6.0](https://github.com/uubk/catalyst-gnmi/compare/v1.5.0...v1.6.0) (2026-12-28)
+
+
+### Features
+
+* turn IGMP snooping off and on again per VLAN ([7403361](https://github.com/uubk/catalyst-gnmi/commit/7403361f4769bbc4772f8a0dd9278c36d776132a))
+
+
+### Bug Fixes
+
+* **deps:** build on gnxi-kit 2.7.1, which tells no restart from a minute-resolution uptime ([cb526f4](https://github.com/uubk/catalyst-gnmi/commit/cb526f462224d8028dcc6e6569d277a851ac1d81))
+
 ## [1.5.0](https://github.com/uubk/catalyst-gnmi/compare/v1.4.3...v1.5.0) (2026-12-28)
 
 
