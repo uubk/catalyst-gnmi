@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.5.0](https://github.com/uubk/catalyst-gnmi/compare/v1.4.3...v1.5.0) (2026-12-28)
+
+
+### Features
+
+* log in by key in the simulator and refuse passwords as the switch does ([de577d8](https://github.com/uubk/catalyst-gnmi/commit/de577d8193416cc0bfafcd624bd40cfd681a0de1))
+* prove the gateway's SSH key login on the Catalyst ([b4854c3](https://github.com/uubk/catalyst-gnmi/commit/b4854c3df74a5ccc96b28afd1d3c8b3773458584))
+
+
+### Bug Fixes
+
+* **deps:** build on gnxi-kit 2.7.0, which proves key logins ([199c919](https://github.com/uubk/catalyst-gnmi/commit/199c919078b5d4d20f28f6736dc350693be597f6))
+
 ## [1.4.3](https://github.com/uubk/catalyst-gnmi/compare/v1.4.2...v1.4.3) (2026-12-27)
 
 
