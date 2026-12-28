@@ -25,6 +25,7 @@ go_test(
     srcs = [
         "device_test.go",
         "software_internal_test.go",
+        "uptime_test.go",
     ],
     data = [
         "//ios:testdata",
