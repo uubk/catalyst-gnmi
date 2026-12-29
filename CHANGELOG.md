@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.8.0](https://github.com/uubk/catalyst-gnmi/compare/v1.7.0...v1.8.0) (2026-12-29)
+
+
+### Features
+
+* **state:** serve the ifIndex of each interface ([41dde1b](https://github.com/uubk/catalyst-gnmi/commit/41dde1b4018ce371407027342dfcf555b38ca388))
+* **state:** serve the ifIndex of each interface ([b48aacd](https://github.com/uubk/catalyst-gnmi/commit/b48aacdfd98bfa5a111eaaec6f600c35b8f5fa48))
+
 ## [1.7.0](https://github.com/uubk/catalyst-gnmi/compare/v1.6.0...v1.7.0) (2026-12-29)
 
 
