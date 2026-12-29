@@ -601,6 +601,18 @@ func TestFlowAndSessionLines(t *testing.T) {
 		}
 	}
 	back := planned(t, tree, bare)
+	// The order the switch's own rollback took them away in, in
+	// testdata/c3560cx-probe-flow-span.log.
+	for _, order := range [][2]string{
+		{"no monitor session 1 destination remote vlan 990", "no monitor session 1 source interface Gi0/1 - 8"},
+		{"no monitor session 1 source interface Gi0/1 - 8", "no vlan 990"},
+		{"no monitor session 2 source interface Gi0/12 tx", "no vlan 990"},
+	} {
+		before, after := slices.Index(back, order[0]), slices.Index(back, order[1])
+		if before < 0 || after < before {
+			t.Errorf("%q does not come before %q in\n%s", order[0], order[1], strings.Join(back, "\n"))
+		}
+	}
 	if before, after := slices.Index(back, "no ip flow monitor switchd sampler switchd input"), slices.Index(back, "no flow monitor switchd"); before < 0 || after < before {
 		t.Errorf("the port does not leave the monitor before its removal in\n%s", strings.Join(back, "\n"))
 	}
