@@ -557,27 +557,34 @@ func TestPrintedLines(t *testing.T) {
 	}
 }
 
-// NetFlow and SPAN as Cisco's guide types them: a port takes a monitor
-// only after its record, exporter and sampler, and a session sends to a
-// VLAN only once it is a remote SPAN VLAN.
+// NetFlow and SPAN in the places a WS-C3560CX-8PC-S on 15.2(7)E9 printed
+// them, with the lines around them. A port takes a monitor only after its
+// record, exporter and sampler, and a session sends to a VLAN only once it
+// is a remote SPAN VLAN.
 func TestFlowAndSessionLines(t *testing.T) {
-	const port = "interface GigabitEthernet0/1"
-	const text = "vlan 990\n remote-span\n" +
-		"flow record switchd\n match ipv4 source address\n match ipv4 destination address\n collect interface input\n collect counter bytes long\n" +
-		"flow exporter switchd\n destination 192.0.2.11\n source Vlan9\n transport udp 2055\n option sampler-table timeout 60\n" +
+	const port = "interface GigabitEthernet0/11"
+	const captured = "vtp mode transparent\n" +
+		"flow record switchd\n match ipv4 protocol\n match ipv4 source address\n match ipv4 destination address\n" +
+		" match transport source-port\n match transport destination-port\n" +
+		" collect counter bytes long\n collect counter packets long\n collect timestamp sys-uptime first\n collect timestamp sys-uptime last\n" +
+		"flow exporter switchd\n destination 192.0.2.11\n source Vlan9\n transport udp 2055\n template data timeout 60\n option sampler-table timeout 60\n" +
 		"flow monitor switchd\n exporter switchd\n cache timeout active 60\n record switchd\n" +
 		"sampler switchd\n mode random 1 out-of 32\n" +
-		port + "\n ip flow monitor switchd sampler switchd input\n" +
-		"monitor session 1 source interface Gi0/1 - 8\n" +
-		"monitor session 1 destination remote vlan 990\n"
-	tree := parsed(t, text)
-	rendered := conf.Render(Grammar(), tree)
-	for _, line := range strings.Split(strings.TrimSuffix(text, "\n"), "\n") {
-		if !strings.Contains(rendered, line+"\n") {
-			t.Errorf("rendered lacks %q:\n%s", line, rendered)
-		}
+		"vlan 2-6,9 \n!\nvlan 990\n remote-span\nno cdp run\n" +
+		port + "\n ip flow monitor switchd sampler switchd input\n shutdown\n" +
+		"line vty 0 4\n transport input ssh\n" +
+		"monitor session 1 source interface Gi0/11\n" +
+		"monitor session 1 destination remote vlan 990 \n" +
+		"ntp server 192.0.2.123\n"
+	tree := parsed(t, captured)
+	want := significant(captured, nil)
+	// The render holds the lines of the switch's defaults beside them.
+	got := slices.DeleteFunc(significant(conf.Render(Grammar(), tree), nil), func(l string) bool { return !slices.Contains(want, l) })
+	if !slices.Equal(got, want) {
+		t.Errorf("rendered:\n%s\nthe switch printed:\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
 	}
-	lines := planned(t, parsed(t, port+"\n"), tree)
+	bare := parsed(t, "vtp mode transparent\nvlan 2-6,9 \nno cdp run\n"+port+"\n shutdown\nline vty 0 4\n transport input ssh\nntp server 192.0.2.123\n")
+	lines := planned(t, bare, tree)
 	for _, order := range [][2]string{
 		{"remote-span", "monitor session 1 destination remote vlan 990"},
 		{"flow record switchd", "flow monitor switchd"},
@@ -590,7 +597,7 @@ func TestFlowAndSessionLines(t *testing.T) {
 			t.Errorf("%q does not come before %q in\n%s", order[0], order[1], strings.Join(lines, "\n"))
 		}
 	}
-	back := planned(t, tree, parsed(t, port+"\n"))
+	back := planned(t, tree, bare)
 	if before, after := slices.Index(back, "no ip flow monitor switchd sampler switchd input"), slices.Index(back, "no flow monitor switchd"); before < 0 || after < before {
 		t.Errorf("the port does not leave the monitor before its removal in\n%s", strings.Join(back, "\n"))
 	}

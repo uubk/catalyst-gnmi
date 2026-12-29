@@ -105,6 +105,8 @@ func grammar() *Node {
 		})...),
 		raGuard(),
 		vtp(),
+		flow(),
+		sampler(),
 		// A device that shows up at another port signs in there, and its
 		// session at the first port ends; without the line the switch
 		// takes that for a violation.
@@ -121,16 +123,14 @@ func grammar() *Node {
 		// the VLANs and "lldp run" where the switch prints its defaults.
 		Container("cdp", "", Bool("run", "cdp run", true, printed)),
 		Container("lldp", "", Flag("run", "lldp run")),
-		flow(),
-		sampler(),
 		template(),
 		interfaces(),
 		ip(),
 		snmpServer(),
 		radius(),
-		monitorSessions(),
 		banner(),
 		lines(),
+		monitorSessions(),
 		ntp(),
 	)
 }

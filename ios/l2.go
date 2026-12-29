@@ -32,7 +32,7 @@ func vlan() *Node {
 			Leaf("name", "name {}", String, Overwrites()),
 			// A VLAN that carries what SPAN sessions send: the switch
 			// learns no address in it.
-			Flag("remote-span", "remote-span", typed),
+			Flag("remote-span", "remote-span"),
 		),
 	)
 }
