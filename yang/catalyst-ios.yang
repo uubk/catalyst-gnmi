@@ -369,7 +369,6 @@ module catalyst-ios {
         }
         leaf description {
           ios:cli "description {}";
-          ios:evidence typed;
           type string { pattern '\S+( +\S+)*'; }
         }
         leaf-list match {
@@ -392,7 +391,6 @@ module catalyst-ios {
         }
         leaf description {
           ios:cli "description {}";
-          ios:evidence typed;
           type string { pattern '\S+( +\S+)*'; }
         }
         leaf destination {
@@ -430,7 +428,6 @@ module catalyst-ios {
         }
         leaf description {
           ios:cli "description {}";
-          ios:evidence typed;
           type string { pattern '\S+( +\S+)*'; }
         }
         leaf-list exporter {
@@ -445,8 +442,8 @@ module catalyst-ios {
           }
           leaf timeout-inactive {
             ios:cli "cache timeout inactive {}";
-            ios:evidence typed;
             type uint32 { range "1..604800"; }
+            default "30";
           }
         }
         leaf record {
@@ -464,7 +461,6 @@ module catalyst-ios {
       }
       leaf description {
         ios:cli "description {}";
-        ios:evidence typed;
         type string { pattern '\S+( +\S+)*'; }
       }
       container mode {
@@ -1610,26 +1606,18 @@ module catalyst-ios {
       }
     }
     container monitor {
-      list session-source {
-        ios:cli "monitor session {session} source interface {interfaces*}";
+      list session {
         key "session";
-        ordered-by user;
         leaf session {
           type uint8 { range "1..66"; }
         }
-        leaf-list interfaces {
+        leaf-list source-interface {
+          ios:cli "monitor session {session} source interface {*}";
           type string;
           ordered-by user;
         }
-      }
-      list session-destination {
-        ios:cli "monitor session {session} destination remote vlan {vlan}";
-        key "session";
-        ordered-by user;
-        leaf session {
-          type uint8 { range "1..66"; }
-        }
-        leaf vlan {
+        leaf destination-remote-vlan {
+          ios:cli "monitor session {session} destination remote vlan {}";
           type uint16 { range "1..4094"; }
         }
       }

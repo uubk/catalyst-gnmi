@@ -558,23 +558,26 @@ func TestPrintedLines(t *testing.T) {
 }
 
 // NetFlow and SPAN in the places a WS-C3560CX-8PC-S on 15.2(7)E9 printed
-// them, with the lines around them. A port takes a monitor only after its
+// them, with the lines around them; it printed a port's monitor after
+// its switchport lines and before shutdown or authentication. A port takes a monitor only after its
 // record, exporter and sampler, and a session sends to a VLAN only once it
 // is a remote SPAN VLAN.
 func TestFlowAndSessionLines(t *testing.T) {
 	const port = "interface GigabitEthernet0/11"
 	const captured = "vtp mode transparent\n" +
-		"flow record switchd\n match ipv4 protocol\n match ipv4 source address\n match ipv4 destination address\n" +
-		" match transport source-port\n match transport destination-port\n" +
+		"flow record switchd\n description switchd flows\n match ipv4 protocol\n match ipv4 source address\n match ipv4 destination address\n" +
+		" match transport source-port\n match transport destination-port\n collect interface input\n" +
 		" collect counter bytes long\n collect counter packets long\n collect timestamp sys-uptime first\n collect timestamp sys-uptime last\n" +
-		"flow exporter switchd\n destination 192.0.2.11\n source Vlan9\n transport udp 2055\n template data timeout 60\n option sampler-table timeout 60\n" +
-		"flow monitor switchd\n exporter switchd\n cache timeout active 60\n record switchd\n" +
-		"sampler switchd\n mode random 1 out-of 32\n" +
+		"flow exporter switchd\n description to switchd\n destination 192.0.2.11\n source Vlan9\n transport udp 2055\n template data timeout 60\n option sampler-table timeout 60\n" +
+		"flow monitor switchd\n description switchd monitor\n exporter switchd\n cache timeout active 60\n record switchd\n" +
+		"sampler switchd\n description one in 32\n mode random 1 out-of 32\n" +
 		"vlan 2-6,9 \n!\nvlan 990\n remote-span\nno cdp run\n" +
 		port + "\n ip flow monitor switchd sampler switchd input\n shutdown\n" +
 		"line vty 0 4\n transport input ssh\n" +
-		"monitor session 1 source interface Gi0/11\n" +
+		"monitor session 1 source interface Gi0/1 - 8\n" +
 		"monitor session 1 destination remote vlan 990 \n" +
+		"monitor session 2 source interface Gi0/12 tx\n" +
+		"monitor session 2 destination remote vlan 990 \n" +
 		"ntp server 192.0.2.123\n"
 	tree := parsed(t, captured)
 	want := significant(captured, nil)

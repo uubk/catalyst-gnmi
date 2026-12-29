@@ -5,8 +5,7 @@ import (
 )
 
 // A WS-C3560CX-8PC-S on 15.2(7)E9 took and printed the lines of NetFlow
-// and of SPAN below; those marked typed stand as Cisco's guide for
-// 15.2(7)Ex types them.
+// and of SPAN below.
 
 // flow is NetFlow Lite: records of the fields of a flow, exporters that
 // send NetFlow v9 over UDP, and monitors that join a record to exporters
@@ -15,7 +14,7 @@ func flow() *Node {
 	return Container("flow", "",
 		List("record", "flow record {name}", "name", Prompt("config-flow-record"),
 			Leaf("name", "", String),
-			typedDescription(),
+			description(),
 			// "ipv4 source address", "transport destination-port"; the keys
 			// of a flow. The switch prints them in an order of its own, the
 			// protocol before the addresses, and takes no interface as one.
@@ -27,7 +26,7 @@ func flow() *Node {
 		// An exporter sends to one destination, NetFlow v9 alone.
 		List("exporter", "flow exporter {name}", "name", Prompt("config-flow-exporter"),
 			Leaf("name", "", String),
-			typedDescription(),
+			description(),
 			Leaf("destination", "destination {}", IPv4, Overwrites()),
 			// The interface whose address the datagrams come from.
 			Leaf("source", "source {}", VlanName, Overwrites()),
@@ -46,11 +45,12 @@ func flow() *Node {
 		// clients before editing."
 		List("monitor", "flow monitor {name}", "name", Prompt("config-flow-monitor"),
 			Leaf("name", "", String),
-			typedDescription(),
+			description(),
 			LeafList("exporter", "exporter {}", String, PerLine()),
 			Container("cache", "",
 				Leaf("timeout-active", "cache timeout active {}", Uint(1, 604800), Overwrites()),
-				Leaf("timeout-inactive", "cache timeout inactive {}", Uint(1, 604800), Overwrites(), typed),
+				// 30 s without a line.
+				Leaf("timeout-inactive", "cache timeout inactive {}", Uint(1, 604800), Overwrites(), Unprinted("30")),
 			),
 			Leaf("record", "record {}", String, Overwrites()),
 		),
@@ -63,7 +63,7 @@ func flow() *Node {
 func sampler() *Node {
 	return List("sampler", "sampler {name}", "name", Prompt("config-sampler"),
 		Leaf("name", "", String),
-		typedDescription(),
+		description(),
 		Container("mode", "mode {kind} 1 out-of {window}", Overwrites(),
 			Leaf("kind", "", Enum("deterministic", "random")),
 			Leaf("window", "", Uint(32, 1022)),
@@ -83,26 +83,16 @@ func portFlowMonitor() *Node {
 // monitorSessions are SPAN sessions that send what ports carry to a
 // remote SPAN VLAN, which trunks carry to the port of an analyser on
 // another switch. The switch prints them after the lines of the terminals,
-// a session's ports shortened as typed, "Gi0/11", and its destination
-// with a blank after it. A range of ports, "Gi0/1 - 8", and "rx" or "tx"
-// for one direction alone stand as Cisco types them; the source is those
-// words.
+// a session's ports shortened as typed, "Gi0/1 - 8", with "rx" or "tx"
+// where it takes one direction alone, and its destination with a blank
+// after it. The source is those words.
 func monitorSessions() *Node {
-	session := Uint(1, 66)
 	return Container("monitor", "",
-		List("session-source", "monitor session {session} source interface {interfaces*}", "session",
-			Leaf("session", "", session),
-			LeafList("interfaces", "", String),
-		),
-		List("session-destination", "monitor session {session} destination remote vlan {vlan}", "session", Overwrites(),
-			Leaf("session", "", session),
-			Leaf("vlan", "", VlanID),
+		// A session prints its source and then its destination.
+		List("session", "", "session", Sorted(),
+			Leaf("session", "", Uint(1, 66)),
+			LeafList("source-interface", "monitor session {session} source interface {*}", String),
+			Leaf("destination-remote-vlan", "monitor session {session} destination remote vlan {}", VlanID, Overwrites()),
 		),
 	)
-}
-
-// typedDescription is the description of a block of NetFlow, which no
-// capture shows.
-func typedDescription() *Node {
-	return Leaf("description", "description {}", Text, Overwrites(), typed)
 }
