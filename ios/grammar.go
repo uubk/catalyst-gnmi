@@ -105,6 +105,8 @@ func grammar() *Node {
 		})...),
 		raGuard(),
 		vtp(),
+		flow(),
+		sampler(),
 		// A device that shows up at another port signs in there, and its
 		// session at the first port ends; without the line the switch
 		// takes that for a violation.
@@ -128,6 +130,7 @@ func grammar() *Node {
 		radius(),
 		banner(),
 		lines(),
+		monitorSessions(),
 		ntp(),
 	)
 }

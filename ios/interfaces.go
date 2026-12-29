@@ -61,6 +61,7 @@ func interfaces() *Node {
 			[]any{Fixed(), Sorted(), Prompt(promptIf), Leaf("name", "", EthernetName), description()},
 			switchport(portMode()),
 			[]any{
+				Container("ip", "", portFlowMonitor()),
 				Flag("shutdown", "shutdown"),
 				powerInline(),
 				Leaf("speed", "speed {}", Enum("10", "100", "1000", "auto"), Overwrites(), Unprinted("auto")),

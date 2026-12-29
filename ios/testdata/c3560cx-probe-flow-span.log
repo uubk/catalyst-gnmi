@@ -1,0 +1,1051 @@
+
+sw-exampleCo-access#terminal length 0
+sw-exampleCo-access#show running-config | exclude secret|key|username|password|snmp-serve$g-config | exclude secret|key|username|password|snmp-server          user
+Building configuration...
+
+Current configuration : 7881 bytes
+!
+! Last configuration change at 13:15:27 UTC Tue Dec 29 2026 by infra
+! NVRAM config last updated at 13:15:27 UTC Tue Dec 29 2026 by infra
+!
+version 15.2
+no service pad
+service timestamps debug datetime msec
+service timestamps log datetime msec
+!
+hostname sw-exampleCo-access
+!
+boot-start-marker
+boot-end-marker
+!
+!
+!
+aaa new-model
+!
+!
+aaa group server radius NAC
+ server name nac2
+ server name nac1
+!
+aaa authentication login default local
+aaa authentication dot1x default group NAC
+aaa authorization exec default local 
+aaa authorization network default group NAC 
+aaa accounting dot1x default start-stop group NAC
+!
+!
+!
+!
+!
+aaa server radius dynamic-author
+!
+aaa session-id common
+system mtu routing 1500
+!
+!
+!
+!
+!
+!
+!
+no ip domain-lookup
+ip domain-name lab.test
+vtp mode transparent
+!
+!
+!
+!
+!
+!
+!
+mka policy uplink
+ macsec-cipher-suite gcm-aes-128 
+!
+!
+   cryptographic-algorithm aes-128-cmac
+   lifetime local 00:01:00 Jan 1 1993 infinite
+!
+crypto pki trustpoint TP-self-signed-123456789
+ enrollment selfsigned
+ subject-name cn=IOS-Self-Signed-Certificate-123456789
+ revocation-check none
+!
+!
+crypto pki certificate chain TP-self-signed-123456789
+ certificate self-signed 01
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00
+  quit
+archive
+ path flash:infra-
+dot1x system-auth-control
+!
+spanning-tree mode rapid-pvst
+spanning-tree extend system-id
+!
+!
+!
+!
+vlan internal allocation policy ascending
+!
+vlan 2-6,9 
+no cdp run
+!
+lldp run
+!
+! 
+!
+!
+!
+!
+!
+!
+!
+template NAC_AP
+ switchport trunk allowed vlan 2,3,6
+ switchport trunk native vlan 6
+ switchport mode trunk
+!
+!
+!
+!
+interface GigabitEthernet0/1
+ switchport access vlan 6
+ switchport mode access
+ authentication event fail action next-method
+ authentication host-mode multi-host
+ authentication order dot1x mab
+ authentication priority dot1x mab
+ authentication port-control auto
+ mab
+ dot1x pae authenticator
+ dot1x timeout tx-period 5
+ storm-control broadcast level 1.00
+ spanning-tree portfast edge
+!
+interface GigabitEthernet0/2
+ switchport access vlan 6
+ switchport mode access
+ authentication event fail action next-method
+ authentication host-mode multi-host
+ authentication order dot1x mab
+ authentication priority dot1x mab
+ authentication port-control auto
+ mab
+ dot1x pae authenticator
+ dot1x timeout tx-period 5
+ storm-control broadcast level 1.00
+ spanning-tree portfast edge
+!
+interface GigabitEthernet0/3
+ switchport access vlan 6
+ switchport mode access
+ authentication event fail action next-method
+ authentication host-mode multi-host
+ authentication order dot1x mab
+ authentication priority dot1x mab
+ authentication port-control auto
+ mab
+ dot1x pae authenticator
+ dot1x timeout tx-period 5
+ storm-control broadcast level 1.00
+ spanning-tree portfast edge
+!
+interface GigabitEthernet0/4
+ switchport access vlan 6
+ switchport mode access
+ authentication event fail action next-method
+ authentication host-mode multi-host
+ authentication order dot1x mab
+ authentication priority dot1x mab
+ authentication port-control auto
+ mab
+ dot1x pae authenticator
+ dot1x timeout tx-period 5
+ storm-control broadcast level 1.00
+ spanning-tree portfast edge
+!
+interface GigabitEthernet0/5
+ switchport access vlan 6
+ switchport mode access
+ authentication event fail action next-method
+ authentication host-mode multi-host
+ authentication order dot1x mab
+ authentication priority dot1x mab
+ authentication port-control auto
+ mab
+ dot1x pae authenticator
+ dot1x timeout tx-period 5
+ storm-control broadcast level 1.00
+ spanning-tree portfast edge
+!
+interface GigabitEthernet0/6
+ switchport access vlan 6
+ switchport mode access
+ authentication event fail action next-method
+ authentication host-mode multi-host
+ authentication order dot1x mab
+ authentication priority dot1x mab
+ authentication port-control auto
+ mab
+ dot1x pae authenticator
+ dot1x timeout tx-period 5
+ storm-control broadcast level 1.00
+ spanning-tree portfast edge
+!
+interface GigabitEthernet0/7
+ switchport access vlan 6
+ switchport mode access
+ authentication event fail action next-method
+ authentication host-mode multi-host
+ authentication order dot1x mab
+ authentication priority dot1x mab
+ authentication port-control auto
+ mab
+ dot1x pae authenticator
+ dot1x timeout tx-period 5
+ storm-control broadcast level 1.00
+ spanning-tree portfast edge
+!
+interface GigabitEthernet0/8
+ switchport access vlan 6
+ switchport mode access
+ authentication event fail action next-method
+ authentication host-mode multi-host
+ authentication order dot1x mab
+ authentication priority dot1x mab
+ authentication port-control auto
+ mab
+ dot1x pae authenticator
+ dot1x timeout tx-period 5
+ storm-control broadcast level 1.00
+ spanning-tree portfast edge
+!
+interface GigabitEthernet0/9
+ shutdown
+!
+interface GigabitEthernet0/10
+ switchport trunk allowed vlan 2-6,9
+ switchport trunk native vlan 6
+ switchport mode trunk
+ no cdp enable
+ macsec network-link
+ mka policy uplink
+!
+interface GigabitEthernet0/11
+ shutdown
+!
+interface GigabitEthernet0/12
+ shutdown
+!
+interface Vlan1
+ no ip address
+!
+interface Vlan9
+ ip address 192.0.2.3 255.255.255.0
+!
+ip default-gateway 192.0.2.1
+ip forward-protocol nd
+!
+!
+no ip http server
+no ip http secure-server
+ip ssh version 2
+ip scp server enable
+!
+!
+!
+!
+!
+snmp-server group read-only v3 priv read all 
+snmp-server view all iso included
+!
+!
+radius server nac1
+ address ipv4 198.51.100.30 auth-port 1812 acct-port 1813
+!
+radius server nac2
+ address ipv4 192.0.2.11 auth-port 1812 acct-port 1813
+!
+!
+line con 0
+line vty 0 4
+ transport input ssh
+line vty 5 15
+ transport input ssh
+!
+ntp server 203.0.113.10
+ntp server 203.0.113.11
+!
+end
+
+sw-exampleCo-access#configure terminal revert timer 5
+%Error deleting flash:infra--Dec-27-19-18-10.795-94 (No such file or directory)Rollback Confirmed Change: Backing up current running config to flash:infra--Dec-29-18-05-36.419-104
+
+Enter configuration commands, one per line.  End with CNTL/Z.
+sw-exampleCo-access(config)#vlan 990
+sw-exampleCo-access(config-vlan)#
+Dec 29 18:05:37.737: %ARCHIVE_CONFIG-4-ARCHIVE_DELETE_FAILED: Delete of a previously saved archive of the router configuration could not be completed.
+Dec 29 18:05:37.737: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_BACKUP: Backing up current running config to flash:infra--Dec-29-18-05-36.419-104
+Dec 29 18:05:37.737: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_START_ABSTIMER: User: infra(Priv: 15, View: 0): Scheduled to rollback to config flash:infra--Dec-29-18-05-36.419-104 in 5 minut
+Mtesremote-span
+sw-exampleCo-access(config-vlan)#exit
+sw-exampleCo-access(config)#flow record switchd
+sw-exampleCo-access(config-flow-record)#match ipv4 source address
+sw-exampleCo-access(config-flow-record)#match ipv4 destination address
+sw-exampleCo-access(config-flow-record)#match ipv4 protocol
+sw-exampleCo-access(config-flow-record)#match transport source-port
+sw-exampleCo-access(config-flow-record)#match transport destination-port
+sw-exampleCo-access(config-flow-record)#match interface input
+                                   ^
+% Invalid input detected at '^' marker.
+
+sw-exampleCo-access(config-flow-record)#collect counter bytes long
+sw-exampleCo-access(config-flow-record)#collect counter packets long
+sw-exampleCo-access(config-flow-record)#collect timestamp sys-uptime first
+sw-exampleCo-access(config-flow-record)#collect timestamp sys-uptime last
+sw-exampleCo-access(config-flow-record)#exit
+sw-exampleCo-access(config)#flow exporter switchd
+sw-exampleCo-access(config-flow-exporter)#destination 192.0.2.11
+sw-exampleCo-access(config-flow-exporter)#source Vlan9
+sw-exampleCo-access(config-flow-exporter)#transport udp 2055
+sw-exampleCo-access(config-flow-exporter)#template data timeout 60
+sw-exampleCo-access(config-flow-exporter)#option sampler-table timeout 60
+sw-exampleCo-access(config-flow-exporter)#exit
+sw-exampleCo-access(config)#flow monitor switchd
+sw-exampleCo-access(config-flow-monitor)#record switchd
+sw-exampleCo-access(config-flow-monitor)#exporter switchd
+sw-exampleCo-access(config-flow-monitor)#cache timeout active 60
+sw-exampleCo-access(config-flow-monitor)#exit
+sw-exampleCo-access(config)#sampler switchd
+sw-exampleCo-access(config-sampler)#mode random 1 out-of 32
+sw-exampleCo-access(config-sampler)#exit
+sw-exampleCo-access(config)#interface GigabitEthernet0/11
+sw-exampleCo-access(config-if)#ip flow monitor switchd sampler switchd input
+sw-exampleCo-access(config-if)#exit
+sw-exampleCo-access(config)#monitor session 1 source interface Gi0/11
+sw-exampleCo-access(config)#monitor session 1 destination remote vlan 990
+sw-exampleCo-access(config)#end
+sw-exampleCo-access#
+Dec 29 18:06:50.386: %SYS-5-CONFIG_I: Configured from console by infra on consoleconfigure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+sw-exampleCo-access(config)#flow record switchd
+sw-exampleCo-access(config-flow-record)#collect interface input
+% Flow Record: Flow Record is in use. Remove from all clients before editing.
+sw-exampleCo-access(config-flow-record)#end
+sw-exampleCo-access#
+Dec 29 18:07:09.132: %SYS-5-CONFIG_I: Configured from console by infra on consoleshow running-config | exclude secret|key|username|password|snmp-serve$g-config | exclude secret|key|username|password|snmp-server          user
+Building configuration...
+
+Current configuration : 8615 bytes
+!
+! Last configuration change at 18:07:09 UTC Tue Dec 29 2026 by infra
+! NVRAM config last updated at 13:15:27 UTC Tue Dec 29 2026 by infra
+!
+version 15.2
+no service pad
+service timestamps debug datetime msec
+service timestamps log datetime msec
+!
+hostname sw-exampleCo-access
+!
+boot-start-marker
+boot-end-marker
+!
+!
+!
+aaa new-model
+!
+!
+aaa group server radius NAC
+ server name nac2
+ server name nac1
+!
+aaa authentication login default local
+aaa authentication dot1x default group NAC
+aaa authorization exec default local 
+aaa authorization network default group NAC 
+aaa accounting dot1x default start-stop group NAC
+!
+!
+!
+!
+!
+aaa server radius dynamic-author
+!
+aaa session-id common
+system mtu routing 1500
+!
+!
+!
+!
+!
+!
+!
+no ip domain-lookup
+ip domain-name lab.test
+vtp mode transparent
+!
+!
+!
+!
+!
+!
+!
+flow record switchd
+ match ipv4 protocol
+ match ipv4 source address
+ match ipv4 destination address
+ match transport source-port
+ match transport destination-port
+ collect counter bytes long
+ collect counter packets long
+ collect timestamp sys-uptime first
+ collect timestamp sys-uptime last
+!
+!
+flow exporter switchd
+ destination 192.0.2.11
+ source Vlan9
+ transport udp 2055
+ template data timeout 60
+ option sampler-table timeout 60
+!
+!
+flow monitor switchd
+ exporter switchd
+ cache timeout active 60
+ record switchd
+!
+!
+sampler switchd
+ mode random 1 out-of 32
+!
+!
+mka policy uplink
+ macsec-cipher-suite gcm-aes-128 
+!
+!
+   cryptographic-algorithm aes-128-cmac
+   lifetime local 00:01:00 Jan 1 1993 infinite
+!
+crypto pki trustpoint TP-self-signed-123456789
+ enrollment selfsigned
+ subject-name cn=IOS-Self-Signed-Certificate-123456789
+ revocation-check none
+!
+!
+crypto pki certificate chain TP-self-signed-123456789
+ certificate self-signed 01
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00
+  quit
+archive
+ path flash:infra-
+dot1x system-auth-control
+!
+spanning-tree mode rapid-pvst
+spanning-tree extend system-id
+!
+!
+!
+!
+vlan internal allocation policy ascending
+!
+vlan 2-6,9 
+!
+vlan 990
+ remote-span
+no cdp run
+!
+lldp run
+!
+! 
+!
+!
+!
+!
+!
+!
+!
+template NAC_AP
+ switchport trunk allowed vlan 2,3,6
+ switchport trunk native vlan 6
+ switchport mode trunk
+!
+!
+!
+!
+interface GigabitEthernet0/1
+ switchport access vlan 6
+ switchport mode access
+ authentication event fail action next-method
+ authentication host-mode multi-host
+ authentication order dot1x mab
+ authentication priority dot1x mab
+ authentication port-control auto
+ mab
+ dot1x pae authenticator
+ dot1x timeout tx-period 5
+ storm-control broadcast level 1.00
+ spanning-tree portfast edge
+!
+interface GigabitEthernet0/2
+ switchport access vlan 6
+ switchport mode access
+ authentication event fail action next-method
+ authentication host-mode multi-host
+ authentication order dot1x mab
+ authentication priority dot1x mab
+ authentication port-control auto
+ mab
+ dot1x pae authenticator
+ dot1x timeout tx-period 5
+ storm-control broadcast level 1.00
+ spanning-tree portfast edge
+!
+interface GigabitEthernet0/3
+ switchport access vlan 6
+ switchport mode access
+ authentication event fail action next-method
+ authentication host-mode multi-host
+ authentication order dot1x mab
+ authentication priority dot1x mab
+ authentication port-control auto
+ mab
+ dot1x pae authenticator
+ dot1x timeout tx-period 5
+ storm-control broadcast level 1.00
+ spanning-tree portfast edge
+!
+interface GigabitEthernet0/4
+ switchport access vlan 6
+ switchport mode access
+ authentication event fail action next-method
+ authentication host-mode multi-host
+ authentication order dot1x mab
+ authentication priority dot1x mab
+ authentication port-control auto
+ mab
+ dot1x pae authenticator
+ dot1x timeout tx-period 5
+ storm-control broadcast level 1.00
+ spanning-tree portfast edge
+!
+interface GigabitEthernet0/5
+ switchport access vlan 6
+ switchport mode access
+ authentication event fail action next-method
+ authentication host-mode multi-host
+ authentication order dot1x mab
+ authentication priority dot1x mab
+ authentication port-control auto
+ mab
+ dot1x pae authenticator
+ dot1x timeout tx-period 5
+ storm-control broadcast level 1.00
+ spanning-tree portfast edge
+!
+interface GigabitEthernet0/6
+ switchport access vlan 6
+ switchport mode access
+ authentication event fail action next-method
+ authentication host-mode multi-host
+ authentication order dot1x mab
+ authentication priority dot1x mab
+ authentication port-control auto
+ mab
+ dot1x pae authenticator
+ dot1x timeout tx-period 5
+ storm-control broadcast level 1.00
+ spanning-tree portfast edge
+!
+interface GigabitEthernet0/7
+ switchport access vlan 6
+ switchport mode access
+ authentication event fail action next-method
+ authentication host-mode multi-host
+ authentication order dot1x mab
+ authentication priority dot1x mab
+ authentication port-control auto
+ mab
+ dot1x pae authenticator
+ dot1x timeout tx-period 5
+ storm-control broadcast level 1.00
+ spanning-tree portfast edge
+!
+interface GigabitEthernet0/8
+ switchport access vlan 6
+ switchport mode access
+ authentication event fail action next-method
+ authentication host-mode multi-host
+ authentication order dot1x mab
+ authentication priority dot1x mab
+ authentication port-control auto
+ mab
+ dot1x pae authenticator
+ dot1x timeout tx-period 5
+ storm-control broadcast level 1.00
+ spanning-tree portfast edge
+!
+interface GigabitEthernet0/9
+ shutdown
+!
+interface GigabitEthernet0/10
+ switchport trunk allowed vlan 2-6,9
+ switchport trunk native vlan 6
+ switchport mode trunk
+ no cdp enable
+ macsec network-link
+ mka policy uplink
+!
+interface GigabitEthernet0/11
+ ip flow monitor switchd sampler switchd input
+ shutdown
+!
+interface GigabitEthernet0/12
+ shutdown
+!
+interface Vlan1
+ no ip address
+!
+interface Vlan9
+ ip address 192.0.2.3 255.255.255.0
+!
+ip default-gateway 192.0.2.1
+ip forward-protocol nd
+!
+!
+no ip http server
+no ip http secure-server
+ip ssh version 2
+ip scp server enable
+!
+!
+!
+!
+!
+snmp-server group read-only v3 priv read all 
+snmp-server view all iso included
+!
+!
+radius server nac1
+ address ipv4 198.51.100.30 auth-port 1812 acct-port 1813
+!
+radius server nac2
+ address ipv4 192.0.2.11 auth-port 1812 acct-port 1813
+!
+!
+line con 0
+line vty 0 4
+ transport input ssh
+line vty 5 15
+ transport input ssh
+!
+!
+monitor session 1 source interface Gi0/11
+monitor session 1 destination remote vlan 990 
+ntp server 203.0.113.10
+ntp server 203.0.113.11
+!
+end
+
+sw-exampleCo-access#configure terminal
+Enter configuration commands, one per line.  End with CNTL/Z.
+sw-exampleCo-access(config)#flow record t2
+sw-exampleCo-access(config-flow-record)#collect interface input
+sw-exampleCo-access(config-flow-record)#collect interface output
+sw-exampleCo-access(config-flow-record)#match interface input
+                                   ^
+% Invalid input detected at '^' marker.
+
+sw-exampleCo-access(config-flow-record)#end
+sw-exampleCo-access#
+Dec 29 18:08:03.076: %SYS-5-CONFIG_I: Configured from console by infra on consoleshow flow record t2
+flow record t2:
+  Description:        User defined
+  No. of users:       0
+  Total field space:  8 bytes
+  Fields:
+    collect interface input
+    collect interface output
+
+sw-exampleCo-access#configure revert now
+Rollback Confirmed Change: rolling to:flash:infra--Dec-29-18-05-36.419-104
+
+Dec 29 18:08:13.811: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_REVERTNOW: User: infra: Rollback immediately.
+Dec 29 18:08:13.814: %ARCHIVE_DIFF-5-ROLLBK_CNFMD_CHG_ROLLBACK_START: Start rolling to: flash:infra--Dec-29-18-05-36.419-104
+Dec 29 18:08:13.814: Rollback:Acquired Configuration lock.
+!Pass 1
+!List of Rollback Commands:
+no monitor session 1 destination remote vlan 990
+no monitor session 1 source interface Gi0/11
+interface GigabitEthernet0/11
+ no ip flow monitor switchd sampler switchd input
+vlan 990
+ no remote-span
+no vlan 990
+sampler switchd
+ no mode random 1 out-of 32
+no sampler switchd
+flow monitor switchd
+ no record switchd
+ no cache timeout active 60
+ no exporter switchd
+no flow monitor switchd
+flow exporter switchd
+ no option sampler-table timeout 60
+ no template data timeout 60
+ no transport udp 2055
+ no source Vlan9
+ no destination 192.0.2.11
+no flow exporter switchd
+flow record t2
+ no collect interface output
+ no collect interface input
+no flow record t2
+flow record switchd
+ no collect timestamp sys-uptime last
+ no collect timestamp sys-uptime first
+ no collect counter packets long
+ no collect counter bytes long
+ no match transport destination-port
+ no match transport source-port
+ no match ipv4 destination address
+ no match ipv4 source address
+ no match ipv4 protocol
+no flow record switchd
+end
+
+
+Total number of passes: 1
+Rollback Done
+
+sw-exampleCo-access#show running-config | exclude secret|key|username|password|snmp-serve$g-config | exclude secret|key|username|password|snmp-server          user
+Building configuration...
+
+Current configuration : 7881 bytes
+!
+! Last configuration change at 18:08:14 UTC Tue Dec 29 2026 by infra
+! NVRAM config last updated at 13:15:27 UTC Tue Dec 29 2026 by infra
+!
+version 15.2
+no service pad
+service timestamps debug datetime msec
+service timestamps log datetime msec
+!
+hostname sw-exampleCo-access
+!
+boot-start-marker
+boot-end-marker
+!
+!
+!
+aaa new-model
+!
+!
+aaa group server radius NAC
+ server name nac2
+ server name nac1
+!
+aaa authentication login default local
+aaa authentication dot1x default group NAC
+aaa authorization exec default local 
+aaa authorization network default group NAC 
+aaa accounting dot1x default start-stop group NAC
+!
+!
+!
+!
+!
+aaa server radius dynamic-author
+!
+aaa session-id common
+system mtu routing 1500
+!
+!
+!
+!
+!
+!
+!
+no ip domain-lookup
+ip domain-name lab.test
+vtp mode transparent
+!
+!
+!
+!
+!
+!
+!
+mka policy uplink
+ macsec-cipher-suite gcm-aes-128 
+!
+!
+   cryptographic-algorithm aes-128-cmac
+   lifetime local 00:01:00 Jan 1 1993 infinite
+!
+crypto pki trustpoint TP-self-signed-123456789
+ enrollment selfsigned
+ subject-name cn=IOS-Self-Signed-Certificate-123456789
+ revocation-check none
+!
+!
+crypto pki certificate chain TP-self-signed-123456789
+ certificate self-signed 01
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 
+  00000000 00000000 00000000 00
+  quit
+archive
+ path flash:infra-
+dot1x system-auth-control
+!
+spanning-tree mode rapid-pvst
+spanning-tree extend system-id
+!
+!
+!
+!
+vlan internal allocation policy ascending
+!
+vlan 2-6,9 
+no cdp run
+!
+lldp run
+!
+! 
+!
+!
+!
+!
+!
+!
+!
+template NAC_AP
+ switchport trunk allowed vlan 2,3,6
+ switchport trunk native vlan 6
+ switchport mode trunk
+!
+!
+!
+!
+interface GigabitEthernet0/1
+ switchport access vlan 6
+ switchport mode access
+ authentication event fail action next-method
+ authentication host-mode multi-host
+ authentication order dot1x mab
+ authentication priority dot1x mab
+ authentication port-control auto
+ mab
+ dot1x pae authenticator
+ dot1x timeout tx-period 5
+ storm-control broadcast level 1.00
+ spanning-tree portfast edge
+!
+interface GigabitEthernet0/2
+ switchport access vlan 6
+ switchport mode access
+ authentication event fail action next-method
+ authentication host-mode multi-host
+ authentication order dot1x mab
+ authentication priority dot1x mab
+ authentication port-control auto
+ mab
+ dot1x pae authenticator
+ dot1x timeout tx-period 5
+ storm-control broadcast level 1.00
+ spanning-tree portfast edge
+!
+interface GigabitEthernet0/3
+ switchport access vlan 6
+ switchport mode access
+ authentication event fail action next-method
+ authentication host-mode multi-host
+ authentication order dot1x mab
+ authentication priority dot1x mab
+ authentication port-control auto
+ mab
+ dot1x pae authenticator
+ dot1x timeout tx-period 5
+ storm-control broadcast level 1.00
+ spanning-tree portfast edge
+!
+interface GigabitEthernet0/4
+ switchport access vlan 6
+ switchport mode access
+ authentication event fail action next-method
+ authentication host-mode multi-host
+ authentication order dot1x mab
+ authentication priority dot1x mab
+ authentication port-control auto
+ mab
+ dot1x pae authenticator
+ dot1x timeout tx-period 5
+ storm-control broadcast level 1.00
+ spanning-tree portfast edge
+!
+interface GigabitEthernet0/5
+ switchport access vlan 6
+ switchport mode access
+ authentication event fail action next-method
+ authentication host-mode multi-host
+ authentication order dot1x mab
+ authentication priority dot1x mab
+ authentication port-control auto
+ mab
+ dot1x pae authenticator
+ dot1x timeout tx-period 5
+ storm-control broadcast level 1.00
+ spanning-tree portfast edge
+!
+interface GigabitEthernet0/6
+ switchport access vlan 6
+ switchport mode access
+ authentication event fail action next-method
+ authentication host-mode multi-host
+ authentication order dot1x mab
+ authentication priority dot1x mab
+ authentication port-control auto
+ mab
+ dot1x pae authenticator
+ dot1x timeout tx-period 5
+ storm-control broadcast level 1.00
+ spanning-tree portfast edge
+!
+interface GigabitEthernet0/7
+ switchport access vlan 6
+ switchport mode access
+ authentication event fail action next-method
+ authentication host-mode multi-host
+ authentication order dot1x mab
+ authentication priority dot1x mab
+ authentication port-control auto
+ mab
+ dot1x pae authenticator
+ dot1x timeout tx-period 5
+ storm-control broadcast level 1.00
+ spanning-tree portfast edge
+!
+interface GigabitEthernet0/8
+ switchport access vlan 6
+ switchport mode access
+ authentication event fail action next-method
+ authentication host-mode multi-host
+ authentication order dot1x mab
+ authentication priority dot1x mab
+ authentication port-control auto
+ mab
+ dot1x pae authenticator
+ dot1x timeout tx-period 5
+ storm-control broadcast level 1.00
+ spanning-tree portfast edge
+!
+interface GigabitEthernet0/9
+ shutdown
+!
+interface GigabitEthernet0/10
+ switchport trunk allowed vlan 2-6,9
+ switchport trunk native vlan 6
+ switchport mode trunk
+ no cdp enable
+ macsec network-link
+ mka policy uplink
+!
+interface GigabitEthernet0/11
+ shutdown
+!
+interface GigabitEthernet0/12
+ shutdown
+!
+interface Vlan1
+ no ip address
+!
+interface Vlan9
+ ip address 192.0.2.3 255.255.255.0
+!
+ip default-gateway 192.0.2.1
+ip forward-protocol nd
+!
+!
+no ip http server
+no ip http secure-server
+ip ssh version 2
+ip scp server enable
+!
+!
+!
+!
+!
+snmp-server group read-only v3 priv read all 
+snmp-server view all iso included
+!
+!
+radius server nac1
+ address ipv4 198.51.100.30 auth-port 1812 acct-port 1813
+!
+radius server nac2
+ address ipv4 192.0.2.11 auth-port 1812 acct-port 1813
+!
+!
+line con 0
+line vty 0 4
+ transport input ssh
+line vty 5 15
+ transport input ssh
+!
+ntp server 203.0.113.10
+ntp server 203.0.113.11
+!
+end
+
+sw-exampleCo-access#
