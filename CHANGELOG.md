@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.7.0](https://github.com/uubk/catalyst-gnmi/compare/v1.6.0...v1.7.0) (2026-12-29)
+
+
+### Features
+
+* model NetFlow Lite, remote SPAN VLANs and SPAN sessions ([fbf52ee](https://github.com/uubk/catalyst-gnmi/commit/fbf52eee5267cab41540898d7d8914ec397a6240))
+* model NetFlow Lite, remote SPAN VLANs and SPAN sessions ([4f4ba3a](https://github.com/uubk/catalyst-gnmi/commit/4f4ba3afc61ab10ad2960c3cc6ca303a726065d6))
+
+
+### Bug Fixes
+
+* place NetFlow and SPAN lines where a 3560-CX prints them ([a543916](https://github.com/uubk/catalyst-gnmi/commit/a5439160af4cf121dfa355162d08b38878025d51))
+* print a monitor session's lines together, and NetFlow defaults as a 3560-CX does ([70b0718](https://github.com/uubk/catalyst-gnmi/commit/70b07184d3d458db4ceac06caf8a4075c996f931))
+
 ## [1.6.0](https://github.com/uubk/catalyst-gnmi/compare/v1.5.0...v1.6.0) (2026-12-28)
 
 
