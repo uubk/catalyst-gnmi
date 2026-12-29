@@ -25,6 +25,10 @@ module catalyst-interfaces-oper {
       leaf type {
         type enumeration { enum ethernet; enum port-channel; enum vlan; enum other; }
       }
+      leaf if-index {
+        description "The ifIndex of IF-MIB, which NetFlow and sFlow name the interface by";
+        type uint32;
+      }
       leaf admin-state {
         description "down for an interface that is shut down, else up";
         type string;
