@@ -550,6 +550,11 @@ module catalyst-ios {
           ios:cli "name {}";
           type string;
         }
+        leaf remote-span {
+          ios:cli "remote-span";
+          ios:evidence typed;
+          type empty;
+        }
       }
     }
     container cdp {
@@ -564,6 +569,124 @@ module catalyst-ios {
       leaf run {
         ios:cli "lldp run";
         type empty;
+      }
+    }
+    container flow {
+      list record {
+        ios:cli "flow record {name}";
+        ios:evidence typed;
+        key "name";
+        ordered-by user;
+        leaf name {
+          type string;
+        }
+        leaf description {
+          ios:cli "description {}";
+          type string { pattern '\S+( +\S+)*'; }
+        }
+        leaf-list match {
+          ios:cli "match {}";
+          type string { pattern '\S+( +\S+)*'; }
+          ordered-by user;
+        }
+        leaf-list collect {
+          ios:cli "collect {}";
+          type string { pattern '\S+( +\S+)*'; }
+          ordered-by user;
+        }
+      }
+      list exporter {
+        ios:cli "flow exporter {name}";
+        ios:evidence typed;
+        key "name";
+        ordered-by user;
+        leaf name {
+          type string;
+        }
+        leaf description {
+          ios:cli "description {}";
+          type string { pattern '\S+( +\S+)*'; }
+        }
+        leaf destination {
+          ios:cli "destination {}";
+          type inet:ipv4-address-no-zone;
+        }
+        leaf source {
+          ios:cli "source {}";
+          type vlan-interface-name;
+        }
+        leaf transport-udp {
+          ios:cli "transport udp {}";
+          type uint16 { range "1..65535"; }
+        }
+        leaf template-data-timeout {
+          ios:cli "template data timeout {}";
+          type uint32 { range "1..86400"; }
+        }
+        container option {
+          container sampler-table {
+            ios:cli "option sampler-table [timeout {timeout}]";
+            presence "The command is configured.";
+            leaf timeout {
+              type uint32 { range "1..86400"; }
+            }
+          }
+        }
+      }
+      list monitor {
+        ios:cli "flow monitor {name}";
+        ios:evidence typed;
+        key "name";
+        ordered-by user;
+        leaf name {
+          type string;
+        }
+        leaf description {
+          ios:cli "description {}";
+          type string { pattern '\S+( +\S+)*'; }
+        }
+        leaf-list exporter {
+          ios:cli "exporter {}";
+          type string;
+          ordered-by user;
+        }
+        container cache {
+          leaf timeout-active {
+            ios:cli "cache timeout active {}";
+            type uint32 { range "1..604800"; }
+          }
+          leaf timeout-inactive {
+            ios:cli "cache timeout inactive {}";
+            type uint32 { range "1..604800"; }
+          }
+        }
+        leaf record {
+          ios:cli "record {}";
+          type string;
+        }
+      }
+    }
+    list sampler {
+      ios:cli "sampler {name}";
+      ios:evidence typed;
+      key "name";
+      ordered-by user;
+      leaf name {
+        type string;
+      }
+      leaf description {
+        ios:cli "description {}";
+        type string { pattern '\S+( +\S+)*'; }
+      }
+      container mode {
+        ios:cli "mode {kind} 1 out-of {window}";
+        presence "The command is configured.";
+        leaf kind {
+          type enumeration { enum deterministic; enum random; }
+        }
+        leaf window {
+          type uint16 { range "32..1022"; }
+        }
       }
     }
     list template {
@@ -980,6 +1103,19 @@ module catalyst-ios {
           ios:cli "source template {}";
           type template-name;
         }
+        container ip {
+          container flow-monitor-input {
+            ios:cli "ip flow monitor {monitor} sampler {sampler} input";
+            ios:evidence typed;
+            presence "The command is configured.";
+            leaf monitor {
+              type string;
+            }
+            leaf sampler {
+              type string;
+            }
+          }
+        }
         container spanning-tree {
           leaf portfast {
             ios:cli "spanning-tree portfast {}";
@@ -1388,6 +1524,33 @@ module catalyst-ios {
         leaf key {
           ios:cli "key {}";
           type key-string;
+        }
+      }
+    }
+    container monitor {
+      list session-source {
+        ios:cli "monitor session {session} source interface {interfaces*}";
+        ios:evidence typed;
+        key "session";
+        ordered-by user;
+        leaf session {
+          type uint8 { range "1..66"; }
+        }
+        leaf-list interfaces {
+          type string;
+          ordered-by user;
+        }
+      }
+      list session-destination {
+        ios:cli "monitor session {session} destination remote vlan {vlan}";
+        ios:evidence typed;
+        key "session";
+        ordered-by user;
+        leaf session {
+          type uint8 { range "1..66"; }
+        }
+        leaf vlan {
+          type uint16 { range "1..4094"; }
         }
       }
     }

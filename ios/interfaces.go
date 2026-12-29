@@ -103,6 +103,7 @@ func interfaces() *Node {
 				// "show derived-config". It warns as for the lines
 				// themselves.
 				Leaf("source-template", "source template {}", templateName, Notes(portfastNotes)),
+				Container("ip", "", portFlowMonitor()),
 				Container("spanning-tree", "", spanningTreeLines(Notes(portPortfastNotes), RemoveNotes(directionNote))...),
 				Container("dhcp-snooping", "",
 					// The DHCP packets a second the port takes.

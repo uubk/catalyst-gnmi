@@ -30,6 +30,9 @@ func vlan() *Node {
 		List("vlan", "vlan {id}", "id", Runs(vlanRuns), Sorted(), Prompt("config-vlan"), Admits(configuredVLAN),
 			Leaf("id", "", VlanID),
 			Leaf("name", "name {}", String, Overwrites()),
+			// A VLAN that carries what SPAN sessions send: the switch
+			// learns no address in it.
+			Flag("remote-span", "remote-span", typed),
 		),
 	)
 }

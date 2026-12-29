@@ -557,6 +557,45 @@ func TestPrintedLines(t *testing.T) {
 	}
 }
 
+// NetFlow and SPAN as Cisco's guide types them: a port takes a monitor
+// only after its record, exporter and sampler, and a session sends to a
+// VLAN only once it is a remote SPAN VLAN.
+func TestFlowAndSessionLines(t *testing.T) {
+	const port = "interface GigabitEthernet0/1"
+	const text = "vlan 990\n remote-span\n" +
+		"flow record switchd\n match ipv4 source address\n match ipv4 destination address\n collect interface input\n collect counter bytes long\n" +
+		"flow exporter switchd\n destination 192.0.2.11\n source Vlan9\n transport udp 2055\n option sampler-table timeout 60\n" +
+		"flow monitor switchd\n exporter switchd\n cache timeout active 60\n record switchd\n" +
+		"sampler switchd\n mode random 1 out-of 32\n" +
+		port + "\n ip flow monitor switchd sampler switchd input\n" +
+		"monitor session 1 source interface Gi0/1 - 8\n" +
+		"monitor session 1 destination remote vlan 990\n"
+	tree := parsed(t, text)
+	rendered := conf.Render(Grammar(), tree)
+	for _, line := range strings.Split(strings.TrimSuffix(text, "\n"), "\n") {
+		if !strings.Contains(rendered, line+"\n") {
+			t.Errorf("rendered lacks %q:\n%s", line, rendered)
+		}
+	}
+	lines := planned(t, parsed(t, port+"\n"), tree)
+	for _, order := range [][2]string{
+		{"remote-span", "monitor session 1 destination remote vlan 990"},
+		{"flow record switchd", "flow monitor switchd"},
+		{"flow exporter switchd", "flow monitor switchd"},
+		{"sampler switchd", "ip flow monitor switchd sampler switchd input"},
+		{"flow monitor switchd", "ip flow monitor switchd sampler switchd input"},
+	} {
+		before, after := slices.Index(lines, order[0]), slices.Index(lines, order[1])
+		if before < 0 || after < before {
+			t.Errorf("%q does not come before %q in\n%s", order[0], order[1], strings.Join(lines, "\n"))
+		}
+	}
+	back := planned(t, tree, parsed(t, port+"\n"))
+	if before, after := slices.Index(back, "no ip flow monitor switchd sampler switchd input"), slices.Index(back, "no flow monitor switchd"); before < 0 || after < before {
+		t.Errorf("the port does not leave the monitor before its removal in\n%s", strings.Join(back, "\n"))
+	}
+}
+
 // The lines typed are those a WS-C3560CX-8PC-S took, the lines taken back
 // those its own rollback typed, or the removal of the block where it
 // emptied the block first.

@@ -14,6 +14,7 @@ go_library(
         "macsec.go",
         "manage.go",
         "mgmt.go",
+        "monitor.go",
         "raguard.go",
         "secret.go",
         "snmp.go",
