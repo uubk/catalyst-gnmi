@@ -15,7 +15,7 @@ func TestInterfaces(t *testing.T) {
 	if len(skipped) > 0 {
 		t.Errorf("skipped %q", skipped)
 	}
-	if want := []string{showInterfaces, showEtherchannel}; !slices.Equal(q.asked, want) {
+	if want := []string{showInterfaces, showEtherchannel, showIfIndex}; !slices.Equal(q.asked, want) {
 		t.Errorf("asked %q, want %q", q.asked, want)
 	}
 	const up, off, lag, svi = "interface | name=GigabitEthernet0/10 | ", "interface | name=GigabitEthernet0/4 | ",
@@ -24,6 +24,10 @@ func TestInterfaces(t *testing.T) {
 		"interface": `"16 entries"`,
 
 		up + "type":                             `"ethernet"`,
+		up + "if-index":                         `"10110"`,
+		off + "if-index":                        `"10104"`,
+		lag + "if-index":                        `"5001"`,
+		svi + "if-index":                        `"30"`,
 		up + "admin-state":                      `"up"`,
 		up + "oper-state":                       `"up"`,
 		up + "link-state":                       `"connected"`,

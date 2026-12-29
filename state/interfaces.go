@@ -13,6 +13,7 @@ import (
 const (
 	showInterfaces   = "show interfaces"
 	showEtherchannel = "show etherchannel summary"
+	showIfIndex      = "show snmp mib ifmib ifindex"
 )
 
 // Kinds of interfaces.
@@ -34,6 +35,7 @@ var interfacesModule, interfacesRoot = module("interfaces",
 	oper.List(nodeInterface, leafName, "Ports (GigabitEthernet0/1), port channels (Port-channel1) and VLAN interfaces (Vlan10), named as the configuration names them",
 		oper.Leaf(leafName, oper.Str),
 		oper.Leaf("type", conf.Enum(typeEthernet, typePortChannel, typeVLAN, typeOther)),
+		oper.Leaf(leafIfIndex, oper.Uint32, "The ifIndex of IF-MIB, which NetFlow and sFlow name the interface by"),
 		oper.Leaf("admin-state", oper.Str, "down for an interface that is shut down, else up"),
 		oper.Leaf("oper-state", oper.Str, "up or down: the line protocol"),
 		oper.Leaf("link-state", oper.Str, "What the switch prints beside the line protocol: connected, notconnect, disabled, err-disabled and the like"),
@@ -80,6 +82,10 @@ func readInterfaces(ctx context.Context, q oper.Shower, _ conf.Tree) (conf.Tree,
 			if entries := b.lags(text); len(entries) > 0 {
 				tree[nodeLAG] = entries
 			}
+		}},
+		oper.Part{Command: showIfIndex, Read: func(text string) {
+			entries, _ := tree[nodeInterface].([]conf.Tree)
+			b.ifIndexes(text, entries)
 		}})
 	if err != nil {
 		return nil, nil, err
@@ -221,6 +227,38 @@ func speed(n, unit string) string {
 		return n[:len(n)-3] + "G"
 	}
 	return n + unit
+}
+
+const leafIfIndex = "if-index"
+
+// ifIndexRow: "GigabitEthernet0/1: Ifindex = 10101", one for each
+// interface, in no order.
+var ifIndexRow = regexp.MustCompile(`^(\S+): Ifindex = ([0-9]+)$`)
+
+// ifIndexes reads "show snmp mib ifmib ifindex" into the entries of
+// "show interfaces" of the same name; a name without an entry, such as
+// Null0, is left out.
+func (b *builder) ifIndexes(text string, entries []conf.Tree) {
+	s := interfacesRoot.Child(nodeInterface)
+	byName := make(map[string]conf.Tree, len(entries))
+	for _, e := range entries {
+		if name, ok := e[leafName].(string); ok {
+			byName[name] = e
+		}
+	}
+	for _, l := range oper.Lines(text) {
+		if strings.TrimSpace(l) == "" {
+			continue
+		}
+		m := ifIndexRow.FindStringSubmatch(l)
+		if m == nil {
+			b.Skip(showIfIndex + ": " + l)
+			continue
+		}
+		if e := byName[m[1]]; e != nil {
+			b.Put(e, s, leafIfIndex, m[2])
+		}
+	}
 }
 
 var (
