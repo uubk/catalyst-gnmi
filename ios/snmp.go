@@ -83,6 +83,10 @@ func snmpServer() *Node {
 			Leaf("oid", "", String),
 			Leaf("match", "", Enum("included", "excluded")),
 		),
+		// The switch keeps the ifIndex of each interface across a reload,
+		// once the configuration is saved. It prints the line after the
+		// views; where it stands beside a location or a host is not measured.
+		Flag("ifindex-persist", "snmp ifmib ifindex persist"),
 		// Where the switch stands and whom to ask about it, each the rest
 		// of its line; printed after the views.
 		Leaf("location", "snmp-server location {}", Text, Overwrites()),

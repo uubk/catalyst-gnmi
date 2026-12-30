@@ -1432,6 +1432,10 @@ module catalyst-ios {
           type enumeration { enum included; enum excluded; }
         }
       }
+      leaf ifindex-persist {
+        ios:cli "snmp ifmib ifindex persist";
+        type empty;
+      }
       leaf location {
         ios:cli "snmp-server location {}";
         type string { pattern '\S+( +\S+)*'; }

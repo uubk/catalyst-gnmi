@@ -509,6 +509,25 @@ func TestSNMPLocationLines(t *testing.T) {
 	}
 }
 
+// The persistence of ifIndex prints after the views and before the RADIUS
+// servers, as a WS-C3560CX-8PC-S on 15.2(7)E9 does, whose rollback takes it
+// back with "no" and the line.
+func TestIfIndexPersistLine(t *testing.T) {
+	const (
+		bare      = "snmp-server view all iso included\n"
+		persisted = bare + "snmp ifmib ifindex persist\n"
+	)
+	if got := conf.Render(Grammar(), parsed(t, persisted)); !strings.Contains(got, "!\n"+persisted+"!\n") {
+		t.Errorf("rendered:\n%s\nswitch:\n%s", got, persisted)
+	}
+	if got, want := planned(t, parsed(t, bare), parsed(t, persisted)), []string{"snmp ifmib ifindex persist"}; !slices.Equal(got, want) {
+		t.Errorf("added: %q, want %q", got, want)
+	}
+	if got, want := planned(t, parsed(t, persisted), parsed(t, bare)), []string{"no snmp ifmib ifindex persist"}; !slices.Equal(got, want) {
+		t.Errorf("taken back: %q, want %q", got, want)
+	}
+}
+
 // A key chain prints its description before its keys, as a
 // WS-C3560CX-8PC-S on 15.2(7)E9 does, whose rollback takes it back with
 // "no" and the line.
