@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.9.0](https://github.com/uubk/catalyst-gnmi/compare/v1.8.0...v1.9.0) (2026-12-30)
+
+
+### Features
+
+* **ios:** model snmp ifmib ifindex persist ([9d560d2](https://github.com/uubk/catalyst-gnmi/commit/9d560d2e8c0bff3fee10326312fc652eb6a51fa7))
+* **ios:** model snmp ifmib ifindex persist ([b915a9e](https://github.com/uubk/catalyst-gnmi/commit/b915a9edda29d5a7172c1d316ee8771027d29e52))
+
 ## [1.8.0](https://github.com/uubk/catalyst-gnmi/compare/v1.7.0...v1.8.0) (2026-12-29)
 
 
